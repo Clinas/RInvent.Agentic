@@ -1,0 +1,44 @@
+<ion-content [fullscreen]="true">
+
+  <!-- Info del codigo escaneado-->
+  <div style="display: flex; align-items: center; justify-content: center;" *ngIf="scannedResult">
+      <ion-text  [style.visibility]="content_visibility"> 
+        <h1 class="infoScanCode"> {{scannedResult}} </h1> 
+        <h1 class="infoScanCode"> {{scannedArtDenom}} </h1> 
+        <h1 class="infoScanCode"> {{scannedArtCodigo}} </h1> 
+        <!--<h2 class="infoScanDetail"> {{codeInfo.args.name}} </h2>-->
+        <!--<h2 class="infoScanDetail"> {{codeInfo.art_denom}} </h2> -->
+      </ion-text>
+  </div >
+</ion-content>
+
+  <!-- TODO: ocultar cuando no hay codigos escaneados y acomodar posicion-->
+  <ion-content style="max-height: 150px;">
+    <ion-infinite-scroll>
+      <ion-infinite-scroll-content loadingSpinner="none">
+        <ion-list scroll="true" id="barcodeList">
+          <!-- <ion-item><ion-label color="success">TEST</ion-label></ion-item> -->
+        </ion-list> 
+      </ion-infinite-scroll-content>
+    </ion-infinite-scroll>
+  </ion-content>
+
+
+<ion-footer>
+
+  <ion-card color="warning">
+    <ion-card-content style="text-align: center;">
+      <ion-icon slot="start" name="calendar"> </ion-icon>{{scanDate}}
+      <ion-icon slot="start" name="snow"> </ion-icon>{{selectedCDenom}} 
+    </ion-card-content>
+  </ion-card>
+
+  <ion-button (click)="goToHome()" expand="block" class="ion-margin" color="danger" id="cancel-code">
+  <ion-icon slot="start" name="stop-circle"> </ion-icon>
+  Detener 
+  </ion-button>
+
+</ion-footer>
+
+
+

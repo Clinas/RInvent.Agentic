@@ -1,0 +1,7 @@
+{
+  "name": "barcodeScannerAngular15",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular"
+}

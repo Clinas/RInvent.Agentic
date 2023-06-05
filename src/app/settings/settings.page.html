@@ -1,0 +1,50 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title class="titleSettings">Ajustes</ion-title>
+  </ion-toolbar>
+</ion-header>
+  
+  <ion-content [fullscreen]="true">
+
+    <ion-item>
+      <ion-icon slot="start" name="link"> </ion-icon>
+        <ion-input placeholder="URL Recursos API" [(ngModel)]="urlAPI"  value="{{urlAPI}}" style="--placeholder-color: red"></ion-input>
+      </ion-item>
+
+    <ion-item>
+      <ion-icon slot="start" name="wifi"> </ion-icon>
+      <ion-checkbox justify="start" [(ngModel)]="useWifi" checked="{{useWifi}}">Habilitar WIFI</ion-checkbox>
+      </ion-item>
+
+    <ion-item>
+      <ion-icon slot="start" name="globe"> </ion-icon>
+      <ion-checkbox justify="start" [(ngModel)]="useMobile" >Habilitar Red Móvil</ion-checkbox>
+      </ion-item>
+
+      <ion-item>
+        <ion-icon slot="start" name="add"> </ion-icon>
+        <ion-checkbox justify="start" [(ngModel)]="lectorMode" >Modo Lector</ion-checkbox>
+        </ion-item>
+
+      <ion-item>
+        <ion-icon slot="start" name="timer"> </ion-icon>
+        <ion-input placeholder="Retraso Escaneo (Segs)" [(ngModel)]="scannerDelay"  value="{{scannerDelay}}" style="--placeholder-color: red"></ion-input>
+      </ion-item>
+
+  </ion-content>
+
+  <ion-footer>
+
+
+
+    <ion-button (click)="saveSettings()" expand="block" class="ion-margin" color="success" 
+  id="go-home">
+    <ion-icon slot="start" name="save"> </ion-icon>
+    Guardar Ajustes 
+  </ion-button>
+      <ion-button (click)="goToHome()" expand="block" class="ion-margin" color="dark" 
+  id="backButton">
+    <ion-icon slot="start" name="backspace"> </ion-icon>
+    Volver 
+  </ion-button>
+  </ion-footer>

@@ -1,0 +1,120 @@
+/*
+ * App Global CSS
+ * ----------------------------------------------------------------------------
+ * Put style rules here that you want to apply globally. These styles are for
+ * the entire app and not just one component. Additionally, this file can be
+ * used as an entry point to import other CSS/Sass files to be included in the
+ * output CSS.
+ * For more information on global stylesheets, visit the documentation:
+ * https://ionicframework.com/docs/layout/global-stylesheets
+ */
+
+/* Core CSS required for Ionic components to work properly */
+@import "@ionic/angular/css/core.css";
+
+/* Basic CSS for apps built with Ionic */
+@import "@ionic/angular/css/normalize.css";
+@import "@ionic/angular/css/structure.css";
+@import "@ionic/angular/css/typography.css";
+@import '@ionic/angular/css/display.css';
+
+/* Optional CSS utils that can be commented out */
+@import "@ionic/angular/css/padding.css";
+@import "@ionic/angular/css/float-elements.css";
+@import "@ionic/angular/css/text-alignment.css";
+@import "@ionic/angular/css/text-transformation.css";
+@import "@ionic/angular/css/flex-utils.css";
+
+body.scanner-active {
+    --background: transparent;
+    --ion-background-color: transparent;
+  }
+
+  /*Color toolbar*/
+  ion-toolbar {
+    //--background: #4d997d;
+    font-family: Verdana, Geneva, Tahoma, sans-serif;
+   }
+
+  /*Color de fondo del contenido --> SI DEFINO ESTO SE ROMPE LA TRASPARENCIA DE LA CAMARA Y NO LA MUESTRA*/
+ /* ion-content{
+    --ion-background-color:#AA6231;
+}*/
+  ion-icon {
+    //font-size: 40px;
+    margin-left: 5px;
+    margin-right: 5px;
+  }
+
+  ion-text ion-input {
+    font-family: Verdana, Geneva, Tahoma, sans-serif;
+  }
+
+  .titleSettings{
+    font-family: Verdana, Geneva, Tahoma, sans-serif;
+    font-size: 14px;
+    color:orangered;
+  }
+
+  .menuItem{
+    font-family: Verdana, Geneva, Tahoma, sans-serif !important;
+    font-size: 14px !important;
+    color:white !important;
+    //color:orangered !important;
+  }
+
+ .maxWidth {
+  max-width: 100% !important;
+  width: 100% !important;
+  padding-left: 0 !important;
+}
+
+  .infoScanCode{
+    color: red;
+    font-size: 20px;
+    text-align: center;
+    font-family: Verdana, Geneva, Tahoma, sans-serif;
+  }
+  .infoScanDetail{
+    color: white;
+    font-size: 15px;
+    text-align: center;
+    font-family: Verdana, Geneva, Tahoma, sans-serif;
+  }
+
+  .alertSuccess {
+    --background: white;
+    .alert-message{
+      color: black;
+      text-align:  center;
+    }
+  }
+  .alertDanger {
+    --background: black;
+    .alert-message{
+      color: white;
+      text-align:  center;
+    }
+  }
+  .okButtonAlertSuccess{
+    color: black;
+  }
+
+  .labelsOptionsScan {
+    --placeholder-color:red; 
+    font-size: 15px;
+    font-family: Verdana, Geneva, Tahoma, sans-serif;
+  }
+
+  .scroll-content { overflow-y:visible; }
+
+  .fontListadoScanner{
+    font-size: 13px !important;
+  }
+
+  .fontListadoHistorial{
+    font-size: 13px !important;
+  }
+
+
+

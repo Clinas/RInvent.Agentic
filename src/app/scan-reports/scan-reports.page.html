@@ -1,0 +1,41 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Códigos Escaneados</ion-title>
+
+  </ion-toolbar>
+  <ion-card>
+    <ion-card-content>
+      <ion-toggle (ionChange)="filterScans($event);" [checked]="true" disabled="{{syncDisabled}}">Sólo Errores</ion-toggle>
+    </ion-card-content>
+  </ion-card>
+</ion-header>
+
+<ion-content [fullscreen]="false">
+
+
+
+  <ion-card>
+    <ion-card-content>
+      <ion-list id="listScans"></ion-list>
+    </ion-card-content>
+  </ion-card>
+
+  <!--<ion-list id="listScans">
+    <ion-item *ngFor="let scan of allScans">
+      {{ scan }}
+      </ion-item>
+  </ion-list>-->
+</ion-content>
+
+<ion-footer>
+  <ion-button (click)="confirmSyncAndClear()" expand="block" class="ion-margin" color="success" 
+  id="backButton" disabled="{{syncDisabled}}">
+    <ion-icon slot="start" name="sync-circle"> </ion-icon>
+    Sincronizar y Limpiar
+  </ion-button>
+    <ion-button (click)="goToHome()" expand="block" class="ion-margin" color="dark" 
+id="backButton">
+  <ion-icon slot="start" name="backspace"> </ion-icon>
+  Volver 
+</ion-button>
+</ion-footer>
