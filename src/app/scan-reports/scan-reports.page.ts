@@ -140,15 +140,15 @@ export class ScanReportsPage implements OnInit {
     this.presentAlertConfirmSync();
   }
 
-  // TODO: agregar el metodo que manda los scans a la API
   syncAndClear(){
-    alert(JSON.stringify( this.allScans));
-    alert(JSON.stringify( this.allScansObj));
-
+    // alert(JSON.stringify( this.allScans));
+    // alert(JSON.stringify( this.allScansObj)); // FALTA LOGICA PAR LLEVAR TODO A UN OBJETO
+    alert("NO IMPLEMENTADO EN DEMO");
+    // Comentado para la DEMO
     //this.syncDisabled = true;
    // localStorage.removeItem('allScans');
     //this.allScans = [];
-    this.generateList();
+    //this.generateList();
   }
 
   filterScans(checkStatus: any){

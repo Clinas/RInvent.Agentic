@@ -44,6 +44,7 @@ export class HomePage implements OnInit, OnDestroy{
   maxCalendarDate: any;
   minCalendarDate: any;
   outOfSyncProducts: number = 0;
+  syncedProducts: number = 0;
   outOfSyncBadgeColor: string = "success";
   listadoCamaras: any;
   offlineMode: boolean = true;
@@ -349,6 +350,7 @@ if(this.codeText!=''){
     // Valido cantidad de escaneos pendientes para el color del badge
     //this.outOfSyncProducts = this.allScans.length;    
     this.outOfSyncProducts = this.getErrorScansQtty();
+    this.syncedProducts = this.getSyncedScansQtty();
     if(this.outOfSyncProducts >0){
       this.outOfSyncBadgeColor = "danger";
     }else{
@@ -361,6 +363,17 @@ if(this.codeText!=''){
     this.allScans.forEach((element: string) => {
       let code = element.split("#");
       if(code[1] == "danger"){
+        qtty ++;
+      }
+    });
+    return qtty;
+  }
+
+  getSyncedScansQtty(){
+    let qtty = 0;
+    this.allScans.forEach((element: string) => {
+      let code = element.split("#");
+      if(code[1] == "success"){
         qtty ++;
       }
     });

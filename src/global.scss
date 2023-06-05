@@ -116,5 +116,12 @@ body.scanner-active {
     font-size: 13px !important;
   }
 
+  /* Estilo personalizado para el popup */
+.custom-popup-seleccion-productos {
+  --background: #ffffff; /* Color de fondo del popup */
+  --border-radius: 8px; /* Radio de borde del popup */
+  --box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2); /* Sombra del popup */
+}
+
 
 

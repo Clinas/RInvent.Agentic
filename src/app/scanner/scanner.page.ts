@@ -33,7 +33,7 @@ export class ScannerPage implements OnInit, OnDestroy {
   minCalendarDate: any;
   fromSettingsUrlAPI: any;
   scansList: string [] = [];
-  scansListObj = {};
+  scansListObj: any = [{}];
   offlineMode: any;
   lectorMode: boolean = false;
   scannerDelay: number = 2;
@@ -41,6 +41,14 @@ export class ScannerPage implements OnInit, OnDestroy {
   scannedProItem: number = 0;
   repeatedScan: boolean = false;
   productInvalid: boolean = false;
+  selectedProductToSend: any;
+
+  detalleProductoAPI = [
+    { id: 1, nombre: 'Opción 1', seleccionado: false },
+    { id: 2, nombre: 'Opción 2', seleccionado: false },
+    { id: 3, nombre: 'Opción 3', seleccionado: false },
+    // Agrega más opciones según tu necesidad
+  ];
 
   constructor(
     private httpC: HttpClient,
@@ -111,6 +119,51 @@ export class ScannerPage implements OnInit, OnDestroy {
       });
       await alert.present();
     }
+
+
+    async mostrarPopupSeleccionProducto() {
+      const alert = await this.alertController.create({
+        header: 'Seleccione Producto',
+        inputs: this.detalleProductoAPI.map(opcion => ({
+          name: 'opcion',
+          type: 'radio',
+          label: opcion.nombre,
+          value:{ id: opcion.id, nombre: opcion.nombre },
+          checked: false
+        })),
+        cssClass: 'custom-popup-seleccion-productos',
+        buttons: [
+          {
+            text: 'Cancelar',
+            handler: () => {
+              // TODO: aca deberia llamar a reScan() ya que se cancela la seleccion del producto, analizar
+            },
+            role: 'cancel',
+            cssClass: 'secondary'
+          },
+          {
+
+            // TODO: el boton deberia estar deshabilitado si no se selecciona ningun producto (por defecto deberia venir sin producto seleccionado)
+            text: 'Aceptar', 
+            handler: (selectedOption: any) => {
+              if(!selectedOption) this.alertEmptyProduct();
+              this.selectedProductToSend = selectedOption;
+               this.showProductSelected();
+            }
+          }
+        ]
+      });
+
+      await alert.present();
+    }
+
+    alertEmptyProduct(){
+      alert("Prodcuto no seleccionado");
+    }
+
+  showProductSelected() {
+    alert(JSON.stringify(this.selectedProductToSend));
+  }
   
 
   // BARCODE
@@ -147,14 +200,13 @@ export class ScannerPage implements OnInit, OnDestroy {
             this.content_visibility = '';
             if(result?.hasContent) {
               this.scannedResult = result.content;
-              //console.log(this.scannedResult);
 
-              // TODO: reScan()
-              //this.stopScan();
-    
+              // Si el numero empieza con "9" es por que trae numero de producto e item, sino es un "correaltivo"
+              // TODO: Analizar la logica, si esto lo soluciono desde el front o si envio el numero a la API y que resuelva el back que hace
+             // alert("NUMERO: "+this.scannedResult);
+
               // Obtengo datos del codigo para mostrarlo en pantalla
-              // TODO: esto no deberia lanzarse si estoy en modo offline, analizar logica
-              this.getCodeData();
+              this.getCodeData(this.scannedResult);
     
               // Hago el POST a la api SOLO si estoy online
               //this.sendCodeData();
@@ -243,14 +295,28 @@ export class ScannerPage implements OnInit, OnDestroy {
           // }
         }
 
-        getCodeData(){
+        getCodeData(data: any = []){
           //console.log("GET CODE INFO")
 
+              // TODO: acomodar esto cuando Joaquin arme el nuevo endpoint en la API
+            // Si es un array muestro pantalla para elegir el producto, sino desgloso los datos y los mando al GET
+          if(data.length == 1){
+
+             // Desgloso los datos que vienen de la API (un solo producto)
+            // this.scannedProNumber = 36882;
+            // this.scannedProItem = 1;
+
+          }else{
+
+            // TODO: popup para seleccionar con que producto voy a trabajar
+           
+          }
+
+          // El GET solo se lanza si hay conexion a internet
           if(this.offlineMode == "false"){
             this.scannedProNumber = 36882;
             this.scannedProItem = 1;
 
-            // TODO: ver como vienen los datos en el scan para pasarlos como parametros en el GET
             var baseGetURL =localStorage.getItem('urlAPI')+"/productos/"+ this.scannedProNumber+"/"+this.scannedProItem;
             // {"pro_identif":999999,"art_codigo":38,"art_denom":"MEDIA RES TERNERO HEMBRA","pro_kilos":63,"pro_fecha":"2001-10-22T00:00:00"}
             this.httpC.get<any>(baseGetURL)
