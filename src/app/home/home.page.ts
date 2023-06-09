@@ -53,6 +53,7 @@ export class HomePage implements OnInit, OnDestroy{
   allScans: any;
   localStorageCamaras: any;
   isMobile: boolean = false;
+  uriGetCamaras: string = "";
 
   constructor(
     private httpC: HttpClient,
@@ -74,29 +75,31 @@ export class HomePage implements OnInit, OnDestroy{
       
       // Inicializo el storage
       await this.storage.create();
+
+    
       
-      // Obtengo configuraciones desde el local storage
-      this.getConfig();
+      // Obtengo configuraciones desde el local storage 
+      // TODO: analizar si lo necesito
+      //this.getConfig();
 
       // Habilito menu del home
       this.menuCtrl.enable(true, 'start'); 
 
-      // Obtengo los scan realizados en modo offline
+      // Limpio los scans de sesion
       localStorage.removeItem('sessionScans');
-      //this.calcOutOfSync();
 
       // Verifico estado de la red, tambien tengo que validarlo en el scan para marcar los escaneos a sincronizar
       this.checkNetworkStatus();
 
       // Verifico la configracion del uso de internet de la app
-      //this.checkNetworkSettings();
+      this.checkNetworkSettings();
 
       // TODO: Analizar si sirve de algo, para mi despues de definir que no hay modo offline no tiene sentido una vez que tenga la validacion en el scan
       // Defino listener para deteccion del estado de la conexion del telefono - Sirve para activar el modo offline
       // Params -> status.connected: true/false - status.connectionType: wifi/cellular
   
       Network.addListener('networkStatusChange', status => {
-        Network.getStatus(); // Esto lo tengo que inicializar, ahora esta inicializado en checkNetworkStatus()
+        Network.getStatus(); 
         if(!status.connected){
           //this.presentAlertNoInternet();
           this.offlineMode = true;
@@ -106,10 +109,25 @@ export class HomePage implements OnInit, OnDestroy{
           // this.presentAlertInternetConnected(); // Habilitar cuando este estable
           this.offlineMode = false;
         }
-        
-        //this.cdRef.detectChanges();
-        this.refreshModel();
+   
       });
+
+     
+    }
+
+    // Se ejecuta una vez que termino de inicalizar la pagina
+    ngAfterViewInit() {
+      this.uriGetCamaras = localStorage.getItem('uriGETCamaras') || ""; 
+
+      //this.cdRef.detectChanges();
+      this.refreshModel();
+    }
+
+    // Aca va unicamente lo que necesito que se ejecute una vez al inicio
+    ionViewDidLoad(){
+
+      // Guardo configuraciones locales
+      this.setConfigLocalStorage();
     }
   
     // Detecta cuando entro a la pagina, no es lo mismo que el INIT que lo hace unicamente una vez, 
@@ -131,6 +149,7 @@ export class HomePage implements OnInit, OnDestroy{
       // }else{
       //   this.getAPICamaras();
       // }
+
 
       this.getAPICamaras();
 
@@ -157,7 +176,7 @@ export class HomePage implements OnInit, OnDestroy{
       } else if (status.connected && status.connectionType == 'cellular') {
         console.log('Conectado a la red móvil');
       } else {
-        alert('Desconectado');
+        // alert('Desconectado');
         this.offlineMode = true;
         this.refreshModel();
         this.presentAlertNoInternet();
@@ -171,6 +190,16 @@ export class HomePage implements OnInit, OnDestroy{
   async presentAlertGetSettingsFail() {
     const alert = await this.alertController.create({
       message: 'Ha ocurrido un error al obtener los parametros iniciales de configuración, la aplicación puede dejar de funcionar.',
+      cssClass​:'alertDanger',
+      backdropDismiss: false,
+      buttons: ['OK'],
+    });
+    await alert.present();
+  }
+
+  async presentAlertSetSettingsFail() {
+    const alert = await this.alertController.create({
+      message: 'Ha ocurrido un error al almacenar los parametros iniciales de configuración, la aplicación puede dejar de funcionar.',
       cssClass​:'alertDanger',
       backdropDismiss: false,
       buttons: ['OK'],
@@ -197,8 +226,6 @@ export class HomePage implements OnInit, OnDestroy{
     });
     await alert.present();
   }
-
-  
 
   async presentAlertInternetConnected() {
     const alert = await this.alertController.create({
@@ -243,18 +270,39 @@ export class HomePage implements OnInit, OnDestroy{
     }
   }
 
-  // Obtengo configuraciones del local storage
-  // TODO: metodos para manejar configuraciones en el local storage
-  async getConfig (){
-    //this.presentAlertGetSettingsFail(); // TEST alert
+    // Inicializo configuraciones del local storage
+  async setConfigLocalStorage (){
     try {
-    console.log("TRAIGO CONFIGURACION DEL LOCAL STORAGE")
+    console.log("ALMACENO CONFIGURACIONES EN LOCAL STORAGE")
+
+     // Almaceno en el local storage los path de la API
+      // TODO: en una proxima version esto deberia venir desde la API
+      localStorage.setItem("uriGETCamaras", "/api/camaras/");
+      localStorage.setItem("uriGETEscaneos", "/api/escaneos/");
+      localStorage.setItem("uriGETFrigorificos", "/api/frigorificos/");
+      localStorage.setItem("uriPOSTInventariosInsertar", "/api/inventarios/insertar/");
+      localStorage.setItem("uriPOSTInventariosInsertarMasivo", "/api/inventarios/insertar-masivo/");
+      localStorage.setItem("uriGETInventariosConsulta", "/api/inventarios/consulta/");
+      localStorage.setItem("uriGETProductos", "/api/productos/");
       
     } catch (error) {
-    this.presentAlertGetSettingsFail();
+    this.presentAlertSetSettingsFail();
     }
-
   }
+
+
+
+  // Obtengo configuraciones del local storage
+  // TODO: metodos para manejar configuraciones en el local storage
+  // async getConfig (){
+  //   //this.presentAlertGetSettingsFail(); // TEST alert
+  //   try {
+  //   console.log("TRAIGO CONFIGURACION DEL LOCAL STORAGE")
+      
+  //   } catch (error) {
+  //   this.presentAlertGetSettingsFail();
+  //   }
+  // }
 
 
   // BARCODE
@@ -388,7 +436,10 @@ if(this.codeText!=''){
 
   getAPICamaras(){
 
-   let baseGetURL =localStorage.getItem('urlAPI')+"/camaras";
+    
+
+    let baseGetURL =localStorage.getItem('urlAPI')+ this.uriGetCamaras;
+  //  alert(baseGetURL);
 
    try {
     this.listadoCamaras = [];
@@ -408,7 +459,7 @@ if(this.codeText!=''){
         // En caso de no tener respuesta levanto del local storage
         // TODO: ver por que demora tanto cuando no tengo respuesta, servidor de API lento?
         // alert(JSON.stringify(error.message));
-        this.presentAlertHttpFaill(JSON.stringify(error.message));
+        // this.presentAlertHttpFaill(JSON.stringify(error.message));
         this.getCamarasLocalStorage();
         // this.localStorageCamaras = localStorage.getItem('localStorageCamaras');
         // let localStorageCamaras = JSON.parse(this.localStorageCamaras);
@@ -476,7 +527,7 @@ if(this.codeText!=''){
     async checkNetworkSettings(){
       if( await this.storage.get('useWifi') === false && await this.storage.get('useMobile') === false ){
         this.offlineMode = true;
-        this.presentAlertNoInternetSettings();
+        //this.presentAlertNoInternetSettings();
         this.refreshModel();
       }else{
         this.offlineMode = false;

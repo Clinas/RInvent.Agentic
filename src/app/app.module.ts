@@ -10,13 +10,14 @@ import { HttpClientModule  } from '@angular/common/http';
 import { NumericOnlyDirective } from './numeric-only.directive';
 
 import { FormsModule } from '@angular/forms';
+import { Vibration } from '@awesome-cordova-plugins/vibration/ngx';
 
 
 
 @NgModule({
   declarations: [AppComponent, NumericOnlyDirective],
   imports: [BrowserModule, IonicModule.forRoot(), AppRoutingModule, HttpClientModule, FormsModule],
-  providers: [{ provide: RouteReuseStrategy, useClass: IonicRouteStrategy }],
+  providers: [{ provide: RouteReuseStrategy, useClass: IonicRouteStrategy }, Vibration],
   bootstrap: [AppComponent],
 })
 export class AppModule {}

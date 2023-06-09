@@ -1,8 +1,8 @@
 <ion-content [fullscreen]="true">
 
   <!-- Info del codigo escaneado-->
-  <div class="infoScanContent" *ngIf="scannedResult">
-      <ion-text  [style.visibility]="content_visibility"> 
+  <div class="infoScanContent" *ngIf="scannedResult" [style.visibility]="content_visibility">
+      <ion-text> 
         <h1 class="infoScanBarcodeResult"> {{scannedResult}} </h1> 
         <h1 class="infoScanDenom"> {{scannedArtDenom}} </h1> 
         <h1 class="infoScanCode"> {{scannedProKilos}} Kg</h1> 
