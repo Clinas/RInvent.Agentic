@@ -1,0 +1,2 @@
+Si por algun motivo hay que borrar la carpeta Android para rebuildearla hay que copiar los archivos de la carpeta "android" dentro del proyecto para que tome los certificados.
+Copiar y pegar la estructura completa, solo pisa los archivos necesarios de certificados.

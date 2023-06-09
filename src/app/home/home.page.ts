@@ -5,13 +5,14 @@ import { Storage } from '@ionic/storage-angular';
 import { MenuController } from '@ionic/angular';
 import { Router } from '@angular/router';
 import { AlertController } from '@ionic/angular';
-import { Network, NetworkStatus } from '@capacitor/network';
+import { Network } from '@capacitor/network';
 import { parse } from 'date-fns';
 import { formatDate } from '@angular/common';
 import { PopoverController } from '@ionic/angular';
 import {  delay } from 'rxjs/operators';
 
 import { HostListener } from '@angular/core';
+import { DeviceDetectorService } from 'ngx-device-detector';
 
 
 // TEST HTTP
@@ -46,11 +47,12 @@ export class HomePage implements OnInit, OnDestroy{
   outOfSyncProducts: number = 0;
   syncedProducts: number = 0;
   outOfSyncBadgeColor: string = "success";
-  listadoCamaras: any;
-  offlineMode: boolean = true;
+  listadoCamaras: any = [];
+  offlineMode: boolean = false; 
   sessionScans: any = [];
   allScans: any;
   localStorageCamaras: any;
+  isMobile: boolean = false;
 
   constructor(
     private httpC: HttpClient,
@@ -59,7 +61,8 @@ export class HomePage implements OnInit, OnDestroy{
     private router: Router,
     private alertController: AlertController,
     private popoverController: PopoverController,
-    private cdRef:ChangeDetectorRef
+    private cdRef:ChangeDetectorRef,
+    private deviceService: DeviceDetectorService
     ) {}
 
     async ngOnInit() {
@@ -82,18 +85,20 @@ export class HomePage implements OnInit, OnDestroy{
       localStorage.removeItem('sessionScans');
       //this.calcOutOfSync();
 
-      // Verifico estado de la red
+      // Verifico estado de la red, tambien tengo que validarlo en el scan para marcar los escaneos a sincronizar
       this.checkNetworkStatus();
 
       // Verifico la configracion del uso de internet de la app
       //this.checkNetworkSettings();
 
+      // TODO: Analizar si sirve de algo, para mi despues de definir que no hay modo offline no tiene sentido una vez que tenga la validacion en el scan
       // Defino listener para deteccion del estado de la conexion del telefono - Sirve para activar el modo offline
       // Params -> status.connected: true/false - status.connectionType: wifi/cellular
+  
       Network.addListener('networkStatusChange', status => {
-        //Network.getStatus(); // Esto lo tengo que inicializar, ahora esta inicializado en checkNetworkStatus()
-        if(!status.connected && status.connectionType == "none"){
-          this.presentAlertNoInternet();
+        Network.getStatus(); // Esto lo tengo que inicializar, ahora esta inicializado en checkNetworkStatus()
+        if(!status.connected){
+          //this.presentAlertNoInternet();
           this.offlineMode = true;
         }else{
 
@@ -101,16 +106,12 @@ export class HomePage implements OnInit, OnDestroy{
           // this.presentAlertInternetConnected(); // Habilitar cuando este estable
           this.offlineMode = false;
         }
-
         
         //this.cdRef.detectChanges();
         this.refreshModel();
       });
-
-
-
     }
-
+  
     // Detecta cuando entro a la pagina, no es lo mismo que el INIT que lo hace unicamente una vez, 
     // esto se ejecuta todas las veces que ingreso a la pagina
   /*
@@ -125,12 +126,22 @@ export class HomePage implements OnInit, OnDestroy{
       this.calcOutOfSync();
       this.scannedResult = '' ;
       this.codeInfo = '';
+      // if(this.offlineMode){
+      //   this.getCamarasLocalStorage();
+      // }else{
+      //   this.getAPICamaras();
+      // }
+
       this.getAPICamaras();
-      this.checkNetworkSettings();
+
+      //this.checkNetworkSettings(); // ESTO DEBERIA IR EN LA PAGINA DE SETTINGS (cuando guarda los settings)
+      // TODO: esto no deberia ir cuando este la validacion en el scan
+      //this.checkNetworkStatus
     }
     
     // Metodo para actualizar el "scope"
     refreshModel(){
+
     // Esto es similaral $scope.$apply de Angular JS
       this.cdRef.detectChanges();
     }
@@ -140,12 +151,12 @@ export class HomePage implements OnInit, OnDestroy{
     // no cuando cambia el estado de offlineMode
     async checkNetworkStatus() {
       const status = await Network.getStatus();
-      if (status.connected && status.connectionType === 'wifi') {
+      console.log(JSON.stringify(status));
+      if (status.connected && status.connectionType == 'wifi') {
         console.log('Conectado a Wi-Fi');
-      } else if (status.connected && status.connectionType === 'cellular') {
+      } else if (status.connected && status.connectionType == 'cellular') {
         console.log('Conectado a la red móvil');
       } else {
-        console.log('Desconectado');
         alert('Desconectado');
         this.offlineMode = true;
         this.refreshModel();
@@ -153,15 +164,7 @@ export class HomePage implements OnInit, OnDestroy{
       }
     }
 
-    // Verifico conexiones a internet a nivel configuracion de app - Esto tambien define el modo offline
-    async checkNetworkSettings(){
-      if( await this.storage.get('useWifi') === false && await this.storage.get('useMobile') === false ){
-        this.offlineMode = true;
-        this.presentAlertNoInternetSettings();
-      }else{
-        this.offlineMode = false;
-      }
-    }
+
 
   // POPUPS para alertas
   // TODO: analizar si paso TODOS los popups a una componente de angular
@@ -195,15 +198,7 @@ export class HomePage implements OnInit, OnDestroy{
     await alert.present();
   }
 
-  async presentAlertNoInternetSettings() {
-    const alert = await this.alertController.create({
-      message: 'No ha seleccionado un método de conexión a internet. La aplicación trabajará en modo OFFLINE hasta que ingrese a los ajustes de la aplicación y defina un método válido. ',
-      cssClass​:'alertDanger',
-      backdropDismiss: false,
-      buttons: ['OK'],
-    });
-    await alert.present();
-  }
+  
 
   async presentAlertInternetConnected() {
     const alert = await this.alertController.create({
@@ -396,7 +391,6 @@ if(this.codeText!=''){
    let baseGetURL =localStorage.getItem('urlAPI')+"/camaras";
 
    try {
-    // this.listadoCamaras = [{"cam_codigo":0,"cam_denom":"Camara 0 Consumo TEST BORRAR"}];
     this.listadoCamaras = [];
 
     this.httpC.get<any>(baseGetURL)
@@ -408,33 +402,35 @@ if(this.codeText!=''){
           this.listadoCamaras.push(element)
         });
         // alert("Camaras desde API: "+this.listadoCamaras.length);
-      });
-    } catch (error: any) {
-      this.presentAlertHttpFaill(JSON.stringify(error));
-    } finally{
-
-      // Si no pude traer las camaras de la API levanto del local storage (DUPLICA VALORES CUANDO SI TENGO CONEXION???)
-      if(this.listadoCamaras.length == 0){
-      // alert("Camaras desde el local storage: "+this.listadoCamaras.length);
-
+      }
+      ,(error) => {
+        
+        // En caso de no tener respuesta levanto del local storage
+        // TODO: ver por que demora tanto cuando no tengo respuesta, servidor de API lento?
+        // alert(JSON.stringify(error.message));
+        this.presentAlertHttpFaill(JSON.stringify(error.message));
+        this.getCamarasLocalStorage();
         // this.localStorageCamaras = localStorage.getItem('localStorageCamaras');
         // let localStorageCamaras = JSON.parse(this.localStorageCamaras);
         // localStorageCamaras.forEach((element: any) => {
         //   this.listadoCamaras.push(element)
         // });
-      }
-    
+        });
+    } catch (error: any) {
+      this.presentAlertHttpFaill(JSON.stringify(error));
+    } 
+  }
 
-    }
+  getCamarasLocalStorage(){
+    this.listadoCamaras = [];
+    this.localStorageCamaras = localStorage.getItem('localStorageCamaras');
+    let localStorageCamaras = JSON.parse(this.localStorageCamaras);
+    localStorageCamaras.forEach((element: any) => {
+      this.listadoCamaras.push(element)
+    });
   }
 
   // Obtengo denominacion de la camara para enviarlo a la pantalla de escaneo como parametro
-  // setCamaraId(){
-  //   this.selectedCId = document.getElementById("optionCamara");
-  //   this.selectedCId = this.selectedCId.value;
-  //   alert("CAMARA DENOM: "+this.selectedCDenom + " - ID: "+this.selectedCId);
-  // }
-
   setCamaraSelected(event: any) {
     this.selectedCId = parseInt(event.target.value);
     this.selectedCDenom = this.listadoCamaras.find((camara: { cam_codigo: any; }) => camara.cam_codigo === this.selectedCId);
@@ -461,6 +457,33 @@ if(this.codeText!=''){
     this.stopScan();
   }
 
+  ////////////////////////////////////////////////////
+  // REVISAR SI SE SACAN DEFINITIVAMENTE//
+  ////////////////////////////////////////////////////
+
+  async presentAlertNoInternetSettings() {
+    const alert = await this.alertController.create({
+      message: 'No ha seleccionado un método de conexión a internet. La aplicación trabajará en modo OFFLINE hasta que ingrese a los ajustes de la aplicación y defina un método válido. ',
+      cssClass​:'alertDanger',
+      backdropDismiss: false,
+      buttons: ['OK'],
+    });
+    await alert.present();
+  }
+
+
+    // Verifico conexiones a internet a nivel configuracion de app - Esto tambien define el modo offline
+    async checkNetworkSettings(){
+      if( await this.storage.get('useWifi') === false && await this.storage.get('useMobile') === false ){
+        this.offlineMode = true;
+        this.presentAlertNoInternetSettings();
+        this.refreshModel();
+      }else{
+        this.offlineMode = false;
+      }
+    }
+
+  // Event handler para el click de los botones (para el manejo del scanner de mano)
   /*@HostListener('document:keydown', ['$event'])
   handleKeyboardEvent(event: KeyboardEvent) { 
     if(event.key == 'Unidentified'){

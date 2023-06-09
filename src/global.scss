@@ -1,31 +1,31 @@
-/*
- * App Global CSS
- * ----------------------------------------------------------------------------
- * Put style rules here that you want to apply globally. These styles are for
- * the entire app and not just one component. Additionally, this file can be
- * used as an entry point to import other CSS/Sass files to be included in the
- * output CSS.
- * For more information on global stylesheets, visit the documentation:
- * https://ionicframework.com/docs/layout/global-stylesheets
- */
+  /*
+  * App Global CSS
+  * ----------------------------------------------------------------------------
+  * Put style rules here that you want to apply globally. These styles are for
+  * the entire app and not just one component. Additionally, this file can be
+  * used as an entry point to import other CSS/Sass files to be included in the
+  * output CSS.
+  * For more information on global stylesheets, visit the documentation:
+  * https://ionicframework.com/docs/layout/global-stylesheets
+  */
 
-/* Core CSS required for Ionic components to work properly */
-@import "@ionic/angular/css/core.css";
+  /* Core CSS required for Ionic components to work properly */
+  @import "@ionic/angular/css/core.css";
 
-/* Basic CSS for apps built with Ionic */
-@import "@ionic/angular/css/normalize.css";
-@import "@ionic/angular/css/structure.css";
-@import "@ionic/angular/css/typography.css";
-@import '@ionic/angular/css/display.css';
+  /* Basic CSS for apps built with Ionic */
+  @import "@ionic/angular/css/normalize.css";
+  @import "@ionic/angular/css/structure.css";
+  @import "@ionic/angular/css/typography.css";
+  @import '@ionic/angular/css/display.css';
 
-/* Optional CSS utils that can be commented out */
-@import "@ionic/angular/css/padding.css";
-@import "@ionic/angular/css/float-elements.css";
-@import "@ionic/angular/css/text-alignment.css";
-@import "@ionic/angular/css/text-transformation.css";
-@import "@ionic/angular/css/flex-utils.css";
+  /* Optional CSS utils that can be commented out */
+  @import "@ionic/angular/css/padding.css";
+  @import "@ionic/angular/css/float-elements.css";
+  @import "@ionic/angular/css/text-alignment.css";
+  @import "@ionic/angular/css/text-transformation.css";
+  @import "@ionic/angular/css/flex-utils.css";
 
-body.scanner-active {
+  body.scanner-active {
     --background: transparent;
     --ion-background-color: transparent;
   }
@@ -34,12 +34,12 @@ body.scanner-active {
   ion-toolbar {
     //--background: #4d997d;
     font-family: Verdana, Geneva, Tahoma, sans-serif;
-   }
+    }
 
   /*Color de fondo del contenido --> SI DEFINO ESTO SE ROMPE LA TRASPARENCIA DE LA CAMARA Y NO LA MUESTRA*/
- /* ion-content{
+  /* ion-content{
     --ion-background-color:#AA6231;
-}*/
+  }*/
   ion-icon {
     //font-size: 40px;
     margin-left: 5px;
@@ -63,24 +63,55 @@ body.scanner-active {
     //color:orangered !important;
   }
 
- .maxWidth {
+  .maxWidth {
   max-width: 100% !important;
   width: 100% !important;
   padding-left: 0 !important;
-}
+  }
 
-  .infoScanCode{
-    color: red;
-    font-size: 20px;
+  // --> INFO ESCANEO
+
+  .infoScanContent{
+  display: flex; 
+  align-items: center; 
+  justify-content: center;
+  margin-top: 60% !important;
+  background-color: white;
+  font-weight: bold;
+  opacity: 0.8;
+  // border: 2px solid green;
+  box-shadow: 0 2px 10px black;
+  }
+
+  .infoScanBarcodeResult{
+    color: black !important;
+    font-size: 40px;
     text-align: center;
     font-family: Verdana, Geneva, Tahoma, sans-serif;
   }
+
+  .infoScanDenom{
+    color: black !important;
+    font-size: 25px;
+    text-align: center;
+    font-family: Verdana, Geneva, Tahoma, sans-serif;
+  }
+
+  .infoScanCode{
+    color: black !important;
+    font-size: 25;
+    text-align: center;
+    font-family: Verdana, Geneva, Tahoma, sans-serif;
+  }
+
   .infoScanDetail{
-    color: white;
+    color: black;
     font-size: 15px;
     text-align: center;
     font-family: Verdana, Geneva, Tahoma, sans-serif;
   }
+
+  // <-- FIN INFO ESCANEO
 
   .alertSuccess {
     --background: white;
@@ -92,7 +123,7 @@ body.scanner-active {
   .alertDanger {
     --background: black;
     .alert-message{
-      color: white;
+      color: orangered;
       text-align:  center;
     }
   }
@@ -116,12 +147,39 @@ body.scanner-active {
     font-size: 13px !important;
   }
 
-  /* Estilo personalizado para el popup */
-.custom-popup-seleccion-productos {
-  --background: #ffffff; /* Color de fondo del popup */
-  --border-radius: 8px; /* Radio de borde del popup */
-  --box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2); /* Sombra del popup */
-}
+  .scanner-scan-list{
+  max-height: 60px;
+  position: relative;
+  // bottom: -100px;
+  opacity: 0;
+  background-color: white;
+  }
 
+  // --> POPUP SELECCION PRODUCTO
+
+  #alert-select-product .alert-radio-label{
+  color: red !important;
+  font-size:  14px !important;
+  white-space: normal;
+  line-height: 1.2
+  }
+
+  #alert-select-product .ion-overlay-wrapper{
+  width: 100% !important;
+  }
+
+  #alert-select-product .alert-radio-label{
+  padding-left: 32px !important;
+  }
+
+  /* Estilo personalizado para el popup */
+  .custom-popup-seleccion-productos {
+  --background: #000000; /* Color de fondo del popup */
+  --border-radius: 8px; /* Radio de borde del popup */
+  margin-top:  -150px !important;
+  // --box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2); /* Sombra del popup */
+  }
+
+  // <-- FIN POPUP SELECCION PRODUCTO
 
 

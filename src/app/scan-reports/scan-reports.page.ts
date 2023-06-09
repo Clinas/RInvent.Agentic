@@ -143,12 +143,12 @@ export class ScanReportsPage implements OnInit {
   syncAndClear(){
     // alert(JSON.stringify( this.allScans));
     // alert(JSON.stringify( this.allScansObj)); // FALTA LOGICA PAR LLEVAR TODO A UN OBJETO
-    alert("NO IMPLEMENTADO EN DEMO");
-    // Comentado para la DEMO
-    //this.syncDisabled = true;
-   // localStorage.removeItem('allScans');
-    //this.allScans = [];
-    //this.generateList();
+    // alert("NO IMPLEMENTADO EN DEMO");
+    // Comentar para la DEMO
+    this.syncDisabled = true;
+    localStorage.removeItem('allScans');
+    this.allScans = [];
+    this.generateList();
   }
 
   filterScans(checkStatus: any){
