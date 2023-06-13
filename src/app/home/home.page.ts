@@ -1,11 +1,12 @@
 import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { BarcodeScanner } from '@capacitor-community/barcode-scanner';
-import { HttpClient, } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, } from '@angular/common/http';
 import { Storage } from '@ionic/storage-angular';
 import { MenuController } from '@ionic/angular';
 import { Router } from '@angular/router';
 import { AlertController } from '@ionic/angular';
 import { Network } from '@capacitor/network';
+import { NetworkService } from '../services/network.service';
 import { parse } from 'date-fns';
 import { formatDate } from '@angular/common';
 import { PopoverController } from '@ionic/angular';
@@ -54,6 +55,7 @@ export class HomePage implements OnInit, OnDestroy{
   localStorageCamaras: any;
   isMobile: boolean = false;
   uriGetCamaras: string = "";
+  uriGETEscaneos: string = "";
 
   constructor(
     private httpC: HttpClient,
@@ -63,7 +65,8 @@ export class HomePage implements OnInit, OnDestroy{
     private alertController: AlertController,
     private popoverController: PopoverController,
     private cdRef:ChangeDetectorRef,
-    private deviceService: DeviceDetectorService
+    private deviceService: DeviceDetectorService,
+    private networkService: NetworkService
     ) {}
 
     async ngOnInit() {
@@ -90,6 +93,15 @@ export class HomePage implements OnInit, OnDestroy{
 
       // Verifico estado de la red, tambien tengo que validarlo en el scan para marcar los escaneos a sincronizar
       this.checkNetworkStatus();
+      let internetConnection = this.networkService.checkNetworkStatus();
+      if((await internetConnection).offline === true){
+        this.offlineMode = true;
+        this.refreshModel();
+        this.presentAlertNoInternet();
+      }
+
+      // Guardo configuraciones locales
+      this.setConfigLocalStorage();
 
       // Verifico la configracion del uso de internet de la app
       this.checkNetworkSettings();
@@ -112,23 +124,26 @@ export class HomePage implements OnInit, OnDestroy{
    
       });
 
+      // Traigo las URI para la api
+      this.uriGetCamaras = localStorage.getItem('uriGETCamaras') || ""; 
+      this.uriGETEscaneos = localStorage.getItem('uriGETEscaneos') || ""; 
+
      
     }
 
     // Se ejecuta una vez que termino de inicalizar la pagina
     ngAfterViewInit() {
-      this.uriGetCamaras = localStorage.getItem('uriGETCamaras') || ""; 
 
       //this.cdRef.detectChanges();
       this.refreshModel();
     }
 
     // Aca va unicamente lo que necesito que se ejecute una vez al inicio
-    ionViewDidLoad(){
+    // ionViewDidLoad(){
 
-      // Guardo configuraciones locales
-      this.setConfigLocalStorage();
-    }
+    //   // Guardo configuraciones locales
+    //   this.setConfigLocalStorage();
+    // }
   
     // Detecta cuando entro a la pagina, no es lo mismo que el INIT que lo hace unicamente una vez, 
     // esto se ejecuta todas las veces que ingreso a la pagina
@@ -186,6 +201,19 @@ export class HomePage implements OnInit, OnDestroy{
 
 
   // POPUPS para alertas
+
+  async presentGenericAlert(msg: string='') {
+    const alert = await this.alertController.create({
+      message: msg,
+      cssClass​:'alertDanger',
+      backdropDismiss: false,
+      buttons: [{
+        text: 'OK'
+      }],
+    });
+    await alert.present();
+  }
+
   // TODO: analizar si paso TODOS los popups a una componente de angular
   async presentAlertGetSettingsFail() {
     const alert = await this.alertController.create({
@@ -349,20 +377,22 @@ if(this.codeText!=''){
     }
     //var baseGetURL = "https://579f588c-9fb8-4c77-938d-0398ffd0514f.mock.pstmn.io/get?id="+this.scannedResult;
     // TODO: analizar esto por que necesito el codigo de producto pero tambien  el numero de item
-    var baseGetURL =localStorage.getItem('urlAPI')+"/productos/"+this.scannedResult+"/1";
+    var baseGetURL =localStorage.getItem('urlAPI')+this.uriGETEscaneos + this.scannedResult;
 
     this.httpC.get<any>(baseGetURL)
     .subscribe( res => {
       console.log("HTTP GET URL RESPONSE PARA ", this.scannedResult);
 
-    // TODO: Validar producto antes de mostrar?
+      // TODO: Validar producto antes de mostrar?
 
-      console.log(res);
-      this.codeInfo = res;
-
-      // TODO: Insertar inventario
-      // TODO: Actualizar camara producto
-
+      if(res.length == 1){
+        this.codeInfo = res[0];
+      }else{
+        this.presentGenericAlert("El producto es un correlativo")
+      }
+    },
+    (error: HttpErrorResponse) => {
+      this.presentGenericAlert("El producto no existe")
     });
     this.codeText = "";
   }
@@ -439,7 +469,7 @@ if(this.codeText!=''){
     
 
     let baseGetURL =localStorage.getItem('urlAPI')+ this.uriGetCamaras;
-  //  alert(baseGetURL);
+    // let baseGetURL =localStorage.getItem('urlAPI')+"/api/camaras/";
 
    try {
     this.listadoCamaras = [];

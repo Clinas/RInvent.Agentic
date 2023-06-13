@@ -82,26 +82,27 @@
     <!-- TODO: Analizar si esto va a un popup o lo muestra en la misma pagina-->
     <ion-card>
       <ion-card-content>
-<ion-item  *ngIf="showButtons" >
-  <ion-icon slot="start" name="search"> </ion-icon>
-    <ion-input aria-label="Consultar Código" placeholder="Consultar Código" [(ngModel)]="codeText"></ion-input>
-  </ion-item>
+        <ion-item  *ngIf="showButtons" >
+          <ion-icon slot="start" name="search"> </ion-icon>
+            <ion-input aria-label="Consultar Código" placeholder="Consultar Código" [(ngModel)]="codeText"></ion-input>
+        </ion-item>
 
-  <ion-button (click)="startScan()" expand="block" class="ion-margin" color="success "  *ngIf="showButtons" 
+          <ion-button (click)="startScan()" expand="block" class="ion-margin" color="success "  *ngIf="showButtons" 
     [disabled]="!codeText">
-    <ion-icon slot="start" name="barcode"> </ion-icon>
-    CONSULTA MANUAL
-  </ion-button>
-  </ion-card-content>
+           <ion-icon slot="start" name="barcode"> </ion-icon>
+            CONSULTA MANUAL
+         </ion-button>
+         <div style="display: flex; align-items: center; justify-content: center;" *ngIf="scannedResult">
+          <ion-text  [style.visibility]="content_visibility"> 
+            <h1 class="infoScanCode"> {{scannedResult}} </h1> 
+            <h2 class="infoScanDetail"> {{codeInfo.art_denom}} </h2> 
+          </ion-text>
+      </div>
+    </ion-card-content>
   </ion-card>
 
 
-<div style="display: flex; align-items: center; justify-content: center;" *ngIf="scannedResult">
-    <ion-text  [style.visibility]="content_visibility"> 
-      <h1 class="infoScanCode"> {{scannedResult}} </h1> 
-      <h2 class="infoScanDetail"> {{codeInfo.art_denom}} </h2> 
-    </ion-text>
-</div>
+
 </ion-content>
 
 <ion-footer>

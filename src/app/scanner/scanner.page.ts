@@ -10,6 +10,7 @@ import { Platform } from '@ionic/angular';
 import { HostListener } from '@angular/core';
 import { Network } from '@capacitor/network';
 import { Vibration } from '@awesome-cordova-plugins/vibration/ngx';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-scanner',
@@ -81,12 +82,17 @@ export class ScannerPage implements OnInit, OnDestroy {
     // alert("OFFLINE: "+this.offlineMode);
 
     this.scannerDelay = await this.storage.get('scannerDelay') > 0? await this.storage.get('scannerDelay') : this.scannerDelay * 1000;
+
+      // Traigo las URI para la api
+      this.uriGETEscaneos = localStorage.getItem('uriGETEscaneos') || ""; 
+      this.uriPOSTInventariosInsertar = localStorage.getItem('uriPOSTInventariosInsertar') || ""; 
+
   }
 
-  ngAfterViewInit() {
-    this.uriGETEscaneos = localStorage.getItem('uriGETEscaneos') || ""; 
-    this.uriPOSTInventariosInsertar = localStorage.getItem('uriPOSTInventariosInsertar') || ""; 
-  }
+  // ngAfterViewInit() {
+  //   this.uriGETEscaneos = localStorage.getItem('uriGETEscaneos') || ""; 
+  //   this.uriPOSTInventariosInsertar = localStorage.getItem('uriPOSTInventariosInsertar') || ""; 
+  // }
 
   async ngOnDestroy() {
     this.stopScan();
@@ -307,20 +313,19 @@ export class ScannerPage implements OnInit, OnDestroy {
             document.querySelector('body')?.classList.add('scanner-active');
             this.content_visibility = 'hidden';
             const result = await BarcodeScanner.startScan();
-            console.log(result);
             BarcodeScanner.showBackground();
             document.querySelector('body')?.classList.remove('scanner-active');
-            this.content_visibility = '';
             if(result?.hasContent) {
 
               // Vibracion cuando hace el escaneo 
               // TODO: No funciona conmenos de 1001 milisegundos en mi celular, analizar
               this.vibration.vibrate([1001]);
+              this.content_visibility = 'visible';
 
               this.scannedResult = result.content;
 
             // --> TEST
-            // this.scannedResult=90600191600; // Producto
+            //this.scannedResult=90600191600; // Producto
             //  this.scannedResult = 554103; // Correlativo
              // <-- TEST
 
@@ -340,7 +345,7 @@ export class ScannerPage implements OnInit, OnDestroy {
                 this.scannedProItem = res[0].pro_item;
                 this.sendCodeData();
   
-              }else{
+              }else if(res.length > 1){
   
                 // ES CORRELATIVO, tengo que elegir del popup el producto
                 // alert("CORRELATIVO: "+ JSON.stringify(res));
@@ -357,11 +362,15 @@ export class ScannerPage implements OnInit, OnDestroy {
                     pro_fecha: res[index].pro_fecha, 
                     seleccionado: false
                   });
-                }
-                
+                }                
                 // alert(this.detalleProductoAPI);
                 this.mostrarPopupSeleccionProducto();
-                }
+                } else{
+
+                  // Producto NO ENCONTRADO
+                  this.presentGenericAlert("El código de producto no ha sido encontrado");
+                  this.reScan('', true);
+               }
         
             }
             ,(error) => {
@@ -373,7 +382,7 @@ export class ScannerPage implements OnInit, OnDestroy {
                 this.offlineMode = true;
                 if(!this.lectorMode){
                   setTimeout( () => {
-                    this.reScan("danger");
+                    this.reScan("danger", true);
                   }, this.scannerDelay);
                 }
               });
@@ -399,7 +408,7 @@ export class ScannerPage implements OnInit, OnDestroy {
           BarcodeScanner.showBackground();
           BarcodeScanner.stopScan();
           document.querySelector('body')?.classList.remove('scanner-active');
-          this.content_visibility = '';
+          this.content_visibility = 'visible';
           this.showButtons = true;
         }
 
@@ -408,6 +417,8 @@ export class ScannerPage implements OnInit, OnDestroy {
         // Validar el estado de red para marcar el producto en el listado en base a la conexion (para saber si hay que sincronizarlo)
         this.checkNetworkStatus();
 
+        this.content_visibility = 'hidden';
+          
           // TODO: obtener estado de la red para marcar como succes o danger el estado de la sincronizacion del escaneo en la lista
           let statusColor = colorScan;
           if(this.offlineMode == "true"){
@@ -416,9 +427,10 @@ export class ScannerPage implements OnInit, OnDestroy {
 
           // alert("COLOR: "+statusColor);
 
-          if(this.repeatedScan === false && !ignore){
+          if(!this.repeatedScan && ignore === false){
             this.addScanToList(statusColor);
           }
+          
           BarcodeScanner.stopScan();
 
           // Lanzo el scanner solo si NO estoy en "modo lector"
@@ -442,11 +454,25 @@ export class ScannerPage implements OnInit, OnDestroy {
               "inv_camara": parseInt(this.selectedCId)
             };
 
-            alert("INVENTARIAR: "+JSON.stringify(postData));
+            //alert("INVENTARIAR: "+JSON.stringify(postData));
             let baseGetURL =localStorage.getItem('urlAPI')+ this.uriPOSTInventariosInsertar;
             //alert("DATA: "+JSON.stringify(postData));
 
             this.httpC.post<any>(baseGetURL, postData)
+            .pipe(
+              finalize(() => {
+                // Código a ejecutar después de que se complete la solicitud HTTP
+                if(!this.lectorMode){
+                  setTimeout( () => {
+                    this.reScan(color, false);
+                  }, this.scannerDelay);
+                }else{
+                  if(!this.repeatedScan){
+                    this.addScanToList(color);
+                  }
+                }     
+              })
+            )
             .subscribe( res => {
               // alert(JSON.stringify(res));
               // alert("SEND CODE TO API");
@@ -458,9 +484,8 @@ export class ScannerPage implements OnInit, OnDestroy {
               
               if (error.status === 400) {
                 //const msgError = "El producto ya ha sido actualizado o no existe"
-              this.presentGenericAlert(error.error.mensaje);
-
-              this.repeatedScan = true;
+                this.presentGenericAlert(error.error.mensaje);
+                this.repeatedScan = true;
               } else if (error.status === 404) {
 
                 // TODO: Joaquin va a generar un 404 cuando el producto no exista
@@ -474,12 +499,7 @@ export class ScannerPage implements OnInit, OnDestroy {
              color = "danger";
             });
 
-            if(!this.lectorMode){
-              setTimeout( () => {
-                this.reScan(color);
-              }, this.scannerDelay);
-            }
-            
+                   
           // }
         }
 
@@ -541,7 +561,9 @@ export class ScannerPage implements OnInit, OnDestroy {
         //   this.codeText = "";
         // }
 
+        // TODO: revisar que no este tomando solamente los que no vienen del popup de seleccion del producto
         addScanToList(status: string = "success"){
+
           const scanList = document.getElementById("scannerScanList");
           if(scanList){
             scanList.style.opacity = "1";
@@ -607,6 +629,8 @@ export class ScannerPage implements OnInit, OnDestroy {
         @HostListener('document:keydown', ['$event'])
         handleKeyboardEvent(event: KeyboardEvent) { 
           if(event.key == 'Unidentified' && (this.lectorMode)){
+            this.content_visibility = 'hidden';
+            this.refreshModel();
             this.startScan();
           }
         }
