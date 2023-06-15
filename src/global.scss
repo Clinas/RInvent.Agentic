@@ -71,6 +71,12 @@
 
   // --> INFO ESCANEO
 
+  .infoManualDiv{
+    display: flex; 
+    align-items: center; 
+    justify-content: center
+  }
+
   .infoScanContent{
   display: flex; 
   align-items: center; 

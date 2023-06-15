@@ -123,7 +123,7 @@ export class ScannerPage implements OnInit, OnDestroy {
       const alert = await this.alertController.create({
         message: msg,
         cssClass​:'alertDanger',
-        backdropDismiss: false,
+        backdropDismiss: true,
         buttons: [{
           text: 'OK'
         }],
@@ -308,12 +308,18 @@ export class ScannerPage implements OnInit, OnDestroy {
             if(!permission) {
               return;
             } 
+
+
             this.showButtons = false;
             await BarcodeScanner.hideBackground();
             document.querySelector('body')?.classList.add('scanner-active');
             this.content_visibility = 'hidden';
+
             const result = await BarcodeScanner.startScan();
             BarcodeScanner.showBackground();
+            // BarcodeScanner.enableTorch(); // Prendo linterna
+            // BarcodeScanner.disableTorch(); // Apgo linterna
+            //BarcodeScanner.toggleTorch(); // Toggle de linterna
             document.querySelector('body')?.classList.remove('scanner-active');
             if(result?.hasContent) {
 
@@ -625,12 +631,18 @@ export class ScannerPage implements OnInit, OnDestroy {
         this.cdRef.detectChanges();
       }
 
+       // Linterna
+      toggleTorch(){
+       BarcodeScanner.toggleTorch();
+      }
+
         // Listener para el gatillo de la lectora
         @HostListener('document:keydown', ['$event'])
         handleKeyboardEvent(event: KeyboardEvent) { 
           if(event.key == 'Unidentified' && (this.lectorMode)){
             this.content_visibility = 'hidden';
             this.refreshModel();
+            this.alertController.dismiss();
             this.startScan();
           }
         }

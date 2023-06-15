@@ -4,23 +4,14 @@ import { HttpClient, HttpErrorResponse, } from '@angular/common/http';
 import { Storage } from '@ionic/storage-angular';
 import { MenuController } from '@ionic/angular';
 import { Router } from '@angular/router';
-import { AlertController } from '@ionic/angular';
 import { Network } from '@capacitor/network';
-import { NetworkService } from '../services/network.service';
-import { parse } from 'date-fns';
 import { formatDate } from '@angular/common';
 import { PopoverController } from '@ionic/angular';
-import {  delay } from 'rxjs/operators';
 
-import { HostListener } from '@angular/core';
-import { DeviceDetectorService } from 'ngx-device-detector';
+import { NetworkService } from '../services/network.service';
+import { AlertService } from '../services/alert.service';
 
-
-// TEST HTTP
-// import { HttpErrorResponse, HttpHeaders } from '@angular/common/http';
-// import { Observable, throwError } from 'rxjs';
-// import { catchError, delay } from 'rxjs/operators';
-
+// TODO: ANALIZAR REDUCERS PARA MANEJAR ESTADOS ONLINE/OFFLINE
 
 
 declare var navigator: any;
@@ -34,17 +25,17 @@ export class HomePage implements OnInit, OnDestroy{
 
   // TODO: definir tipos de variables
   scannedResult : any ;
-  content_visibility = "";
+  content_visibility = ""; // SACAR?
   codeInfo: any;
   errorMessage: any;
-  showButtons: boolean = true;
+  showButtons: boolean = true; // SACAR?
   codeText: string = "";
   selectedCId: any;
   selectedCDenom: any;
   scanDate: any;
   formattedDate: any;
-  maxCalendarDate: any;
-  minCalendarDate: any;
+  maxCalendarDate: any; // Parametrizables desde API?
+  minCalendarDate: any; // Parametrizables desde API?
   outOfSyncProducts: number = 0;
   syncedProducts: number = 0;
   outOfSyncBadgeColor: string = "success";
@@ -56,17 +47,17 @@ export class HomePage implements OnInit, OnDestroy{
   isMobile: boolean = false;
   uriGetCamaras: string = "";
   uriGETEscaneos: string = "";
+  colectoraMode: boolean = false;
 
   constructor(
     private httpC: HttpClient,
     private storage: Storage,
     private menuCtrl: MenuController,
     private router: Router,
-    private alertController: AlertController,
     private popoverController: PopoverController,
     private cdRef:ChangeDetectorRef,
-    private deviceService: DeviceDetectorService,
-    private networkService: NetworkService
+    private networkService: NetworkService,
+    private alertService: AlertService
     ) {}
 
     async ngOnInit() {
@@ -78,12 +69,10 @@ export class HomePage implements OnInit, OnDestroy{
       
       // Inicializo el storage
       await this.storage.create();
-
-    
       
       // Obtengo configuraciones desde el local storage 
       // TODO: analizar si lo necesito
-      //this.getConfig();
+      this.getLocalStorageConfig();
 
       // Habilito menu del home
       this.menuCtrl.enable(true, 'start'); 
@@ -92,18 +81,18 @@ export class HomePage implements OnInit, OnDestroy{
       localStorage.removeItem('sessionScans');
 
       // Verifico estado de la red, tambien tengo que validarlo en el scan para marcar los escaneos a sincronizar
-      this.checkNetworkStatus();
-      let internetConnection = this.networkService.checkNetworkStatus();
+      //this.checkNetworkStatus(); // SIN usar servicio
+      let internetConnection = this.networkService.checkNetworkStatus(); // USANDO servicio
       if((await internetConnection).offline === true){
         this.offlineMode = true;
         this.refreshModel();
-        this.presentAlertNoInternet();
+        this.alertService.presentGenericAlert('No se ha detectado una conexión válida a internet, la aplicación trabajará en modo OFFLINE',);
       }
 
       // Guardo configuraciones locales
       this.setConfigLocalStorage();
 
-      // Verifico la configracion del uso de internet de la app
+      // Verifico la configuracion del uso de internet de la app
       this.checkNetworkSettings();
 
       // TODO: Analizar si sirve de algo, para mi despues de definir que no hay modo offline no tiene sentido una vez que tenga la validacion en el scan
@@ -113,38 +102,28 @@ export class HomePage implements OnInit, OnDestroy{
       Network.addListener('networkStatusChange', status => {
         Network.getStatus(); 
         if(!status.connected){
-          //this.presentAlertNoInternet();
           this.offlineMode = true;
         }else{
 
           // TODO: analizar que pasa si tengo internet en el telefono pero no selecciono nada en los ajustes (wifi y red mobil false)
-          // this.presentAlertInternetConnected(); // Habilitar cuando este estable
+          //this.alertService.presentGenericAlert('Se ha recuperado la conexión a internet','success'); // Habilitar cuando este estable
           this.offlineMode = false;
         }
-   
+        this.refreshModel();
       });
 
       // Traigo las URI para la api
       this.uriGetCamaras = localStorage.getItem('uriGETCamaras') || ""; 
       this.uriGETEscaneos = localStorage.getItem('uriGETEscaneos') || ""; 
 
-     
     }
 
     // Se ejecuta una vez que termino de inicalizar la pagina
     ngAfterViewInit() {
-
-      //this.cdRef.detectChanges();
+      this.stopScan();
       this.refreshModel();
     }
 
-    // Aca va unicamente lo que necesito que se ejecute una vez al inicio
-    // ionViewDidLoad(){
-
-    //   // Guardo configuraciones locales
-    //   this.setConfigLocalStorage();
-    // }
-  
     // Detecta cuando entro a la pagina, no es lo mismo que el INIT que lo hace unicamente una vez, 
     // esto se ejecuta todas las veces que ingreso a la pagina
   /*
@@ -156,31 +135,20 @@ export class HomePage implements OnInit, OnDestroy{
     ionViewWillUnload: Se ejecuta cuando la página y todos sus eventos están a punto de ser destruidos (pop).
     */
     ionViewWillEnter(){
+      this.storage.create();
       this.calcOutOfSync();
       this.scannedResult = '' ;
       this.codeInfo = '';
-      // if(this.offlineMode){
-      //   this.getCamarasLocalStorage();
-      // }else{
-      //   this.getAPICamaras();
-      // }
-
-
+      this.getLocalStorageConfig();
       this.getAPICamaras();
-
-      //this.checkNetworkSettings(); // ESTO DEBERIA IR EN LA PAGINA DE SETTINGS (cuando guarda los settings)
-      // TODO: esto no deberia ir cuando este la validacion en el scan
-      //this.checkNetworkStatus
     }
     
-    // Metodo para actualizar el "scope"
+    // Metodo para actualizar el "scope", similaral $scope.$apply
     refreshModel(){
-
-    // Esto es similaral $scope.$apply de Angular JS
       this.cdRef.detectChanges();
     }
 
-    // Verifico conexiones en el inicio de la app
+    // Verifico conexiones en el inicio de la app (LO REEMPLACE CON UN SERVICIO, validar que funcione y sacarlo)
     // TODO: ver por que el icono de descsonexion solo actauliza en el inicio de la app y 
     // no cuando cambia el estado de offlineMode
     async checkNetworkStatus() {
@@ -191,80 +159,11 @@ export class HomePage implements OnInit, OnDestroy{
       } else if (status.connected && status.connectionType == 'cellular') {
         console.log('Conectado a la red móvil');
       } else {
-        // alert('Desconectado');
         this.offlineMode = true;
         this.refreshModel();
-        this.presentAlertNoInternet();
+        this.alertService.presentGenericAlert('No se ha detectado una conexión válida a internet, la aplicación trabajará en modo OFFLINE');
       }
     }
-
-
-
-  // POPUPS para alertas
-
-  async presentGenericAlert(msg: string='') {
-    const alert = await this.alertController.create({
-      message: msg,
-      cssClass​:'alertDanger',
-      backdropDismiss: false,
-      buttons: [{
-        text: 'OK'
-      }],
-    });
-    await alert.present();
-  }
-
-  // TODO: analizar si paso TODOS los popups a una componente de angular
-  async presentAlertGetSettingsFail() {
-    const alert = await this.alertController.create({
-      message: 'Ha ocurrido un error al obtener los parametros iniciales de configuración, la aplicación puede dejar de funcionar.',
-      cssClass​:'alertDanger',
-      backdropDismiss: false,
-      buttons: ['OK'],
-    });
-    await alert.present();
-  }
-
-  async presentAlertSetSettingsFail() {
-    const alert = await this.alertController.create({
-      message: 'Ha ocurrido un error al almacenar los parametros iniciales de configuración, la aplicación puede dejar de funcionar.',
-      cssClass​:'alertDanger',
-      backdropDismiss: false,
-      buttons: ['OK'],
-    });
-    await alert.present();
-  }
-
-  async presentAlertHttpFaill(error: any) {
-    const alert = await this.alertController.create({
-      message: 'Error al obtener el listado de cámaras, por favor contacte a soporte. ERROR: ' + error,
-      cssClass​:'alertDanger',
-      backdropDismiss: false,
-      buttons: ['OK'],
-    });
-    await alert.present();
-  }
-
-  async presentAlertNoInternet() {
-    const alert = await this.alertController.create({
-      message: 'No se ha detectado una conexión válida a internet, la aplicación trabajará en modo OFFLINE',
-      cssClass​:'alertDanger',
-      backdropDismiss: false,
-      buttons: ['OK'],
-    });
-    await alert.present();
-  }
-
-  async presentAlertInternetConnected() {
-    const alert = await this.alertController.create({
-      message: 'Se ha recuperado la conexión a internet',
-      cssClass​:'alertSuccess',
-      backdropDismiss: false,
-      buttons: ['OK'],
-    });
-    await alert.present();
-  }
-    // FIN POPUS
 
   // Metodo para ir a la pantalla de settings usando el router
   goToSettings() {
@@ -274,13 +173,11 @@ export class HomePage implements OnInit, OnDestroy{
 
   // Metodo para ir a la pantalla del scanner usando el router
   goToScanner() {
-    // alert(this.scanDate +"-"+ this.formattedDate+"-"+ this.selectedCId+"-"+this.selectedCDenom+"-"+ this.offlineMode);
     this.router.navigate(['/scanner', this.scanDate, this.formattedDate, this.selectedCId, this.selectedCDenom, this.offlineMode]);
   }
 
     // Metodo para ir a la pantalla de reporte del scanner usando el router
     goToScanReports() {
-      //this.allScans = ["ssss","dddddd"];
       this.router.navigate(['/scan-reports',  JSON.stringify(this.allScans)]);
     }
 
@@ -314,7 +211,7 @@ export class HomePage implements OnInit, OnDestroy{
       localStorage.setItem("uriGETProductos", "/api/productos/");
       
     } catch (error) {
-    this.presentAlertSetSettingsFail();
+    this.alertService.presentGenericAlert('Ha ocurrido un error al almacenar los parametros iniciales de configuración, la aplicación puede dejar de funcionar.');
     }
   }
 
@@ -322,47 +219,13 @@ export class HomePage implements OnInit, OnDestroy{
 
   // Obtengo configuraciones del local storage
   // TODO: metodos para manejar configuraciones en el local storage
-  // async getConfig (){
-  //   //this.presentAlertGetSettingsFail(); // TEST alert
-  //   try {
-  //   console.log("TRAIGO CONFIGURACION DEL LOCAL STORAGE")
-      
-  //   } catch (error) {
-  //   this.presentAlertGetSettingsFail();
-  //   }
-  // }
-
-
-  // BARCODE
-  // TODO: analizar si antes de escanear deberia ir un popup de confirmacion con fecha y camara
-  async startScan() {
-    
-
-  // TODO: validar usuario con los datos de camara y frigorifico?
-
-// Si tengo codigo manual lo busco directamente y obtengo el codigo para mostrarlo en pantalla
-if(this.codeText!=''){
-  this.getCodeData();
-}else{
+  async getLocalStorageConfig (){
+    //this.alertService.presentGenericAlert('Ha ocurrido un error al obtener los parametros iniciales de configuración, la aplicación puede dejar de funcionar.'); // TEST alert
     try {
-       // Esto esta en la clase del scanner
-       // TODO: sacar el try/catch, ahora falla si lo elimino, ver por que
-      } catch(e) {
-        console.log(e);
-        this.errorMessage = e;
-        alert(this.errorMessage);
-        this.stopScan();
-      }
-    } 
-  // FIN ELSE
-  }
-
-  stopScan() {
-    BarcodeScanner.showBackground();
-    BarcodeScanner.stopScan();
-    document.querySelector('body')?.classList.remove('scanner-active');
-    this.content_visibility = '';
-    this.showButtons = true;
+      this.colectoraMode = await this.storage.get('colectoraMode');
+    } catch (error) {
+    this.alertService.presentGenericAlert('Ha ocurrido un error al obtener los parametros iniciales de configuración, la aplicación puede dejar de funcionar.');
+    }
   }
 
   sendCodeData(){
@@ -371,39 +234,35 @@ if(this.codeText!=''){
 
   getCodeData(){
     console.log("GET CODE INFO")
-    // ACA USAR URL DE LA API CON  this.scannedResult COMO PARAMETRO
     if(this.codeText != ""){
       this.scannedResult = this.codeText;
     }
-    //var baseGetURL = "https://579f588c-9fb8-4c77-938d-0398ffd0514f.mock.pstmn.io/get?id="+this.scannedResult;
-    // TODO: analizar esto por que necesito el codigo de producto pero tambien  el numero de item
     var baseGetURL =localStorage.getItem('urlAPI')+this.uriGETEscaneos + this.scannedResult;
-
     this.httpC.get<any>(baseGetURL)
     .subscribe( res => {
       console.log("HTTP GET URL RESPONSE PARA ", this.scannedResult);
-
-      // TODO: Validar producto antes de mostrar?
-
       if(res.length == 1){
         this.codeInfo = res[0];
-      }else{
-        this.presentGenericAlert("El producto es un correlativo")
-      }
+      }else if(res.length > 1){
+
+        // TODO: definir como muesro (si es que muestro) cuando es un correlativo
+        this.alertService.presentGenericAlert("El producto es un correlativo","success")
+        this.codeInfo = res[0];
+      } 
     },
     (error: HttpErrorResponse) => {
-      this.presentGenericAlert("El producto no existe")
+      this.alertService.presentGenericAlert("El producto no existe")
     });
     this.codeText = "";
   }
 
   // Metodo para minimizar la app, android no permite cerrar applicaciones a la fuerza
   closeApp() {
+    //BarcodeScanner.disableTorch(); // Apaga linterna
     navigator.app.exitApp();
   }
 
   // Metodo para calcular los escaneos hechos fuera de linea
-  // TODO: analizar la logica con la API
   calcOutOfSync(){
     
     // Obtengo los escaneos del local storage para la sesion activa
@@ -453,24 +312,8 @@ if(this.codeText!=''){
     return qtty;
   }
 
-  getSuccessScansQtty(){
-    let qtty = 0;
-    this.allScans.forEach((element: string) => {
-      let code = element.split("#");
-      if(code[1] == "success"){
-        qtty ++;
-      }
-    });
-    return qtty;
-  }
-
   getAPICamaras(){
-
-    
-
     let baseGetURL =localStorage.getItem('urlAPI')+ this.uriGetCamaras;
-    // let baseGetURL =localStorage.getItem('urlAPI')+"/api/camaras/";
-
    try {
     this.listadoCamaras = [];
 
@@ -481,24 +324,15 @@ if(this.codeText!=''){
         localStorage.setItem('localStorageCamaras', JSON.stringify(res));
         res.forEach((element: any) => {
           this.listadoCamaras.push(element)
-        });
-        // alert("Camaras desde API: "+this.listadoCamaras.length);
-      }
+      });
+     }
       ,(error) => {
         
-        // En caso de no tener respuesta levanto del local storage
-        // TODO: ver por que demora tanto cuando no tengo respuesta, servidor de API lento?
-        // alert(JSON.stringify(error.message));
-        // this.presentAlertHttpFaill(JSON.stringify(error.message));
-        this.getCamarasLocalStorage();
-        // this.localStorageCamaras = localStorage.getItem('localStorageCamaras');
-        // let localStorageCamaras = JSON.parse(this.localStorageCamaras);
-        // localStorageCamaras.forEach((element: any) => {
-        //   this.listadoCamaras.push(element)
-        // });
-        });
+         // En caso de no tener respuesta levanto del local storage
+          this.getCamarasLocalStorage();
+      });
     } catch (error: any) {
-      this.presentAlertHttpFaill(JSON.stringify(error));
+      this.alertService.presentGenericAlert('Error al obtener el listado de cámaras, por favor contacte a soporte. ERROR:  '+JSON.stringify(error));
     } 
   }
 
@@ -533,35 +367,31 @@ if(this.codeText!=''){
     await this.popoverController.dismiss();
   }
 
-   // Mato el escaner en la finalizacion de la app
+   // Acciones a tomar cuando cierro la app
   ngOnDestroy(): void {
-    this.stopScan();
   }
 
   ////////////////////////////////////////////////////
   // REVISAR SI SE SACAN DEFINITIVAMENTE//
   ////////////////////////////////////////////////////
 
-  async presentAlertNoInternetSettings() {
-    const alert = await this.alertController.create({
-      message: 'No ha seleccionado un método de conexión a internet. La aplicación trabajará en modo OFFLINE hasta que ingrese a los ajustes de la aplicación y defina un método válido. ',
-      cssClass​:'alertDanger',
-      backdropDismiss: false,
-      buttons: ['OK'],
-    });
-    await alert.present();
-  }
-
-
     // Verifico conexiones a internet a nivel configuracion de app - Esto tambien define el modo offline
     async checkNetworkSettings(){
       if( await this.storage.get('useWifi') === false && await this.storage.get('useMobile') === false ){
         this.offlineMode = true;
-        //this.presentAlertNoInternetSettings();
+        //this.alertService.presentGenericAlert( 'No ha seleccionado un método de conexión a internet. La aplicación trabajará en modo OFFLINE hasta que ingrese a los ajustes de la aplicación y defina un método válido. ');
         this.refreshModel();
       }else{
         this.offlineMode = false;
       }
+    }
+
+    stopScan() {
+      BarcodeScanner.showBackground();
+      BarcodeScanner.stopScan();
+      document.querySelector('body')?.classList.remove('scanner-active');
+      this.content_visibility = 'visible';
+      this.showButtons = true;
     }
 
   // Event handler para el click de los botones (para el manejo del scanner de mano)

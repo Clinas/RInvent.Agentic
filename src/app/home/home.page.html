@@ -59,7 +59,7 @@
 
 </ion-item>
 
-<ion-item>
+<ion-item *ngIf ="colectoraMode == false">
   <ion-icon slot="start" name="snow"> </ion-icon>
     <ion-select  placeholder="Seleccionar cámara"
      interface="popover" (ionChange)="setCamaraSelected($event)" class="labelsOptionsScan">
@@ -68,7 +68,7 @@
   </ion-item>
 
 
-    <ion-button (click)="startScan(); goToScanner()" expand="block" class="ion-margin" color="success "  *ngIf="showButtons" 
+    <ion-button (click)="goToScanner()" expand="block" class="ion-margin" color="success "  *ngIf="showButtons" 
     [disabled]="(!selectedCId || !scanDate)">
     <!--<ion-button (click)="startScan(); goToScanner()" expand="block" class="ion-margin" 
       color="success "  *ngIf="showButtons" >-->
@@ -87,12 +87,12 @@
             <ion-input aria-label="Consultar Código" placeholder="Consultar Código" [(ngModel)]="codeText"></ion-input>
         </ion-item>
 
-          <ion-button (click)="startScan()" expand="block" class="ion-margin" color="success "  *ngIf="showButtons" 
+          <ion-button (click)="getCodeData()" expand="block" class="ion-margin" color="success "  *ngIf="showButtons" 
     [disabled]="!codeText">
            <ion-icon slot="start" name="barcode"> </ion-icon>
             CONSULTA MANUAL
          </ion-button>
-         <div style="display: flex; align-items: center; justify-content: center;" *ngIf="scannedResult">
+         <div class="infoManualDiv" *ngIf="scannedResult">
           <ion-text  [style.visibility]="content_visibility"> 
             <h1 class="infoScanCode"> {{scannedResult}} </h1> 
             <h2 class="infoScanDetail"> {{codeInfo.art_denom}} </h2> 

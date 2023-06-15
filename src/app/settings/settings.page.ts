@@ -15,6 +15,7 @@ export class SettingsPage implements OnInit {
   useWifi: boolean = false;
   useMobile: boolean = false;
   lectorMode: boolean = false;
+  colectoraMode: boolean = false;
   buttonAlertSave: any;
   backButton: any;
   scannerDelay: number = 2;
@@ -101,12 +102,14 @@ export class SettingsPage implements OnInit {
       this.useWifi = await this.storage.get('useWifi');  
       this.useMobile = await this.storage.get('useMobile');
       this.lectorMode = await this.storage.get('lectorMode');
+      this.colectoraMode = await this.storage.get('colectoraMode');
       this.scannerDelay = await this.storage.get('scannerDelay') > 0? await this.storage.get('scannerDelay') : this.scannerDelay * 1000;
 
       console.log("URL: ", this.urlAPI);
       console.log("WIFI: ", this.useWifi);
       console.log("MOBILE: ", this.useMobile);
       console.log("LECTOR: ", this.lectorMode);
+      console.log("COLECTORA: ", this.colectoraMode);
       //this.checkSettings();
 
     } catch (error) {
@@ -130,12 +133,14 @@ export class SettingsPage implements OnInit {
       this.storage.set('useWifi',this.useWifi);
       this.storage.set('useMobile',this.useMobile);
       this.storage.set('lectorMode',this.lectorMode);
+      this.storage.set('colectoraMode',this.colectoraMode);
       this.storage.set('scannerDelay',this.scannerDelay);
 
       console.log("URL: ", this.urlAPI);
       console.log("WIFI: ", this.useWifi);
       console.log("MOBILE: ", this.useMobile);
       console.log("LECTOR: ", this.lectorMode);
+      console.log("COLECTORA: ", this.colectoraMode);
       this.presentAlertSaveSettingsOk();
 
       this.checkSettings();
