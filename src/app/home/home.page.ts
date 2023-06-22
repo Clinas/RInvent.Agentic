@@ -11,6 +11,10 @@ import { PopoverController } from '@ionic/angular';
 import { NetworkService } from '../services/network.service';
 import { AlertService } from '../services/alert.service';
 
+import { Plugins } from '@capacitor/core';
+
+const { Keyboard } = Plugins;
+
 // TODO: ANALIZAR REDUCERS PARA MANEJAR ESTADOS ONLINE/OFFLINE
 
 
@@ -48,6 +52,7 @@ export class HomePage implements OnInit, OnDestroy{
   uriGetCamaras: string = "";
   uriGETEscaneos: string = "";
   colectoraMode: boolean = false;
+  httpsOption: string = "";
 
   constructor(
     private httpC: HttpClient,
@@ -79,6 +84,7 @@ export class HomePage implements OnInit, OnDestroy{
 
       // Limpio los scans de sesion
       localStorage.removeItem('sessionScans');
+      // localStorage.clear(); // TEST
 
       // Verifico estado de la red, tambien tengo que validarlo en el scan para marcar los escaneos a sincronizar
       //this.checkNetworkStatus(); // SIN usar servicio
@@ -112,6 +118,9 @@ export class HomePage implements OnInit, OnDestroy{
         this.refreshModel();
       });
 
+      // this.setHttpsOption();
+
+
       // Traigo las URI para la api
       this.uriGetCamaras = localStorage.getItem('uriGETCamaras') || ""; 
       this.uriGETEscaneos = localStorage.getItem('uriGETEscaneos') || ""; 
@@ -135,12 +144,15 @@ export class HomePage implements OnInit, OnDestroy{
     ionViewWillUnload: Se ejecuta cuando la página y todos sus eventos están a punto de ser destruidos (pop).
     */
     ionViewWillEnter(){
+      // this.setHttpsOption();
       this.storage.create();
       this.calcOutOfSync();
       this.scannedResult = '' ;
       this.codeInfo = '';
       this.getLocalStorageConfig();
       this.getAPICamaras();
+      // Keyboard['hide'](); // Esto era para la vuelta del scanner al home, pero sigue pegando pantallazo del teclado
+      this.refreshModel();
     }
     
     // Metodo para actualizar el "scope", similaral $scope.$apply
@@ -243,6 +255,7 @@ export class HomePage implements OnInit, OnDestroy{
       console.log("HTTP GET URL RESPONSE PARA ", this.scannedResult);
       if(res.length == 1){
         this.codeInfo = res[0];
+        alert(res[0]);
       }else if(res.length > 1){
 
         // TODO: definir como muesro (si es que muestro) cuando es un correlativo
@@ -313,7 +326,9 @@ export class HomePage implements OnInit, OnDestroy{
   }
 
   getAPICamaras(){
-    let baseGetURL =localStorage.getItem('urlAPI')+ this.uriGetCamaras;
+    // this.httpsOption = localStorage.getItem('useHTTPS')?"https://":"";
+    this.httpsOption = "";
+    let baseGetURL = localStorage.getItem('urlAPI')+ this.uriGetCamaras;
    try {
     this.listadoCamaras = [];
 
@@ -327,9 +342,10 @@ export class HomePage implements OnInit, OnDestroy{
       });
      }
       ,(error) => {
+        this.alertService.presentGenericAlert('Error al obtener el listado de cámaras, se trabajara con un listado almacenado localmente. ERROR:  '+JSON.stringify(error));
         
-         // En caso de no tener respuesta levanto del local storage
-          this.getCamarasLocalStorage();
+        // En caso de no tener respuesta levanto del local storage
+        this.getCamarasLocalStorage();
       });
     } catch (error: any) {
       this.alertService.presentGenericAlert('Error al obtener el listado de cámaras, por favor contacte a soporte. ERROR:  '+JSON.stringify(error));
@@ -365,6 +381,15 @@ export class HomePage implements OnInit, OnDestroy{
   // Ejecuta el dismiss de los popover
   async closeDateTimePicker(){
     await this.popoverController.dismiss();
+  }
+
+  async setHttpsOption(){
+    if(await this.storage.get('useHTTPS') === true){
+      this.httpsOption = "https://";
+    }else{
+      this.httpsOption = "";
+    }
+    this.refreshModel();
   }
 
    // Acciones a tomar cuando cierro la app

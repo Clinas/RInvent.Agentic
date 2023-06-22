@@ -13,7 +13,6 @@ import { FormsModule } from '@angular/forms';
 import { Vibration } from '@awesome-cordova-plugins/vibration/ngx';
 
 
-
 @NgModule({
   declarations: [AppComponent, NumericOnlyDirective],
   imports: [BrowserModule, IonicModule.forRoot(), AppRoutingModule, HttpClientModule, FormsModule],

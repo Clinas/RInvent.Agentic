@@ -23,6 +23,11 @@ const routes: Routes = [
     path: 'scan-reports/:allScans',
     loadChildren: () => import('./scan-reports/scan-reports.module').then( m => m.ScanReportsPageModule)
   },
+  // {
+  //   path: 'barcode-scanning',
+  //   loadChildren: () =>
+  //     import('./barcode-scanning/barcode-scanning.module').then((m) => m.BarcodeScanningModule),
+  // },
 ];
 
 @NgModule({

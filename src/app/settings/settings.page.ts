@@ -11,7 +11,8 @@ import { Platform } from '@ionic/angular';
 })
 export class SettingsPage implements OnInit {
 
-  urlAPI: any;
+  urlAPI: string = "";
+  useHTTPS: boolean = false
   useWifi: boolean = false;
   useMobile: boolean = false;
   lectorMode: boolean = false;
@@ -92,26 +93,16 @@ export class SettingsPage implements OnInit {
     try {
 
       // USO  "PLATFORM"
-      this.urlAPI =  localStorage.getItem('urlAPI'); 
-      //this.useWifi =  localStorage.getItem('useWifi'); 
-      //this.useMobile =  localStorage.getItem('useMobile'); 
+      this.urlAPI =  localStorage.getItem('urlAPI') || ""; 
 
      // USO "STORAGE"
       this.storage.create();
-      //this.urlAPI = JSON.parse(await this.storage.get('urlApi')); // No guarda bien el texto?
+      this.useHTTPS = await this.storage.get('useHTTPS');  
       this.useWifi = await this.storage.get('useWifi');  
       this.useMobile = await this.storage.get('useMobile');
       this.lectorMode = await this.storage.get('lectorMode');
       this.colectoraMode = await this.storage.get('colectoraMode');
       this.scannerDelay = await this.storage.get('scannerDelay') > 0? await this.storage.get('scannerDelay') : this.scannerDelay * 1000;
-
-      console.log("URL: ", this.urlAPI);
-      console.log("WIFI: ", this.useWifi);
-      console.log("MOBILE: ", this.useMobile);
-      console.log("LECTOR: ", this.lectorMode);
-      console.log("COLECTORA: ", this.colectoraMode);
-      //this.checkSettings();
-
     } catch (error) {
       console.log(error);
     }
@@ -123,29 +114,18 @@ export class SettingsPage implements OnInit {
 
       // USO  "PLATFORM"
       localStorage.setItem('urlAPI',this.urlAPI.trim()); 
-      //localStorage.setItem('useWifi',this.useWifi); 
-      //localStorage.setItem('useMobile',this.useMobile); 
-
 
        // USO "STORAGE"
       this.storage.create();
-      //this.storage.set('urlAPI', JSON.stringify(this.urlAPI));
+      this.storage.set('useHTTPS',this.useHTTPS);
       this.storage.set('useWifi',this.useWifi);
       this.storage.set('useMobile',this.useMobile);
       this.storage.set('lectorMode',this.lectorMode);
       this.storage.set('colectoraMode',this.colectoraMode);
       this.storage.set('scannerDelay',this.scannerDelay);
-
-      console.log("URL: ", this.urlAPI);
-      console.log("WIFI: ", this.useWifi);
-      console.log("MOBILE: ", this.useMobile);
-      console.log("LECTOR: ", this.lectorMode);
-      console.log("COLECTORA: ", this.colectoraMode);
       this.presentAlertSaveSettingsOk();
 
       this.checkSettings();
-      //this.backButton = document.getElementById('backButton');
-      //this.backButton.click();
     } catch (error) {
       console.log(error);
       this.presentAlertSaveSettingsFail();

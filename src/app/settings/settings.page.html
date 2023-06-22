@@ -6,6 +6,11 @@
   
   <ion-content [fullscreen]="true">
 
+    <!-- <ion-item>
+      <ion-icon slot="start" name="document-lock"></ion-icon>
+      <ion-checkbox justify="start" [(ngModel)]="useHTTPS" >HTTPS</ion-checkbox>
+      </ion-item> -->
+
     <ion-item>
       <ion-icon slot="start" name="link"> </ion-icon>
         <ion-input placeholder="URL Recursos API" [(ngModel)]="urlAPI"  value="{{urlAPI}}" style="--placeholder-color: red"></ion-input>

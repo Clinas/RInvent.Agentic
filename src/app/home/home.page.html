@@ -59,7 +59,8 @@
 
 </ion-item>
 
-<ion-item *ngIf ="colectoraMode == false">
+<ion-item *ngIf ="!colectoraMode">
+  <!-- <ion-item> -->
   <ion-icon slot="start" name="snow"> </ion-icon>
     <ion-select  placeholder="Seleccionar cámara"
      interface="popover" (ionChange)="setCamaraSelected($event)" class="labelsOptionsScan">
@@ -84,7 +85,8 @@
       <ion-card-content>
         <ion-item  *ngIf="showButtons" >
           <ion-icon slot="start" name="search"> </ion-icon>
-            <ion-input aria-label="Consultar Código" placeholder="Consultar Código" [(ngModel)]="codeText"></ion-input>
+          <!-- TODO: EL INPUT MODE DEBERIA SR NONE CUANDO NO ES MODO CELULAR -->
+            <ion-input aria-label="Consultar Código" placeholder="Consultar Código" [(ngModel)]="codeText" [inputmode]="'none'"></ion-input>
         </ion-item>
 
           <ion-button (click)="getCodeData()" expand="block" class="ion-margin" color="success "  *ngIf="showButtons" 

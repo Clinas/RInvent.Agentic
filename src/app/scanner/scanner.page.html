@@ -1,16 +1,18 @@
 <ion-content [fullscreen]="true">
 
+  <ion-item *ngIf="isContentLoaded">
+      <ion-input #scanResultInput [(ngModel)]="scannedResult" (change)="processManualScan()" class="inputScan" [inputmode]="'none'"></ion-input>
+  </ion-item>
+
   <!-- Info del codigo escaneado-->
-  <div class="infoScanContent" *ngIf="scannedResult" [style.visibility]="content_visibility">
+  <!-- <div class="infoScanContent" *ngIf="scannedResult" [style.visibility]="content_visibility">
       <ion-text> 
         <h1 class="infoScanBarcodeResult"> {{scannedResult}} </h1> 
         <h1 class="infoScanDenom"> {{scannedArtDenom}} </h1> 
         <h1 class="infoScanCode"> {{scannedProKilos}} Kg</h1> 
         <h1 class="infoScanCode"> {{scannedArtCodigo}} </h1> 
-        <!--<h2 class="infoScanDetail"> {{codeInfo.args.name}} </h2>-->
-        <!--<h2 class="infoScanDetail"> {{codeInfo.art_denom}} </h2> -->
       </ion-text>
-  </div >
+  </div > -->
 </ion-content>
 
   <!-- TODO: ocultar cuando no hay codigos escaneados y acomodar posicion-->
