@@ -2,6 +2,9 @@ import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Storage } from '@ionic/storage-angular';
 import { AlertController } from '@ionic/angular';
+import { Network } from '@capacitor/network';
+import { HttpClient, HttpErrorResponse, HttpHeaders, } from '@angular/common/http';
+import { finalize } from 'rxjs';
 
 
 @Component({
@@ -14,13 +17,17 @@ export class ScanReportsPage implements OnInit {
   allScansObj:any;
   syncDisabled: boolean = true;
   offlineMode: boolean = false;
+  uriGETEscaneos: string ="";
+  uriPOSTInventariosInsertar: string ="";
+  arrayToSync: any = [];
 
   constructor(
     private router: Router,
     private activatedRoute: ActivatedRoute,
     private storage: Storage,
     private alertController: AlertController,
-    private cdRef:ChangeDetectorRef
+    private cdRef:ChangeDetectorRef,
+    private httpC: HttpClient,
   ) { }
 
   ngOnInit() {
@@ -30,6 +37,10 @@ export class ScanReportsPage implements OnInit {
     allScansObj = this.activatedRoute.snapshot.paramMap.get('allScansObj');
     this.allScans = JSON.parse(allScans);
     this.allScansObj = JSON.parse(allScansObj);
+
+    // Traigo las URI para la api
+    this.uriGETEscaneos = localStorage.getItem('uriGETEscaneos') || ""; 
+    this.uriPOSTInventariosInsertar = localStorage.getItem('uriPOSTInventariosInsertar') || ""; 
   }
 
   ionViewWillEnter(){
@@ -49,6 +60,21 @@ export class ScanReportsPage implements OnInit {
       buttons: ['OK'],
     });
     await alert.present();
+  }
+
+  async presentGenericAlert(msg: string='') {
+    const alert = await this.alertController.create({
+      message: msg,
+      cssClass​:'alertDanger',
+      backdropDismiss: true,
+      buttons: [{
+        text: 'OK'
+      }],
+    });
+    await alert.present();
+    setTimeout(()=>{
+      alert.dismiss();
+    }, 3000);
   }
 
   async presentAlertConfirmSync() {
@@ -140,19 +166,106 @@ export class ScanReportsPage implements OnInit {
     this.presentAlertConfirmSync();
   }
 
-  syncAndClear(){
-    // alert(JSON.stringify( this.allScans));
-    // alert(JSON.stringify( this.allScansObj)); // FALTA LOGICA PAR LLEVAR TODO A UN OBJETO
-    // alert("NO IMPLEMENTADO EN DEMO");
-    // Comentar para la DEMO
-    this.syncDisabled = true;
-    localStorage.removeItem('allScans');
-    this.allScans = [];
-    this.generateList();
+  async syncAndClear(){
+    const status = await Network.getStatus();
+
+    // TEST - ESTO VA ADENTRO DEL IF
+    // this.prepareArrayToSync();
+    // // alert(this.arrayToSync);
+    // this.getCodeData(this.arrayToSync[0]);
+    // FIN TEST
+
+      if (status.connected){
+
+        // Inicio sync usando foreach de los datos de escaneo que son DANGER
+        this.prepareArrayToSync();
+        this.arrayToSync.forEach((element: any) => this.getCodeData(element));
+
+        // Clear local storage and list
+        // this.syncDisabled = true;
+        // localStorage.removeItem('allScans');
+        // this.allScans = [];
+        // this.generateList();
+
+      } else {
+        this.presentGenericAlert("No se puede sincronizar sin una conexión válida a internet.");
+      }
+    
+  }
+
+  prepareArrayToSync(){
+    this.arrayToSync = [];
+    alert(this.allScansObj);
+    // TODO: seriia bueno que los datos se puedan manipular desde un JSON, sacando el "#"
+    // QUE PASA CON EL sessionScansObj? Lo puedo usar para trabajar con el objeto?
+    const scans =JSON.parse(localStorage.getItem("allScans") || '[]');
+    for (let i = 0; i < scans.length; i++) {
+      const item = scans[i].split("#");
+      if(item[1] == "danger"){
+        const data = {
+         'prod_number': item[0],
+          'selectedDate': item[4],
+          'selectedCamara': parseInt(item[6])
+        };
+        this.arrayToSync.push(data);
+      }
+    }
+  }
+
+// METODOS PARA SINCRONIZAR
+  getCodeData(prod: any){
+    const code = prod.prod_number;
+    var baseGetURL =localStorage.getItem('urlAPI')+this.uriGETEscaneos + code;
+    alert(baseGetURL);
+    this.httpC.get<any>(baseGetURL)
+    .subscribe( res => {
+      const data: any ={
+        'data' : res[0],
+        'selectedDate': prod.selectedDate,
+        'selectedCamara': prod.selectedCamara,
+      };
+      this.sendCodeData(data);
+    },
+    (error: HttpErrorResponse) => {
+      // Capturo error 
+    });
+  }
+
+  sendCodeData(prod: any){
+
+    // TODO: la fecha ya deberia guardarse con el formato de la BD, con guiones (año-mes-dia) y el agregando de la hora
+    prod.selectedDate = prod.selectedDate.split("/");
+    const formattedDate = prod.selectedDate[2]+"-"+prod.selectedDate[1]+"-"+prod.selectedDate[0]+"T00:00:00Z";
+    let postData = {
+      "inv_fecha": formattedDate,
+      "pro_numero": prod.data.pro_numero, 
+      "pro_item": prod.data.pro_item ,
+      "inv_camara": prod.selectedCamara
+    };
+    alert(JSON.stringify(postData));
+    let baseGetURL =localStorage.getItem('urlAPI')+ this.uriPOSTInventariosInsertar;
+    this.httpC.post<any>(baseGetURL, postData)
+    .pipe(
+      finalize(() => {
+        // Código a ejecutar después de que se complete la solicitud HTTP
+        
+      })
+    )
+    .subscribe( res => {
+      // ACA TENGO QUE SACAR EL CODIGO DEL LISTADO DE SCANS
+    },
+    (error: HttpErrorResponse) => {
+      // this.presentGenericAlert(error.error.mensaje);
+      // ACA LOS ERRORES DEBERIAN GUARDARSE PARA OSTRARLOS EN EL REPORTE DE LA SINCRONIZACION
+
+      this.refreshModel();
+    });
+    
+    // Foco sobre el input para pode volver a escanear con el lector
+    this.refreshModel();
   }
 
   filterScans(checkStatus: any){
-    console.log("Change swich", checkStatus.detail.checked);
     if(checkStatus.detail.checked == false){
       this.generateList();
     }else{
@@ -160,5 +273,11 @@ export class ScanReportsPage implements OnInit {
     }
     this.cdRef.detectChanges();
   }
+
+  // Metodo para actualizar el "scope"
+  refreshModel(){
+    this.cdRef.detectChanges();
+  }
+
 
 }

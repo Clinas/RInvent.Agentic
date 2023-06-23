@@ -18,22 +18,22 @@
 
     <ion-item>
       <ion-icon slot="start" name="wifi"> </ion-icon>
-      <ion-checkbox justify="start" [(ngModel)]="useWifi" checked="{{useWifi}}">Habilitar WIFI</ion-checkbox>
+      <ion-checkbox justify="start" [(ngModel)]="useWifi" checked="{{useWifi}}" disabled>Habilitar WIFI</ion-checkbox>
       </ion-item>
 
     <ion-item>
       <ion-icon slot="start" name="globe"> </ion-icon>
-      <ion-checkbox justify="start" [(ngModel)]="useMobile" >Habilitar Red Móvil</ion-checkbox>
+      <ion-checkbox justify="start" [(ngModel)]="useMobile" disabled>Habilitar Red Móvil</ion-checkbox>
       </ion-item>
 
       <ion-item>
         <ion-icon slot="start" name="add"> </ion-icon>
-        <ion-checkbox justify="start" [(ngModel)]="lectorMode" >Modo Lector</ion-checkbox>
+        <ion-checkbox justify="start" [(ngModel)]="lectorMode" disabled >Modo Lector</ion-checkbox>
       </ion-item>
 
       <ion-item>
         <ion-icon slot="start" name="car"> </ion-icon>
-        <ion-checkbox justify="start" [(ngModel)]="colectoraMode" >Modo Colectora</ion-checkbox>
+        <ion-checkbox justify="start" [(ngModel)]="colectoraMode" disabled>Modo Colectora</ion-checkbox>
       </ion-item>
 
       <ion-item>

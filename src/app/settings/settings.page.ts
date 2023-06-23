@@ -13,9 +13,9 @@ export class SettingsPage implements OnInit {
 
   urlAPI: string = "";
   useHTTPS: boolean = false
-  useWifi: boolean = false;
-  useMobile: boolean = false;
-  lectorMode: boolean = false;
+  useWifi: boolean = true; // Por defecto por ahora
+  useMobile: boolean = true; // Por defecto por ahora
+  lectorMode: boolean = true; // Por defecto por ahora
   colectoraMode: boolean = false;
   buttonAlertSave: any;
   backButton: any;

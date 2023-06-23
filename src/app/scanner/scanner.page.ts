@@ -404,7 +404,7 @@ export class ScannerPage implements OnInit, OnDestroy, AfterViewChecked  {
         
             }
             ,(error) => {
-                alert(JSON.stringify(error.message));
+                alert("ERROR GET ESCANEO: "+JSON.stringify(error.message));
 
                 // TODO: esto me parece que no deberia ir al listado, ya que si no tengo datos del producto no se que sincronizar, a no ser que separe 
                 // la sincronizacion de productos con datos y sin datos (los sin datos deberia ir y buscarlos nuevamente en escaneos)
@@ -497,15 +497,15 @@ export class ScannerPage implements OnInit, OnDestroy, AfterViewChecked  {
       
           }
           ,(error) => {
-              alert(JSON.stringify(error.message));
+              // alert("ERROR ESCANEO BARCODE: "+JSON.stringify(error.message));
 
               // TODO: esto me parece que no deberia ir al listado, ya que si no tengo datos del producto no se que sincronizar, a no ser que separe 
               // la sincronizacion de productos con datos y sin datos (los sin datos deberia ir y buscarlos nuevamente en escaneos)
               // UNA COSA SON LAS BUSQUEDAS OFFLINE Y OTRA QUE NO EXISTA EL PRODUCTO
-              this.offlineMode = true;
-              // setTimeout( () => {
-              //   this.reScan("danger", true);
-              // }, this.scannerDelay);
+              // this.offlineMode = true;
+              setTimeout( () => {
+                this.reScan("danger", false);
+              }, this.scannerDelay);
 
             });
        
@@ -540,8 +540,6 @@ export class ScannerPage implements OnInit, OnDestroy, AfterViewChecked  {
             statusColor = "danger";
           }
 
-          // alert("COLOR: "+statusColor);
-
           if(!this.repeatedScan && ignore === false){
             this.addScanToList(statusColor);
           }
@@ -559,9 +557,6 @@ export class ScannerPage implements OnInit, OnDestroy, AfterViewChecked  {
             this.repeatedScan = false;
             let color = "success";
 
-            const headers = new HttpHeaders()
-              .set('accept', '*/*')
-              .set('Content-Type', 'application/json');
             let postData = {
               "inv_fecha": this.scanDateUnformatted,
               "pro_numero": this.scannedProNumber,
@@ -688,6 +683,7 @@ export class ScannerPage implements OnInit, OnDestroy, AfterViewChecked  {
 
         // TODO: revisar que no este tomando solamente los que no vienen del popup de seleccion del producto
         addScanToList(status: string = "success"){
+
           const scanList = document.getElementById("scannerScanList");
           if(scanList){
             scanList.style.opacity = "1";
@@ -695,23 +691,40 @@ export class ScannerPage implements OnInit, OnDestroy, AfterViewChecked  {
 
           let listadoScans: any;
           let scanItem: any;
+          let infoCard: any;
+
+          if( status != "success" ){
+            this.scannedArtDenom = "S/D",
+            this.scannedArtCodigo = "";
+            this.scannedProNumber = 0;
+            this.scannedProItem = 0;
+            this.scannedProKilos = 0;
+
+            // TODO:  Validar que el escaneo no este en la lista? Esto lo resuelve el insert de la api en teoria una vez que mando a sincronizar
+          }
+
           if(this.scannedResult!='') {
-
-            // TODO: llevarlo a JSON
-            this.scansListObj.push({
-              scannedResult: this.scannedResult,
-              status: status,
-              scannedArtDenom: this.scannedArtDenom,
-              scannedArtCodigo: this.scannedArtCodigo,
-              scanDate: this.scanDate,
-              selectedCDenom: this.selectedCDenom,
-              selectedCId: this.selectedCId,
-              scannedProNumber: this.scannedProNumber,
-              scannedProItem: this.scannedProItem,
-              scannedProKilos: this.scannedProKilos
-            });
-
+              this.scansListObj.push({
+                scannedResult: this.scannedResult,
+                status: status,
+                scannedArtDenom: this.scannedArtDenom,
+                scannedArtCodigo: this.scannedArtCodigo,
+                scanDate: this.scanDate,
+                selectedCDenom: this.selectedCDenom,
+                selectedCId: this.selectedCId,
+                scannedProNumber: this.scannedProNumber,
+                scannedProItem: this.scannedProItem,
+                scannedProKilos: this.scannedProKilos
+              });
             this.scansList.push(this.scannedResult+"#"+status+"#"+this.scannedArtDenom+"#"+this.scannedArtCodigo+"#"+this.scanDate+"#"+this.selectedCDenom+"#"+this.selectedCId+"#"+this.scannedProNumber+"#"+this.scannedProItem+"#"+this.scannedProKilos);
+
+          // infoCard = document.getElementById("infoCard");
+          // infoCard.innerHTML = '<ion-text>';
+          // infoCard.innerHTML +=  '<h1 class="">'+ this.scannedResult +'</h1>';
+          // infoCard.innerHTML +=  '<h1 class="">'+ this.scannedArtDenom +'</h1>';
+          // infoCard.innerHTML +=  '<h1 class="">'+ this.scannedProKilos +' Kg</h1>';
+          // infoCard.innerHTML += '</ion-text>';
+
           }else{
             this.scansList = [];
           }
@@ -719,7 +732,7 @@ export class ScannerPage implements OnInit, OnDestroy, AfterViewChecked  {
           listadoScans.innerHTML = "";
           for (let index = this.scansList.length - 1; index >= 0; index--) {
             scanItem = this.scansList[index].split("#");
-            listadoScans.innerHTML+='<ion-item><ion-label color="'+status+'" class="fontListadoScanner">'+scanItem[0]+"-"+scanItem[2]+"-"+scanItem[9]+' Kg</ion-label></ion-item>';
+            listadoScans.innerHTML+='<ion-item><ion-label color="'+scanItem[1]+'" class="fontListadoScanner">'+scanItem[0]+"-"+scanItem[2]+"-"+scanItem[9]+' Kg</ion-label></ion-item>';
           }
 
           // Agrego el scan al local storage

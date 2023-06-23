@@ -1,8 +1,21 @@
 <ion-content [fullscreen]="true">
 
+  <ion-card color="warning">
+    <ion-card-content class="scanInfoContent">
+      <ion-icon slot="start" name="calendar"></ion-icon> {{scanDate}}
+      <br>
+      <ion-icon slot="start" name="snow"></ion-icon> {{selectedCDenom}} 
+    </ion-card-content>
+  </ion-card>
+
   <ion-item *ngIf="isContentLoaded">
       <ion-input #scanResultInput [(ngModel)]="scannedResult" (change)="processManualScan()" class="inputScan" [inputmode]="'none'"></ion-input>
   </ion-item>
+
+
+
+<ion-card id="infoCard" style="text-align: center; font-size: 25px;">
+</ion-card>
 
   <!-- Info del codigo escaneado-->
   <!-- <div class="infoScanContent" *ngIf="scannedResult" [style.visibility]="content_visibility">
@@ -12,42 +25,26 @@
         <h1 class="infoScanCode"> {{scannedProKilos}} Kg</h1> 
         <h1 class="infoScanCode"> {{scannedArtCodigo}} </h1> 
       </ion-text>
-  </div > -->
+  </div >-->
 </ion-content>
 
   <!-- TODO: ocultar cuando no hay codigos escaneados y acomodar posicion-->
   <ion-content id="scannerScanList" class="scanner-scan-list">
+  <ion-card>
     <ion-infinite-scroll>
       <ion-infinite-scroll-content loadingSpinner="none">
         <ion-list scroll="true" id="barcodeList">
-          <!-- <ion-item><ion-label color="success">TEST</ion-label></ion-item> -->
         </ion-list> 
       </ion-infinite-scroll-content>
     </ion-infinite-scroll>
+  </ion-card>
   </ion-content>
 
-
 <ion-footer>
-
-  <ion-card color="warning">
-    <ion-card-content style="text-align: center;">
-      <ion-icon slot="start" name="calendar"> </ion-icon>{{scanDate}}
-      <ion-icon slot="start" name="snow"> </ion-icon>{{selectedCDenom}} 
-    </ion-card-content>
-  </ion-card>
-
   <ion-button (click)="goToHome()" expand="block" class="ion-margin" color="danger" id="cancel-code">
   <ion-icon slot="start" name="stop-circle"> </ion-icon>
   Detener 
   </ion-button>
-
-  <!-- <ion-button (click)="toggleTorch()" class="ion-margin" color="success" id="cancel-code">
-    <ion-icon slot="end" name="flashlight"> </ion-icon>
-  </ion-button> -->
-
-
-    <!-- <ion-button expand="block" class="ion-margin" (click)="mostrarPopupSeleccionProducto()">Mostrar Productos TEST</ion-button> -->
-
 </ion-footer>
 
 

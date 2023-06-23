@@ -47,6 +47,7 @@ export class HomePage implements OnInit, OnDestroy{
   offlineMode: boolean = false; 
   sessionScans: any = [];
   allScans: any;
+  allScansObj: any;
   localStorageCamaras: any;
   isMobile: boolean = false;
   uriGetCamaras: string = "";
@@ -153,6 +154,7 @@ export class HomePage implements OnInit, OnDestroy{
       this.getAPICamaras();
       // Keyboard['hide'](); // Esto era para la vuelta del scanner al home, pero sigue pegando pantallazo del teclado
       this.refreshModel();
+
     }
     
     // Metodo para actualizar el "scope", similaral $scope.$apply
@@ -255,7 +257,7 @@ export class HomePage implements OnInit, OnDestroy{
       console.log("HTTP GET URL RESPONSE PARA ", this.scannedResult);
       if(res.length == 1){
         this.codeInfo = res[0];
-        alert(res[0]);
+        // alert(res[0]);
       }else if(res.length > 1){
 
         // TODO: definir como muesro (si es que muestro) cuando es un correlativo
@@ -342,13 +344,13 @@ export class HomePage implements OnInit, OnDestroy{
       });
      }
       ,(error) => {
-        this.alertService.presentGenericAlert('Error al obtener el listado de cámaras, se trabajara con un listado almacenado localmente. ERROR:  '+JSON.stringify(error));
+        // this.alertService.presentGenericAlert('Error al obtener el listado de cámaras, se trabajara con un listado almacenado localmente. ERROR:  '+JSON.stringify(error));
         
         // En caso de no tener respuesta levanto del local storage
         this.getCamarasLocalStorage();
       });
     } catch (error: any) {
-      this.alertService.presentGenericAlert('Error al obtener el listado de cámaras, por favor contacte a soporte. ERROR:  '+JSON.stringify(error));
+      // this.alertService.presentGenericAlert('Error al obtener el listado de cámaras, por favor contacte a soporte. ERROR:  '+JSON.stringify(error));
     } 
   }
 
