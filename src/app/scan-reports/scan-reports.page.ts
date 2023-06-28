@@ -105,37 +105,28 @@ export class ScanReportsPage implements OnInit {
 
   // FIN POPUPS
   
-
-  /*async presentAlertConfirmSync() {
-    const alert = await this.alertController.create({
-      message: 'Se sincronizarán los escaneos pendientes, continuar?.',
-      cssClass​:'alertDanger',
-      backdropDismiss: true,
-      buttons: ['Ok', 'Cancelar'],
-    });
-    await alert.present();
-  }*/
-
   generateList(filter: string = "all"){
     let listadoScans: any;
-    var iconView = "<ion-icon slot='end'  name='eye'  (click)='viewErrorDetail()'></ion-icon>";
+
+    // En caso de generar un log
+    // var iconView = "<ion-icon slot='end'  name='eye'  (click)='viewErrorDetail()'></ion-icon>"; 
+    var iconView = "";
     listadoScans = document.getElementById("listScans");
     listadoScans.innerHTML = "";
   
     this.allScans.forEach((element: any) => {
-      let code = element.split("#");
-      // this.scansList.push(this.scannedResult+"#"+status+"#"+this.scannedArtDenom+"#"+this.scannedArtCodigo+"#"+this.scanDate+"#"+this.selectedCDenom+"#"+this.selectedCId+"#"+this.scannedProNumber+"#"+this.scannedProItem);
-    let scannedCode = code[0];
-    let color = code[1];
-    let artDenom = code[2];
-    let artCodigo = code[3];
-    let scanDate = code[4];
-    let camaraDenom = code[5];
-    let camaraId = code[6];
-    let proNumber = code[7];
-    let proItem = code[8];
+      let scannedCode = element.scannedResult;
+      let color = element.status;
+      let artDenom = element.scannedArtDenom;
+      let artCodigo = element.scannedArtCodigo;
+      let scanDate = element.scanDate;
+      let camaraDenom = element.selectedCDenom;
+      let camaraId = element.selectedCId;
+      let proNumber = element.scannedProNumber;
+      let proItem = element.scannedProItem;
+      let scannedProKilos = element.scannedProKilos;
 
-    if(filter == "all"){
+      if(filter == "all"){
         if(color == "danger"){
           listadoScans.innerHTML += "<ion-item color='"+color+"' class='fontListadoHistorial'>"+scannedCode+"-"+artDenom+"-"+scanDate+"-"+camaraDenom+iconView+"</ion-item>";
         }else{
@@ -146,15 +137,12 @@ export class ScanReportsPage implements OnInit {
         // Filtro listado
         if(color == filter){
           listadoScans.innerHTML += "<ion-item color='"+color+"' class='fontListadoHistorial'>"+scannedCode+"-"+artDenom+"-"+scanDate+"-"+camaraDenom+iconView+"</ion-item>";
-          //let testButton = '<ion-button (click)="viewErrorDetail()" expand="block" class="ion-margin" color="'+color+'> <ion-icon slot="start" name="sync-circle"> </ion-icon>Sincronizar y Limpiar</ion-button>';
-          //listadoScans.innerHTML += testButton;
         }
       }
     });
   }
 
   viewErrorDetail(){
-    alert("DETAIL");
     //this.presentAlertTest();
   }
 
@@ -168,25 +156,14 @@ export class ScanReportsPage implements OnInit {
 
   async syncAndClear(){
     const status = await Network.getStatus();
-
-    // TEST - ESTO VA ADENTRO DEL IF
-    // this.prepareArrayToSync();
-    // // alert(this.arrayToSync);
-    // this.getCodeData(this.arrayToSync[0]);
-    // FIN TEST
-
       if (status.connected){
+
+        // Limpio los ya sincronizados
+        this.clearSuccess();
 
         // Inicio sync usando foreach de los datos de escaneo que son DANGER
         this.prepareArrayToSync();
         this.arrayToSync.forEach((element: any) => this.getCodeData(element));
-
-        // Clear local storage and list
-        // this.syncDisabled = true;
-        // localStorage.removeItem('allScans');
-        // this.allScans = [];
-        // this.generateList();
-
       } else {
         this.presentGenericAlert("No se puede sincronizar sin una conexión válida a internet.");
       }
@@ -195,73 +172,141 @@ export class ScanReportsPage implements OnInit {
 
   prepareArrayToSync(){
     this.arrayToSync = [];
-    alert(this.allScansObj);
-    // TODO: seriia bueno que los datos se puedan manipular desde un JSON, sacando el "#"
-    // QUE PASA CON EL sessionScansObj? Lo puedo usar para trabajar con el objeto?
     const scans =JSON.parse(localStorage.getItem("allScans") || '[]');
     for (let i = 0; i < scans.length; i++) {
-      const item = scans[i].split("#");
-      if(item[1] == "danger"){
+
+      // Si definitivamente dejamos que se borre todo, esta validacion no deberia ir, ya que antes de esto llamo para limpiar los "success"
+      if(scans[i].status == "danger"){
         const data = {
-         'prod_number': item[0],
-          'selectedDate': item[4],
-          'selectedCamara': parseInt(item[6])
+         'prod_number':scans[i].scannedResult,
+          'selectedDate': scans[i].scanDate,
+          'selectedCamara': parseInt(scans[i].selectedCId)
         };
         this.arrayToSync.push(data);
       }
     }
   }
 
+clearSuccess(){
+  // for (let i = 0; i < this.allScans.length; i++) {
+  //   if(this.allScans[i].status == "success"){
+  //     this.allScans.splice(i, 1); 
+  //   }
+  // }
+  this.allScans = this.allScans.filter(function(item: any) {
+    return item.status !== 'success'
+  })
+  localStorage.setItem("allScans",JSON.stringify(this.allScans));
+  this.generateList();
+}
+
 // METODOS PARA SINCRONIZAR
   getCodeData(prod: any){
+
+    // Guardo el producto por si falla el GET poder borrarlo del listado si es un error diferente de 500
+    let getData = {
+      "selectedDate": prod.selectedDate,
+      "scannedResult": prod.prod_number, 
+      "inv_camara": prod.selectedCamara,
+    };
+    
     const code = prod.prod_number;
     var baseGetURL =localStorage.getItem('urlAPI')+this.uriGETEscaneos + code;
-    alert(baseGetURL);
     this.httpC.get<any>(baseGetURL)
     .subscribe( res => {
       const data: any ={
         'data' : res[0],
         'selectedDate': prod.selectedDate,
         'selectedCamara': prod.selectedCamara,
+        'scannedResult': code
       };
       this.sendCodeData(data);
     },
     (error: HttpErrorResponse) => {
-      // Capturo error 
+      // if(error.status != 500){
+      //   const splitDate =  prod.selectedDate.split("/");
+      //   const formattedDate = splitDate[2]+"-"+splitDate[1]+"-"+splitDate[0]+"T00:00:00Z";
+      //   let data = {
+      //     "inv_fecha": formattedDate,
+      //     "pro_numero": prod.pro_numero, 
+      //     "pro_item": prod.pro_item ,
+      //     "inv_camara": prod.selectedCamara,
+      //     'scannedResult': prod.scannedResult,
+      //     'selectedDate': prod.selectedDate
+      //   };
+      //  this.removeProdFromNotSync(data);
+
+      // }else{
+      //   this.presentGenericAlert("Conexión inválida.");
+      // }
+       if(error.status != 500){
+        this.removeProdFromNotSync(getData);
+       }else{
+        this.presentGenericAlert("Request inválido.");
+       }
     });
   }
 
   sendCodeData(prod: any){
 
+    // Valido si tengo internet mientras corro el proceso, sino, no sincronizo // NO FUNCIONA
+    // const status = await Network.getStatus();
+    // if (status.connected){
+    //   return;
+    // }
+
+
     // TODO: la fecha ya deberia guardarse con el formato de la BD, con guiones (año-mes-dia) y el agregando de la hora
-    prod.selectedDate = prod.selectedDate.split("/");
-    const formattedDate = prod.selectedDate[2]+"-"+prod.selectedDate[1]+"-"+prod.selectedDate[0]+"T00:00:00Z";
+    const splitDate =  prod.selectedDate.split("/");
+    const formattedDate = splitDate[2]+"-"+splitDate[1]+"-"+splitDate[0]+"T00:00:00Z";
     let postData = {
       "inv_fecha": formattedDate,
       "pro_numero": prod.data.pro_numero, 
       "pro_item": prod.data.pro_item ,
-      "inv_camara": prod.selectedCamara
+      "inv_camara": prod.selectedCamara,
+      'scannedResult': prod.scannedResult,
+      'selectedDate': prod.selectedDate
     };
-    alert(JSON.stringify(postData));
+
     let baseGetURL =localStorage.getItem('urlAPI')+ this.uriPOSTInventariosInsertar;
     this.httpC.post<any>(baseGetURL, postData)
     .pipe(
       finalize(() => {
+
         // Código a ejecutar después de que se complete la solicitud HTTP
-        
+        if(this.allScans.length == 0){
+          this.syncDisabled = true; 
+          localStorage.removeItem('allScans');
+        } 
+         this.generateList();
+         this.refreshModel();
       })
     )
     .subscribe( res => {
-      // ACA TENGO QUE SACAR EL CODIGO DEL LISTADO DE SCANS
+      
+      // Borro el sincronizado
+      this.removeProdFromNotSync(postData);
     },
     (error: HttpErrorResponse) => {
-      // this.presentGenericAlert(error.error.mensaje);
-      // ACA LOS ERRORES DEBERIAN GUARDARSE PARA OSTRARLOS EN EL REPORTE DE LA SINCRONIZACION
 
+      // TODO: Borro si falla tambien (Ver si queda de esta forma o si se hacec un log de errores)
+      this.removeProdFromNotSync(postData);
       this.refreshModel();
     });
-    
-    // Foco sobre el input para pode volver a escanear con el lector
+    this.refreshModel();
+  }
+
+  removeProdFromNotSync(prod: any){
+    for (let i = 0; i < this.allScans.length; i++) {
+      // alert(JSON.stringify(prod));
+      // alert(JSON.stringify(this.allScans));
+      if(this.allScans[i].scannedResult == prod.scannedResult && this.allScans[i].scanDate == prod.selectedDate 
+                                                                                              && this.allScans[i].selectedCId == prod.inv_camara){
+        this.allScans.splice(i, 1);
+      }
+    }
+    localStorage.setItem("allScans",JSON.stringify(this.allScans));
+    // this.filterScans(false);
     this.refreshModel();
   }
 

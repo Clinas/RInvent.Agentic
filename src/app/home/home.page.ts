@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { BarcodeScanner } from '@capacitor-community/barcode-scanner';
 import { HttpClient, HttpErrorResponse, } from '@angular/common/http';
 import { Storage } from '@ionic/storage-angular';
@@ -13,6 +13,10 @@ import { AlertService } from '../services/alert.service';
 
 import { Plugins } from '@capacitor/core';
 
+import { Vibration } from '@awesome-cordova-plugins/vibration/ngx';
+import { finalize } from 'rxjs';
+
+
 const { Keyboard } = Plugins;
 
 // TODO: ANALIZAR REDUCERS PARA MANEJAR ESTADOS ONLINE/OFFLINE
@@ -26,6 +30,8 @@ declare var navigator: any;
   styleUrls: ['home.page.scss'],
 })
 export class HomePage implements OnInit, OnDestroy{
+  @ViewChild('scanManualSearch') scanManualSearch: any;
+
 
   // TODO: definir tipos de variables
   scannedResult : any ;
@@ -63,7 +69,8 @@ export class HomePage implements OnInit, OnDestroy{
     private popoverController: PopoverController,
     private cdRef:ChangeDetectorRef,
     private networkService: NetworkService,
-    private alertService: AlertService
+    private alertService: AlertService,
+    private vibration: Vibration,
     ) {}
 
     async ngOnInit() {
@@ -87,15 +94,6 @@ export class HomePage implements OnInit, OnDestroy{
       localStorage.removeItem('sessionScans');
       // localStorage.clear(); // TEST
 
-      // Verifico estado de la red, tambien tengo que validarlo en el scan para marcar los escaneos a sincronizar
-      //this.checkNetworkStatus(); // SIN usar servicio
-      let internetConnection = this.networkService.checkNetworkStatus(); // USANDO servicio
-      if((await internetConnection).offline === true){
-        this.offlineMode = true;
-        this.refreshModel();
-        this.alertService.presentGenericAlert('No se ha detectado una conexión válida a internet, la aplicación trabajará en modo OFFLINE',);
-      }
-
       // Guardo configuraciones locales
       this.setConfigLocalStorage();
 
@@ -116,6 +114,7 @@ export class HomePage implements OnInit, OnDestroy{
           //this.alertService.presentGenericAlert('Se ha recuperado la conexión a internet','success'); // Habilitar cuando este estable
           this.offlineMode = false;
         }
+
         this.refreshModel();
       });
 
@@ -128,10 +127,16 @@ export class HomePage implements OnInit, OnDestroy{
 
     }
 
-    // Se ejecuta una vez que termino de inicalizar la pagina
-    ngAfterViewInit() {
+    // Se ejecuta una vez que termino de inicalizar la pagina, sirve para cuando me voy y vuelvo a la pagina
+    async ngAfterViewInit() {
       this.stopScan();
+      this.scanManualSearch.setFocus();
       this.refreshModel();
+    }
+ 
+    // Para poner el foco en el campo de busqueda al iniciar la app y termina de iniciallizar, no es lo mismo que el ngOnInit()
+    ionViewDidEnter() {
+      this.scanManualSearch.setFocus();
     }
 
     // Detecta cuando entro a la pagina, no es lo mismo que el INIT que lo hace unicamente una vez, 
@@ -144,7 +149,7 @@ export class HomePage implements OnInit, OnDestroy{
     ionViewDidLeave: Este evento se lanza justo cuando la página en la que estábamos ya no está activa.
     ionViewWillUnload: Se ejecuta cuando la página y todos sus eventos están a punto de ser destruidos (pop).
     */
-    ionViewWillEnter(){
+    async ionViewWillEnter(){
       // this.setHttpsOption();
       this.storage.create();
       this.calcOutOfSync();
@@ -153,7 +158,18 @@ export class HomePage implements OnInit, OnDestroy{
       this.getLocalStorageConfig();
       this.getAPICamaras();
       // Keyboard['hide'](); // Esto era para la vuelta del scanner al home, pero sigue pegando pantallazo del teclado
+
+                // Verifico estado de la red, tambien tengo que validarlo en el scan para marcar los escaneos a sincronizar
+      //this.checkNetworkStatus(); // SIN usar servicio
+      let internetConnection = this.networkService.checkNetworkStatus(); // USANDO servicio
+      if((await internetConnection).offline === true){
+        this.offlineMode = true;
+        // this.refreshModel();
+        this.alertService.presentGenericAlert('No se ha detectado una conexión válida a internet, la aplicación trabajará en modo OFFLINE',);
+      }
+
       this.refreshModel();
+
 
     }
     
@@ -214,6 +230,14 @@ export class HomePage implements OnInit, OnDestroy{
     try {
     console.log("ALMACENO CONFIGURACIONES EN LOCAL STORAGE")
 
+    // Seteo todo por defecto en true
+    // TODO: analizar como impacta el tema de wifi y mobile siempre en true
+    // TODO: PASAR TODO A "localStorage"
+    this.storage.set("lectorMode", true);
+    this.storage.set("useWifi", true);
+    this.storage.set("useMobile", true);
+
+
      // Almaceno en el local storage los path de la API
       // TODO: en una proxima version esto deberia venir desde la API
       localStorage.setItem("uriGETCamaras", "/api/camaras/");
@@ -247,12 +271,20 @@ export class HomePage implements OnInit, OnDestroy{
   }
 
   getCodeData(){
-    console.log("GET CODE INFO")
+
     if(this.codeText != ""){
+      this.vibration.vibrate([1001]);
       this.scannedResult = this.codeText;
     }
     var baseGetURL =localStorage.getItem('urlAPI')+this.uriGETEscaneos + this.scannedResult;
     this.httpC.get<any>(baseGetURL)
+    .pipe(
+      finalize(() => {
+        this.codeText = "";
+        this.scanManualSearch.setFocus();
+        this.refreshModel();
+      })
+    )
     .subscribe( res => {
       console.log("HTTP GET URL RESPONSE PARA ", this.scannedResult);
       if(res.length == 1){
@@ -261,14 +293,13 @@ export class HomePage implements OnInit, OnDestroy{
       }else if(res.length > 1){
 
         // TODO: definir como muesro (si es que muestro) cuando es un correlativo
-        this.alertService.presentGenericAlert("El producto es un correlativo","success")
+        // this.alertService.presentGenericAlert("El producto es un correlativo","success")
         this.codeInfo = res[0];
       } 
     },
     (error: HttpErrorResponse) => {
       this.alertService.presentGenericAlert("El producto no existe")
     });
-    this.codeText = "";
   }
 
   // Metodo para minimizar la app, android no permite cerrar applicaciones a la fuerza
@@ -281,7 +312,8 @@ export class HomePage implements OnInit, OnDestroy{
   calcOutOfSync(){
     
     // Obtengo los escaneos del local storage para la sesion activa
-    this.sessionScans =  JSON.parse(localStorage.getItem("sessionScans") || '[]');
+    // this.sessionScans =  JSON.parse(localStorage.getItem("sessionScans") || '[]');
+    this.sessionScans =  JSON.parse(localStorage.getItem("sessionScansObj") || '[]');
     this.sessionScans.forEach((code: any) => {
       console.log(code);
     });
@@ -292,7 +324,8 @@ export class HomePage implements OnInit, OnDestroy{
       this.allScans.push(code);
     });
     localStorage.setItem("allScans",JSON.stringify(this.allScans));
-    localStorage.removeItem("sessionScans");
+    // localStorage.removeItem("sessionScans");
+    localStorage.removeItem("sessionScansObj");
 
     // Valido cantidad de escaneos pendientes para el color del badge
     //this.outOfSyncProducts = this.allScans.length;    
@@ -307,9 +340,10 @@ export class HomePage implements OnInit, OnDestroy{
 
   getErrorScansQtty(){
     let qtty = 0;
-    this.allScans.forEach((element: string) => {
-      let code = element.split("#");
-      if(code[1] == "danger"){
+    this.allScans.forEach((element: any) => {
+      // let code = element.split("#");
+      // if(code[1] == "danger"){
+      if(element.status == "danger"){
         qtty ++;
       }
     });
@@ -318,9 +352,10 @@ export class HomePage implements OnInit, OnDestroy{
 
   getSyncedScansQtty(){
     let qtty = 0;
-    this.allScans.forEach((element: string) => {
-      let code = element.split("#");
-      if(code[1] == "success"){
+    this.allScans.forEach((element: any) => {
+      // let code = element.split("#");
+      // if(code[1] == "success"){
+      if(element.status == "success"){
         qtty ++;
       }
     });

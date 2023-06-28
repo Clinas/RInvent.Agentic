@@ -40,9 +40,9 @@ export class ScannerPage implements OnInit, OnDestroy, AfterViewChecked  {
   minCalendarDate: any;
   fromSettingsUrlAPI: any;
   scansList: string [] = [];
-  scansListObj: any = [{}];
+  scansListObj: any = [];
   offlineMode: any;
-  lectorMode: boolean = false;
+  lectorMode: boolean = false; 
   scannerDelay: number = 2;
   scannedProNumber: number = 0;
   scannedProItem: number = 0;
@@ -92,6 +92,7 @@ export class ScannerPage implements OnInit, OnDestroy, AfterViewChecked  {
       // Traigo las URI para la api
       this.uriGETEscaneos = localStorage.getItem('uriGETEscaneos') || ""; 
       this.uriPOSTInventariosInsertar = localStorage.getItem('uriPOSTInventariosInsertar') || ""; 
+      this.scanResultInput.setFocus();
 
   }
 
@@ -239,14 +240,9 @@ export class ScannerPage implements OnInit, OnDestroy, AfterViewChecked  {
       if (this.isContentLoaded) {
           this.scanResultInput.setFocus();
           this.refreshModel();
-
-         
       }
+    }
 
-        // Oculto teclado
-        // TODO: analizar como hacer par que no lo oculte cuando quiero ingresar un codigo manualmente, ó, agregar campo de busqueda
-        // Keyboard['hide']();
-  }
     ionViewDidEnter() {
       this.isContentLoaded = true;
     }
@@ -492,7 +488,7 @@ export class ScannerPage implements OnInit, OnDestroy, AfterViewChecked  {
 
                 // Producto NO ENCONTRADO
                 this.presentGenericAlert("El código de producto no ha sido encontrado");
-                // this.reScan('', true);
+                this.reScan('', true);
              }
       
           }
@@ -546,6 +542,7 @@ export class ScannerPage implements OnInit, OnDestroy, AfterViewChecked  {
           
           BarcodeScanner.stopScan();
           this.scannedResult = "";
+          this.refreshModel();
           // Lanzo el scanner solo si NO estoy en "modo lector"
           if(!this.lectorMode){
           this.startScan();
@@ -704,18 +701,18 @@ export class ScannerPage implements OnInit, OnDestroy, AfterViewChecked  {
           }
 
           if(this.scannedResult!='') {
-              this.scansListObj.push({
-                scannedResult: this.scannedResult,
-                status: status,
-                scannedArtDenom: this.scannedArtDenom,
-                scannedArtCodigo: this.scannedArtCodigo,
-                scanDate: this.scanDate,
-                selectedCDenom: this.selectedCDenom,
-                selectedCId: this.selectedCId,
-                scannedProNumber: this.scannedProNumber,
-                scannedProItem: this.scannedProItem,
-                scannedProKilos: this.scannedProKilos
-              });
+            this.scansListObj.push({
+              scannedResult: this.scannedResult,
+              status: status,
+              scannedArtDenom: this.scannedArtDenom,
+              scannedArtCodigo: this.scannedArtCodigo,
+              scanDate: this.scanDate,
+              selectedCDenom: this.selectedCDenom,
+              selectedCId: this.selectedCId,
+              scannedProNumber: this.scannedProNumber,
+              scannedProItem: this.scannedProItem,
+              scannedProKilos: this.scannedProKilos
+            });
             this.scansList.push(this.scannedResult+"#"+status+"#"+this.scannedArtDenom+"#"+this.scannedArtCodigo+"#"+this.scanDate+"#"+this.selectedCDenom+"#"+this.selectedCId+"#"+this.scannedProNumber+"#"+this.scannedProItem+"#"+this.scannedProKilos);
 
           // infoCard = document.getElementById("infoCard");
@@ -730,9 +727,20 @@ export class ScannerPage implements OnInit, OnDestroy, AfterViewChecked  {
           }
           listadoScans = document.getElementById("barcodeList");
           listadoScans.innerHTML = "";
-          for (let index = this.scansList.length - 1; index >= 0; index--) {
-            scanItem = this.scansList[index].split("#");
-            listadoScans.innerHTML+='<ion-item><ion-label color="'+scanItem[1]+'" class="fontListadoScanner">'+scanItem[0]+"-"+scanItem[2]+"-"+scanItem[9]+' Kg</ion-label></ion-item>';
+
+          // for (let index = this.scansList.length - 1; index >= 0; index--) {
+          //   scanItem = this.scansList[index].split("#");
+          //   listadoScans.innerHTML+='<ion-item><ion-label color="'+scanItem[1]+'" class="fontListadoScanner">'+scanItem[0]+"-"+scanItem[2]+"-"+scanItem[9]+' Kg</ion-label></ion-item>';
+          // }
+
+          // USANDO OBJ
+          for (let index = this.scansListObj.length - 1; index >= 0; index--) {
+            listadoScans.innerHTML+='<ion-item><ion-label color="'+this.scansListObj[index].status+
+                                                                            '" class="fontListadoScanner">'+this.scansListObj[index].scannedResult+
+                                                                            "-"+
+                                                                            this.scansListObj[index].scannedArtDenom+
+                                                                            "-"+
+                                                                            this.scansListObj[index].scannedProKilos+' Kg</ion-label></ion-item>';
           }
 
           // Agrego el scan al local storage

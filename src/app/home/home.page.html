@@ -4,9 +4,9 @@
     <ion-buttons slot="start">
       <ion-menu-button></ion-menu-button>
     </ion-buttons>
-    <ion-item>
+    <ion-item (click)="goToScanReports()" >
       <ion-icon name="cloud-offline" *ngIf="offlineMode" color="danger"></ion-icon>
-      <ion-badge slot="end"  color="{{outOfSyncBadgeColor}}"  (click)="goToScanReports()" >{{outOfSyncProducts}}</ion-badge>
+      <ion-badge slot="end"  color="{{outOfSyncBadgeColor}}" >{{outOfSyncProducts}}</ion-badge>
       <!--Este icono podria ir a un listado de los no sincronizados, con opciones para ver un reporte y/o re-sincronizar-->
       <ion-icon slot="end" color="{{outOfSyncBadgeColor}}" name="sync-circle"></ion-icon> 
     </ion-item>
@@ -86,7 +86,7 @@
         <ion-item  *ngIf="showButtons" >
           <ion-icon slot="start" name="search"> </ion-icon>
           <!-- TODO: EL INPUT MODE DEBERIA SR NONE CUANDO NO ES MODO CELULAR -->
-            <ion-input aria-label="Consultar Código" placeholder="Consultar Código" [(ngModel)]="codeText" [inputmode]="'none'"></ion-input>
+            <ion-input #scanManualSearch placeholder="Consultar Código" [(ngModel)]="codeText" [inputmode]="'none'" (ionChange)="getCodeData()"></ion-input>
         </ion-item>
 
           <ion-button (click)="getCodeData()" expand="block" class="ion-margin" color="success "  *ngIf="showButtons" 
