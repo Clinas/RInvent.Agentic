@@ -37,10 +37,23 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths"></meta-data>
         </provider>
+
+         <!-- Disable screenview tracking -->
+        <meta-data android:name="google_analytics_automatic_screen_reporting_enabled" android:value="false" />
+
+        <!-- To use multiple models: android:value="face,model2,model3" -->
+        <meta-data android:name="com.google.mlkit.vision.DEPENDENCIES" android:value="barcode_ui"/>
+
     </application>
+
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.VIBRATE" />
+  <!-- To get access to the camera. -->
+<uses-permission android:name="android.permission.CAMERA" />
+<!-- To get access to the flashlight. -->
+<uses-permission android:name="android.permission.FLASHLIGHT"/>
 </manifest>

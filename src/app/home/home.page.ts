@@ -1,23 +1,17 @@
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { BarcodeScanner } from '@capacitor-community/barcode-scanner';
 import { HttpClient, HttpErrorResponse, } from '@angular/common/http';
 import { Storage } from '@ionic/storage-angular';
 import { MenuController } from '@ionic/angular';
 import { Router } from '@angular/router';
-import { Network } from '@capacitor/network';
 import { formatDate } from '@angular/common';
 import { PopoverController } from '@ionic/angular';
 
 import { NetworkService } from '../services/network.service';
 import { AlertService } from '../services/alert.service';
 
-import { Plugins } from '@capacitor/core';
-
 import { Vibration } from '@awesome-cordova-plugins/vibration/ngx';
 import { finalize } from 'rxjs';
 
-
-const { Keyboard } = Plugins;
 
 // TODO: ANALIZAR REDUCERS PARA MANEJAR ESTADOS ONLINE/OFFLINE
 
@@ -100,36 +94,14 @@ export class HomePage implements OnInit, OnDestroy{
       // Verifico la configuracion del uso de internet de la app
       this.checkNetworkSettings();
 
-      // TODO: Analizar si sirve de algo, para mi despues de definir que no hay modo offline no tiene sentido una vez que tenga la validacion en el scan
-      // Defino listener para deteccion del estado de la conexion del telefono - Sirve para activar el modo offline
-      // Params -> status.connected: true/false - status.connectionType: wifi/cellular
-  
-      Network.addListener('networkStatusChange', status => {
-        Network.getStatus(); 
-        if(!status.connected){
-          this.offlineMode = true;
-        }else{
-
-          // TODO: analizar que pasa si tengo internet en el telefono pero no selecciono nada en los ajustes (wifi y red mobil false)
-          //this.alertService.presentGenericAlert('Se ha recuperado la conexión a internet','success'); // Habilitar cuando este estable
-          this.offlineMode = false;
-        }
-
-        this.refreshModel();
-      });
-
-      // this.setHttpsOption();
-
-
       // Traigo las URI para la api
       this.uriGetCamaras = localStorage.getItem('uriGETCamaras') || ""; 
       this.uriGETEscaneos = localStorage.getItem('uriGETEscaneos') || ""; 
-
     }
 
     // Se ejecuta una vez que termino de inicalizar la pagina, sirve para cuando me voy y vuelvo a la pagina
     async ngAfterViewInit() {
-      this.stopScan();
+      // this.stopScan();
       this.scanManualSearch.setFocus();
       this.refreshModel();
     }
@@ -181,19 +153,19 @@ export class HomePage implements OnInit, OnDestroy{
     // Verifico conexiones en el inicio de la app (LO REEMPLACE CON UN SERVICIO, validar que funcione y sacarlo)
     // TODO: ver por que el icono de descsonexion solo actauliza en el inicio de la app y 
     // no cuando cambia el estado de offlineMode
-    async checkNetworkStatus() {
-      const status = await Network.getStatus();
-      console.log(JSON.stringify(status));
-      if (status.connected && status.connectionType == 'wifi') {
-        console.log('Conectado a Wi-Fi');
-      } else if (status.connected && status.connectionType == 'cellular') {
-        console.log('Conectado a la red móvil');
-      } else {
-        this.offlineMode = true;
-        this.refreshModel();
-        this.alertService.presentGenericAlert('No se ha detectado una conexión válida a internet, la aplicación trabajará en modo OFFLINE');
-      }
-    }
+    // async checkNetworkStatus() {
+    //   const status = await Network.getStatus();
+    //   console.log(JSON.stringify(status));
+    //   if (status.connected && status.connectionType == 'wifi') {
+    //     console.log('Conectado a Wi-Fi');
+    //   } else if (status.connected && status.connectionType == 'cellular') {
+    //     console.log('Conectado a la red móvil');
+    //   } else {
+    //     this.offlineMode = true;
+    //     this.refreshModel();
+    //     this.alertService.presentGenericAlert('No se ha detectado una conexión válida a internet, la aplicación trabajará en modo OFFLINE');
+    //   }
+    // }
 
   // Metodo para ir a la pantalla de settings usando el router
   goToSettings() {
@@ -212,18 +184,18 @@ export class HomePage implements OnInit, OnDestroy{
     }
 
   // Veo permisos del scanner (cámara)
-  async checkPermission(){
-    try{
-        const status = await BarcodeScanner.checkPermission({ force : true});
-        if(status.granted){
-          return true;
-        }
-        return false;
-    }catch(e){
-        console.log(e);
-        return false;
-    }
-  }
+  // async checkPermission(){
+  //   try{
+  //       const status = await BarcodeScanner.checkPermission({ force : true});
+  //       if(status.granted){
+  //         return true;
+  //       }
+  //       return false;
+  //   }catch(e){
+  //       console.log(e);
+  //       return false;
+  //   }
+  // }
 
     // Inicializo configuraciones del local storage
   async setConfigLocalStorage (){
@@ -233,7 +205,7 @@ export class HomePage implements OnInit, OnDestroy{
     // Seteo todo por defecto en true
     // TODO: analizar como impacta el tema de wifi y mobile siempre en true
     // TODO: PASAR TODO A "localStorage"
-    this.storage.set("lectorMode", true);
+    // this.storage.set("lectorMode", true);
     this.storage.set("useWifi", true);
     this.storage.set("useMobile", true);
 
@@ -448,13 +420,13 @@ export class HomePage implements OnInit, OnDestroy{
       }
     }
 
-    stopScan() {
-      BarcodeScanner.showBackground();
-      BarcodeScanner.stopScan();
-      document.querySelector('body')?.classList.remove('scanner-active');
-      this.content_visibility = 'visible';
-      this.showButtons = true;
-    }
+    // stopScan() {
+    //   BarcodeScanner.showBackground();
+    //   BarcodeScanner.stopScan();
+    //   document.querySelector('body')?.classList.remove('scanner-active');
+    //   this.content_visibility = 'visible';
+    //   this.showButtons = true;
+    // }
 
   // Event handler para el click de los botones (para el manejo del scanner de mano)
   /*@HostListener('document:keydown', ['$event'])

@@ -2,14 +2,15 @@ import { NgModule } from '@angular/core';
 import { PreloadAllModules, RouterModule, Routes } from '@angular/router';
 
 const routes: Routes = [
-  {
-    path: 'home',
-    loadChildren: () => import('./home/home.module').then( m => m.HomePageModule)
-  },
+  
   {
     path: '',
     redirectTo: 'home',
     pathMatch: 'full'
+  },
+  {
+    path: 'home',
+    loadChildren: () => import('./home/home.module').then( m => m.HomePageModule)
   },
   {
     path: 'settings',
@@ -20,9 +21,25 @@ const routes: Routes = [
     loadChildren: () => import('./scanner/scanner.module').then( m => m.ScannerPageModule)
   },
   {
+    path: 'scanner/:scanDateUnformatted/:scanDate/:selectedCId/:selectedCDenom/:offlineMode/:code',
+    loadChildren: () => import('./scanner/scanner.module').then( m => m.ScannerPageModule)
+  },
+  {
+    path: 'scanner/:code',
+    loadChildren: () => import('./scanner/scanner.module').then( m => m.ScannerPageModule)
+  },
+  {
     path: 'scan-reports/:allScans',
     loadChildren: () => import('./scan-reports/scan-reports.module').then( m => m.ScanReportsPageModule)
   },
+  {
+    path: 'barcode-scanning/:scanDateUnformatted/:scanDate/:selectedCId/:selectedCDenom/:offlineMode',
+    loadChildren: () => import('./barcode-scanning/barcode-scanning.module').then(m => m.BarcodeScanningModule)
+  },
+  {
+    path: 'barcode-scanning',
+    loadChildren: () => import('./barcode-scanning/barcode-scanning.module').then(m => m.BarcodeScanningModule)
+  }
   // {
   //   path: 'barcode-scanning',
   //   loadChildren: () =>

@@ -11,6 +11,10 @@
   <ion-item *ngIf="isContentLoaded">
       <ion-input #scanResultInput [(ngModel)]="scannedResult" (change)="processManualScan()" class="inputScan" [inputmode]="'none'"></ion-input>
   </ion-item>
+
+  <ion-button (click) = "goToCameraScanner()" expand="block" class="ion-margin" color="success" *ngIf = "!lectorMode"> 
+    <ion-icon name="barcode-outline" (click) = "goToCameraScanner()"></ion-icon>
+  </ion-button>
   
 
 
