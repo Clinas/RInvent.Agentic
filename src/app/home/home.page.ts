@@ -5,17 +5,10 @@ import { MenuController } from '@ionic/angular';
 import { Router } from '@angular/router';
 import { formatDate } from '@angular/common';
 import { PopoverController } from '@ionic/angular';
-
 import { NetworkService } from '../services/network.service';
 import { AlertService } from '../services/alert.service';
-
 import { Vibration } from '@awesome-cordova-plugins/vibration/ngx';
 import { finalize } from 'rxjs';
-
-
-// TODO: ANALIZAR REDUCERS PARA MANEJAR ESTADOS ONLINE/OFFLINE
-
-
 declare var navigator: any;
 
 @Component({
@@ -25,7 +18,6 @@ declare var navigator: any;
 })
 export class HomePage implements OnInit, OnDestroy{
   @ViewChild('scanManualSearch') scanManualSearch: any;
-
 
   // TODO: definir tipos de variables
   scannedResult : any ;
@@ -103,10 +95,8 @@ export class HomePage implements OnInit, OnDestroy{
 
     // Se ejecuta una vez que termino de inicalizar la pagina, sirve para cuando me voy y vuelvo a la pagina
     async ngAfterViewInit() {
-      // this.stopScan();
       this.scanManualSearch.setFocus();
       if(this.lectorMode) this.scanManualSearch.setFocus();
-      
       this.refreshModel();
     }
  
@@ -138,16 +128,14 @@ export class HomePage implements OnInit, OnDestroy{
       this.codeInfo = {};
       this.getLocalStorageConfig();
       this.getAPICamaras();
-      // Keyboard['hide'](); // Esto era para la vuelta del scanner al home, pero sigue pegando pantallazo del teclado
       this.lectorMode = await this.storage.get('lectorMode') ;
 
 
-                // Verifico estado de la red, tambien tengo que validarlo en el scan para marcar los escaneos a sincronizar
+      // Verifico estado de la red, tambien tengo que validarlo en el scan para marcar los escaneos a sincronizar
       //this.checkNetworkStatus(); // SIN usar servicio
       let internetConnection = this.networkService.checkNetworkStatus(); // USANDO servicio
       if((await internetConnection).offline === true){
         this.offlineMode = true;
-        // this.refreshModel();
         // this.alertService.presentGenericAlert('No se ha detectado una conexión válida a internet, la aplicación trabajará en modo OFFLINE',);
       }
       this.refreshModel();
@@ -157,23 +145,6 @@ export class HomePage implements OnInit, OnDestroy{
     refreshModel(){
       this.cdRef.detectChanges();
     }
-
-    // Verifico conexiones en el inicio de la app (LO REEMPLACE CON UN SERVICIO, validar que funcione y sacarlo)
-    // TODO: ver por que el icono de descsonexion solo actauliza en el inicio de la app y 
-    // no cuando cambia el estado de offlineMode
-    // async checkNetworkStatus() {
-    //   const status = await Network.getStatus();
-    //   console.log(JSON.stringify(status));
-    //   if (status.connected && status.connectionType == 'wifi') {
-    //     console.log('Conectado a Wi-Fi');
-    //   } else if (status.connected && status.connectionType == 'cellular') {
-    //     console.log('Conectado a la red móvil');
-    //   } else {
-    //     this.offlineMode = true;
-    //     this.refreshModel();
-    //     this.alertService.presentGenericAlert('No se ha detectado una conexión válida a internet, la aplicación trabajará en modo OFFLINE');
-    //   }
-    // }
 
   // Metodo para ir a la pantalla de settings usando el router
   goToSettings() {
@@ -191,21 +162,7 @@ export class HomePage implements OnInit, OnDestroy{
       this.router.navigate(['/scan-reports',  JSON.stringify(this.allScans)]);
     }
 
-  // Veo permisos del scanner (cámara)
-  // async checkPermission(){
-  //   try{
-  //       const status = await BarcodeScanner.checkPermission({ force : true});
-  //       if(status.granted){
-  //         return true;
-  //       }
-  //       return false;
-  //   }catch(e){
-  //       console.log(e);
-  //       return false;
-  //   }
-  // }
-
-    // Inicializo configuraciones del local storage
+  // Inicializo configuraciones del local storage
   async setConfigLocalStorage (){
     try {
     console.log("ALMACENO CONFIGURACIONES EN LOCAL STORAGE")
@@ -227,13 +184,10 @@ export class HomePage implements OnInit, OnDestroy{
       localStorage.setItem("uriPOSTInventariosInsertarMasivo", "/api/inventarios/insertar-masivo/");
       localStorage.setItem("uriGETInventariosConsulta", "/api/inventarios/consulta/");
       localStorage.setItem("uriGETProductos", "/api/productos/");
-      
     } catch (error) {
     this.alertService.presentGenericAlert('Ha ocurrido un error al almacenar los parametros iniciales de configuración, la aplicación puede dejar de funcionar.');
     }
   }
-
-
 
   // Obtengo configuraciones del local storage
   // TODO: metodos para manejar configuraciones en el local storage
@@ -252,7 +206,6 @@ export class HomePage implements OnInit, OnDestroy{
 
   getCodeData(){
     this.codeInfo.art_denom = "S/D";
-    
     if(this.codeText != ""){
       this.vibration.vibrate([1001]);
       this.scannedResult = this.codeText;
@@ -274,7 +227,6 @@ export class HomePage implements OnInit, OnDestroy{
       }else if(res.length > 1){
 
         // TODO: definir como muesro (si es que muestro) cuando es un correlativo
-        // this.alertService.presentGenericAlert("El producto es un correlativo","success")
         this.codeInfo = res[0];
       } 
       this.prodExiste = true;
@@ -288,7 +240,6 @@ export class HomePage implements OnInit, OnDestroy{
 
   // Metodo para minimizar la app, android no permite cerrar applicaciones a la fuerza
   closeApp() {
-    //BarcodeScanner.disableTorch(); // Apaga linterna
     navigator.app.exitApp();
   }
 
@@ -296,7 +247,6 @@ export class HomePage implements OnInit, OnDestroy{
   calcOutOfSync(){
     
     // Obtengo los escaneos del local storage para la sesion activa
-    // this.sessionScans =  JSON.parse(localStorage.getItem("sessionScans") || '[]');
     this.sessionScans =  JSON.parse(localStorage.getItem("sessionScansObj") || '[]');
     this.sessionScans.forEach((code: any) => {
       console.log(code);
@@ -308,11 +258,9 @@ export class HomePage implements OnInit, OnDestroy{
       this.allScans.push(code);
     });
     localStorage.setItem("allScans",JSON.stringify(this.allScans));
-    // localStorage.removeItem("sessionScans");
     localStorage.removeItem("sessionScansObj");
 
     // Valido cantidad de escaneos pendientes para el color del badge
-    //this.outOfSyncProducts = this.allScans.length;    
     this.outOfSyncProducts = this.getErrorScansQtty();
     this.syncedProducts = this.getSyncedScansQtty();
     if(this.outOfSyncProducts >0){
@@ -325,8 +273,6 @@ export class HomePage implements OnInit, OnDestroy{
   getErrorScansQtty(){
     let qtty = 0;
     this.allScans.forEach((element: any) => {
-      // let code = element.split("#");
-      // if(code[1] == "danger"){
       if(element.status == "danger"){
         qtty ++;
       }
@@ -337,8 +283,6 @@ export class HomePage implements OnInit, OnDestroy{
   getSyncedScansQtty(){
     let qtty = 0;
     this.allScans.forEach((element: any) => {
-      // let code = element.split("#");
-      // if(code[1] == "success"){
       if(element.status == "success"){
         qtty ++;
       }
@@ -347,7 +291,6 @@ export class HomePage implements OnInit, OnDestroy{
   }
 
   getAPICamaras(){
-    // this.httpsOption = localStorage.getItem('useHTTPS')?"https://":"";
     this.httpsOption = "";
     let baseGetURL = localStorage.getItem('urlAPI')+ this.uriGetCamaras;
    try {
@@ -363,13 +306,12 @@ export class HomePage implements OnInit, OnDestroy{
       });
      }
       ,(error) => {
-        // this.alertService.presentGenericAlert('Error al obtener el listado de cámaras, se trabajara con un listado almacenado localmente. ERROR:  '+JSON.stringify(error));
         
         // En caso de no tener respuesta levanto del local storage
         this.getCamarasLocalStorage();
       });
     } catch (error: any) {
-      // this.alertService.presentGenericAlert('Error al obtener el listado de cámaras, por favor contacte a soporte. ERROR:  '+JSON.stringify(error));
+      alert('Error al obtener el listado de cámaras, por favor contacte a soporte. ERROR:  '+JSON.stringify(error));
     } 
   }
 
@@ -431,23 +373,6 @@ export class HomePage implements OnInit, OnDestroy{
         this.offlineMode = false;
       }
     }
-
-    // stopScan() {
-    //   BarcodeScanner.showBackground();
-    //   BarcodeScanner.stopScan();
-    //   document.querySelector('body')?.classList.remove('scanner-active');
-    //   this.content_visibility = 'visible';
-    //   this.showButtons = true;
-    // }
-
-  // Event handler para el click de los botones (para el manejo del scanner de mano)
-  /*@HostListener('document:keydown', ['$event'])
-  handleKeyboardEvent(event: KeyboardEvent) { 
-    if(event.key == 'Unidentified'){
-      //alert(event.key);
-    }
-  }*/
-
 }
 
 

@@ -43,32 +43,29 @@
   <ion-input aria-label="Fecha De Carga" placeholder="Fecha De Carga" 
    [(ngModel)]="formattedDate" id="date" [readonly]="true" class="labelsOptionsScan"></ion-input>
 
-   <ion-popover trigger="date">
-  <ng-template>   
- <ion-datetime 
- presentation="date"
- min="{{minCalendarDate}}" 
- max="{{maxCalendarDate}}" 
-  displayFormat="DD/MM/YYYY"
-  [(ngModel)]="scanDate"
-  (ionChange) = "setScanDate(); closeDateTimePicker();"
-  placeholder="Fecha De Carga"
-></ion-datetime>
-</ng-template>
-</ion-popover>
-
+  <ion-popover trigger="date">
+    <ng-template>   
+      <ion-datetime 
+      presentation="date"
+      min="{{minCalendarDate}}" 
+      max="{{maxCalendarDate}}" 
+      displayFormat="DD/MM/YYYY"
+      [(ngModel)]="scanDate"
+      (ionChange) = "setScanDate(); closeDateTimePicker();"
+      placeholder="Fecha De Carga"
+      ></ion-datetime>
+    </ng-template>
+  </ion-popover>
 </ion-item>
-
 <ion-item *ngIf ="!colectoraMode">
   <!-- <ion-item> -->
-  <ion-icon slot="start" name="snow"> </ion-icon>
+  <!-- <ion-icon slot="start" name="snow"> </ion-icon> -->
+  <ion-icon name="arrow-forward-circle-outline" slot="start"></ion-icon>
     <ion-select  placeholder="Seleccionar cámara"
      interface="popover" (ionChange)="setCamaraSelected($event)" class="labelsOptionsScan">
       <ion-select-option   *ngFor="let camara of listadoCamaras" [value]="camara.cam_codigo">{{ camara.cam_denom }}</ion-select-option>
     </ion-select>
   </ion-item>
-
-
     <ion-button (click)="goToScanner()" expand="block" class="ion-margin" color="success "  *ngIf="showButtons" 
     [disabled]="(!selectedCId || !scanDate)">
     <!-- <ion-button (click)="goToScanner()" expand="block" class="ion-margin" 
@@ -111,15 +108,7 @@
   <!-- <ion-card color="danger" *ngIf="!prodExiste" style="text-align: center;">
       <ion-card-content>El producto no fue encontrado</ion-card-content>
     </ion-card> -->
-
-
-
 </ion-content>
 
 <ion-footer>
-    <!--<ion-button (click)="closeApp()" expand="block" class="ion-margin" *ngIf="showButtons" color="danger" 
-    id="cancel-code">
-    <ion-icon slot="start" name="arrow-down-circle"></ion-icon>
-      Ocultar 
-    </ion-button>-->
 </ion-footer>

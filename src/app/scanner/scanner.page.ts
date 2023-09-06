@@ -1,28 +1,21 @@
 import { AfterViewChecked, ChangeDetectorRef,Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-// import { BarcodeScanner } from '@capacitor-community/barcode-scanner';
 import { HttpClient, HttpErrorResponse, HttpHeaders, } from '@angular/common/http';
 import { Storage } from '@ionic/storage-angular';
-import { IonInput, MenuController } from '@ionic/angular';
 import { Router } from '@angular/router';
 import { AlertController } from '@ionic/angular';
 import { ActivatedRoute } from '@angular/router';
 import { Platform } from '@ionic/angular';
-import { HostListener } from '@angular/core';
 import { Network } from '@capacitor/network';
 import { Vibration } from '@awesome-cordova-plugins/vibration/ngx';
 import { finalize } from 'rxjs';
-import { Plugins } from '@capacitor/core';
 import { formatDate } from '@angular/common';
-
-// Puede ser util parsa la version que no es modo lector
-const { Keyboard } = Plugins;
 
 @Component({
   selector: 'app-scanner',
   templateUrl: './scanner.page.html',
   styleUrls: ['./scanner.page.scss'],
 })
-export class ScannerPage implements OnInit, OnDestroy, AfterViewChecked  {
+export class ScannerPage implements OnInit, AfterViewChecked  {
   @ViewChild('scanResultInput') scanResultInput: any;
 
    scannedResult : any ;
@@ -62,11 +55,9 @@ export class ScannerPage implements OnInit, OnDestroy, AfterViewChecked  {
   constructor(
     private httpC: HttpClient,
     private storage: Storage,
-    private menuCtrl: MenuController,
     private router: Router,
     private alertController: AlertController,
     private activatedRoute: ActivatedRoute,
-    private platform: Platform,
     private vibration: Vibration,
     private cdRef:ChangeDetectorRef
     ) { }
@@ -77,18 +68,11 @@ export class ScannerPage implements OnInit, OnDestroy, AfterViewChecked  {
       setTimeout(()=>{ console.log("Returning from camera scan")},250);
     }
 
-    // alert("INIT");
     await this.storage.create();
 
     // Si no es modo lector inicio el escaneo
     // TODO: crear metodo para que detecte el click del gatillo en el "modo lector"
     this.lectorMode = await this.storage.get('lectorMode') || false;
-    if(!this.lectorMode){
-      // this.startScan();
-    }
-
-    // alert("LEO PARAMS");
-
     this.selectedCId = this.activatedRoute.snapshot.paramMap.get('selectedCId') || "";
     this.selectedCDenom = this.activatedRoute.snapshot.paramMap.get('selectedCDenom') || "";
     this.scanDate = this.activatedRoute.snapshot.paramMap.get('scanDate') || "";
@@ -96,7 +80,6 @@ export class ScannerPage implements OnInit, OnDestroy, AfterViewChecked  {
     this.offlineMode = this.activatedRoute.snapshot.paramMap.get('offlineMode') || false;
     if(this.activatedRoute.snapshot.paramMap.get('code')){
       this.scannedResult = this.activatedRoute.snapshot.paramMap.get('code') || "";
-      // this.processManualScan();
     }
 
     this.scannerDelay = await this.storage.get('scannerDelay') > 0? await this.storage.get('scannerDelay') : this.scannerDelay * 1000;
@@ -116,8 +99,6 @@ export class ScannerPage implements OnInit, OnDestroy, AfterViewChecked  {
   }
 
   ionViewDidEnter() {
-    // alert("ENTRO");
-
     this.isContentLoaded = true;
 
     // Cuando vuelve del escaner de camara deberia recibir estos datos (y mandarlos cuando ruteo de aca a la camara)
@@ -126,40 +107,18 @@ export class ScannerPage implements OnInit, OnDestroy, AfterViewChecked  {
     this.scanDate = this.activatedRoute.snapshot.paramMap.get('scanDate') || "";
     this.scanDateUnformatted = this.activatedRoute.snapshot.paramMap.get('scanDateUnformatted') || "";
     this.offlineMode = this.activatedRoute.snapshot.paramMap.get('offlineMode') || false;
-
     if(this.activatedRoute.snapshot.paramMap.get('code')){
       this.scannedResult = this.activatedRoute.snapshot.paramMap.get('code') || "";
       this.processManualScan();
       }
   }
   
-  // ngAfterViewInit() {
-  //   alert(this.scanDate +' - ' + this.scanDateUnformatted +' - ' + this.selectedCId +' - ' + this.selectedCDenom +' - ' + this.offlineMode);
-  // }
-
-  async ngOnDestroy() {
-    // this.stopScan();
-  }
-
   goToHome() {
     this.scannedResult = false;
     this.codeText = "";
     // this.stopScan();
     this.router.navigate(['/home']);
   }
-
-  // async checkPermission(){
-  //   try{
-  //       const status = await BarcodeScanner.checkPermission({ force : true});
-  //       if(status.granted){
-  //         return true;
-  //       }
-  //       return false;
-  //   }catch(e){
-  //       console.log(e);
-  //       return false;
-  //   }
-  // }
 
     // Obtengo fecha del calendario para enviarlo a la pantalla de escaneo como parametro y llamo funcion custom de formateo
     setScanDate() {
@@ -289,8 +248,6 @@ export class ScannerPage implements OnInit, OnDestroy, AfterViewChecked  {
       await alert.present();
     }
 
-   
-
   sendProductSelected() {
     // alert(JSON.stringify(this.selectedProductToSend));
     this.scannedArtDenom = this.selectedProductToSend.art_denom;
@@ -299,184 +256,8 @@ export class ScannerPage implements OnInit, OnDestroy, AfterViewChecked  {
     this.scannedProItem = this.selectedProductToSend.pro_item;
     this.sendCodeData();
   }
-  
 
-  // BARCODE
-//   async startScan() {
-
-
-//       // Valido que tenga una URI para la API
-//       if(!localStorage.getItem('urlAPI')){
-//         this.stopScan();
-//         this.presentGenericAlert("'Error al leer la URI en la configuración para la API, por favor configure una URI válida e intente nuevamente'");
-//         //this.presentAlertNoURI();
-//         this.goToHome();
-//       }
-
-//       try {
-// /*
-//         this.scannedResult=90600191600; // Producto
-//         this.scannedResult = 554103; // Correlativo
-
-//         alert("SCANNED: "+this.scannedResult);
-
-//         // TEST -- COMENTAR CUANDO ESTE EN LA RED DE RINFORMATICOS CON EL CELU (NO LANZA EL SCANNER CON ESTO)
-//         var baseGetEscaneosURL =localStorage.getItem('urlAPI')+ this.uriGETEscaneos + this.scannedResult;
-//           this.httpC.get<any>(baseGetEscaneosURL)
-//           .subscribe( res => {
-
-//             if(res.length == 1){
-
-//               // ES PRODUCTO
-//               alert("Es producto: "+ JSON.stringify(res));
-//               this.scannedArtDenom = res[0].art_denom;
-//               this.scannedProKilos= res[0].pro_kilos;
-//               this.scannedProNumber = res[0].pro_numero;
-//               this.scannedProItem = res[0].pro_item;
-//               this.sendCodeData();
-
-//             }else{
-
-//               // ES CORRELATIVO, tengo que elegir del popup el producto
-//               this.detalleProductoAPI = [];
-//               for(let index = 0; index < res.length; index++){
-//                 console.log(res[index].pro_numero);
-//                 this.detalleProductoAPI.push({
-//                   pro_numero: res[index].pro_numero, 
-//                   pro_item: res[index].pro_item, 
-//                   pro_identif: res[index].pro_identif,
-//                   art_codigo: res[index].art_codigo, 
-//                   art_denom: res[index].art_denom, 
-//                   pro_kilos: res[index].pro_kilos,
-//                   pro_fecha: res[index].pro_fecha, 
-//                   seleccionado: false
-//                 });
-//               }
-              
-//               // alert(this.detalleProductoAPI);
-//               this.mostrarPopupSeleccionProducto();
-//               }
-
-//             }
-//             ,(error) => {
-//                 alert(JSON.stringify("ERROR API escaneos): "+error.message));
-//               });
-
-//               return;
-// */
-//               // ----------------------->>> FIN TEST
-
-
-//             //throw new Error("ERROR EN CONEXION DE LA API");
-//             const permission = await this.checkPermission();
-//             if(!permission) {
-//               return;
-//             } 
-
-
-//             this.showButtons = false;
-//             await BarcodeScanner.hideBackground();
-//             document.querySelector('body')?.classList.add('scanner-active');
-//             this.content_visibility = 'hidden';
-
-//             const result = await BarcodeScanner.startScan();
-//             BarcodeScanner.showBackground();
-//             // BarcodeScanner.enableTorch(); // Prendo linterna
-//             // BarcodeScanner.disableTorch(); // Apgo linterna
-//             //BarcodeScanner.toggleTorch(); // Toggle de linterna
-//             document.querySelector('body')?.classList.remove('scanner-active');
-//             if(result?.hasContent) {
-
-//               // Vibracion cuando hace el escaneo 
-//               // TODO: No funciona conmenos de 1001 milisegundos en mi celular, analizar
-//               this.vibration.vibrate([1001]);
-//               this.content_visibility = 'visible';
-
-//               this.scannedResult = result.content;
-
-//             // --> TEST
-//             //this.scannedResult=90600191600; // Producto
-//             //  this.scannedResult = 554103; // Correlativo
-//              // <-- TEST
-
-//                     // Envio el codigo al /escaneo para saber si es el producto o un correlativo
-//              // La URI devuelve uno (producto) o mas (correlativos) items
-//             var baseGetEscaneosURL =localStorage.getItem('urlAPI')+this.uriGETEscaneos + this.scannedResult;
-//             this.httpC.get<any>(baseGetEscaneosURL)
-//             .subscribe( res => {
-             
-//               if(res.length == 1){
-
-//                 // ES PRODUCTO
-//                 // alert("PRODUCTO: "+ JSON.stringify(res));
-//                 this.scannedArtDenom = res[0].art_denom;
-//                 this.scannedProKilos= res[0].pro_kilos;
-//                 this.scannedProNumber = res[0].pro_numero;
-//                 this.scannedProItem = res[0].pro_item;
-//                 this.sendCodeData();
-  
-//               }else if(res.length > 1){
-  
-//                 // ES CORRELATIVO, tengo que elegir del popup el producto
-//                 // alert("CORRELATIVO: "+ JSON.stringify(res));
-//                 this.detalleProductoAPI = [];
-//                 for(let index = 0; index < res.length; index++){
-//                   console.log(res[index].pro_numero);
-//                   this.detalleProductoAPI.push({
-//                     pro_numero: res[index].pro_numero, 
-//                     pro_item: res[index].pro_item, 
-//                     pro_identif: res[index].pro_identif,
-//                     art_codigo: res[index].art_codigo, 
-//                     art_denom: res[index].art_denom, 
-//                     pro_kilos: res[index].pro_kilos,
-//                     pro_fecha: res[index].pro_fecha, 
-//                     seleccionado: false
-//                   });
-//                 }                
-//                 // alert(this.detalleProductoAPI);
-//                 this.mostrarPopupSeleccionProducto();
-//                 } else{
-
-//                   // Producto NO ENCONTRADO
-//                   this.presentGenericAlert("El código de producto no ha sido encontrado");
-//                   this.reScan('', true);
-//                }
-        
-//             }
-//             ,(error) => {
-//                 alert("ERROR GET ESCANEO: "+JSON.stringify(error.message));
-
-//                 // TODO: esto me parece que no deberia ir al listado, ya que si no tengo datos del producto no se que sincronizar, a no ser que separe 
-//                 // la sincronizacion de productos con datos y sin datos (los sin datos deberia ir y buscarlos nuevamente en escaneos)
-//                 // UNA COSA SON LAS BUSQUEDAS OFFLINE Y OTRA QUE NO EXISTA EL PRODUCTO
-//                 this.offlineMode = true;
-//                 if(!this.lectorMode){
-//                   setTimeout( () => {
-//                     this.reScan("danger", true);
-//                   }, this.scannerDelay);
-//                 }
-//               });
-
-
-//               // Obtengo datos del codigo para mostrarlo en pantalla
-//              // this.getCodeData(this.scannedResult);
-    
-//               // Hago el POST a la api SOLO si estoy online
-//               //this.sendCodeData();
-    
-//             }
-//           } catch(e) {
-//             console.log(e);
-//             this.errorMessage = e;
-//             alert(this.errorMessage);
-//             this.stopScan();
-//           }
-//         }
-
-  // BARCODE
-  
   async processManualScan() {
-
     this.resolvingScan = true;
 
     // Valido que tenga una URI para la API
@@ -559,18 +340,13 @@ export class ScannerPage implements OnInit, OnDestroy, AfterViewChecked  {
             });
        
         } catch(e) {
-          console.log(e);
           this.errorMessage = e;
           alert("ERROR: "+this.errorMessage);
         }
-        // this.scannedResult = '';
-    
       }
         
         // TODO: analizar el stop cuando falla desde esta pagina (scanner), deberia volver al home
         stopScan() {
-          // BarcodeScanner.showBackground();
-          // BarcodeScanner.stopScan();
           document.querySelector('body')?.classList.remove('scanner-active');
           this.content_visibility = 'visible';
           this.showButtons = true;
@@ -580,7 +356,6 @@ export class ScannerPage implements OnInit, OnDestroy, AfterViewChecked  {
 
         // Validar el estado de red para marcar el producto en el listado en base a la conexion (para saber si hay que sincronizarlo)
         this.checkNetworkStatus();
-
         this.content_visibility = 'hidden';
           
           // TODO: obtener estado de la red para marcar como succes o danger el estado de la sincronizacion del escaneo en la lista
@@ -588,47 +363,30 @@ export class ScannerPage implements OnInit, OnDestroy, AfterViewChecked  {
           if(this.offlineMode == "true"){
             statusColor = "danger";
           }
-
           if(!this.repeatedScan && ignore === false){
             this.addScanToList(statusColor);
           }
-
-          // BarcodeScanner.stopScan();
-          // setTimeout(()=>{
             this.scannedResult = "";
             this.resolvingScan = false;
             this.refreshModel();
             if(this.lectorMode) this.scanResultInput.setFocus();
-
-          // },500);
-
-
-          // Lanzo el scanner solo si NO estoy en "modo lector"
-          // if(!this.lectorMode){
-          // // this.startScan();
-          // }
         }
       
         sendCodeData(){
-
             this.productInvalid = false;
             this.repeatedScan = false;
             let color = "success";
-
             let postData = {
               "inv_fecha": this.scanDateUnformatted,
               "pro_numero": this.scannedProNumber,
               "pro_item": this.scannedProItem ,
               "inv_camara": parseInt(this.selectedCId)
             };
-
-            //alert("INVENTARIAR: "+JSON.stringify(postData));
             let baseGetURL =localStorage.getItem('urlAPI')+ this.uriPOSTInventariosInsertar;
-            //alert("DATA: "+JSON.stringify(postData));
-
             this.httpC.post<any>(baseGetURL, postData)
             .pipe(
               finalize(() => {
+
                 // Código a ejecutar después de que se complete la solicitud HTTP
                 if(!this.lectorMode){
                   setTimeout( () => {
@@ -642,19 +400,15 @@ export class ScannerPage implements OnInit, OnDestroy, AfterViewChecked  {
               })
             )
             .subscribe( res => {
-              // alert(JSON.stringify(res));
-              // alert("SEND CODE TO API");
 
               // TODO:manejo de respuestas (ok, error), en producto duplicados en postman veo bien la respuesta, aca el post no devuelve nada
             },
             (error: HttpErrorResponse) => {
+
               // TODO: ver por que marca el subscribe como deprecated cuando uso la opcion de errores
               if (error.status === 400) {
-                //const msgError = "El producto ya ha sido actualizado o no existe"
-               // this.presentGenericAlert(error.error.mensaje);
               if(this.lectorMode) this.scanResultInput.setFocus();
                 this.repeatedScan = true;
-                
               } else if (error.status === 404) {
 
                 // TODO: Joaquin va a generar un 404 cuando el producto no exista
@@ -663,12 +417,10 @@ export class ScannerPage implements OnInit, OnDestroy, AfterViewChecked  {
                 
               } else {
                 alert("Error al enviar el producto al inventario");
-                //this.offlineMode = true;
               }
               this.productInvalid = true;
               this.offlineMode = true;
               color = "danger";
-
               this.scannedResult = "";
               this.refreshModel();
             });
@@ -676,70 +428,7 @@ export class ScannerPage implements OnInit, OnDestroy, AfterViewChecked  {
             // Foco sobre el input para pode volver a escanear con el lector
             if(this.lectorMode) this.scanResultInput.setFocus();
             this.refreshModel();
-
-            // Oculto teclado que se abre con el focus del campo de texto
-            // Keyboard['hide']();
-
-          // }
         }
-
-        // getCodeData(data: any = []){
-        //   //console.log("GET CODE INFO")
-
-        //       // TODO: acomodar esto cuando Joaquin arme el nuevo endpoint en la API
-        //     // Si es un array muestro pantalla para elegir el producto, sino desgloso los datos y los mando al GET
-        //   if(data.length == 1){
-        //     alert("ES PRODUCTO");
-        //      // Desgloso los datos que vienen de la API (un solo producto)
-        //     // this.scannedProNumber = 36882;
-        //     // this.scannedProItem = 1;
-
-        //   }else{
-
-        //     // TODO: popup para seleccionar con que producto voy a trabajar
-        //     alert("ES CORRELATIVO");
-
-           
-        //   }
-
-        //   // El GET solo se lanza si hay conexion a internet
-        //   if(this.offlineMode == "false"){
-        //     this.scannedProNumber = 36882;
-        //     this.scannedProItem = 1;
-
-        //     var baseGetURL =localStorage.getItem('urlAPI')+"/productos/"+ this.scannedProNumber+"/"+this.scannedProItem;
-        //     // {"pro_identif":999999,"art_codigo":38,"art_denom":"MEDIA RES TERNERO HEMBRA","pro_kilos":63,"pro_fecha":"2001-10-22T00:00:00"}
-        //     this.httpC.get<any>(baseGetURL)
-        //     .subscribe( res => {
-        //       this.scannedArtDenom = res.art_denom;
-        //       this.scannedArtCodigo = res.art_codigo;
-              
-        //       // Hago el POST a la api SOLO si estoy online
-        //       this.sendCodeData();
-
-        //         setTimeout( () => {
-        //         this.reScan();
-        //       }, this.scannerDelay);
-        
-        //       // TODO: Insertar inventario (try/catch) -> hacer rescan en el try
-        //       // TODO: Actualizar camara producto
-        
-        //     }
-        //     ,(error) => {
-        
-        //       // En caso de no tener respuesta levanto del local storage
-        //       // TODO: ver por que demora tanto cuando no tengo respuesta, servidor de API lento?
-        //         alert(JSON.stringify(error.message));
-        //       });
-        //   }else{
-        //     this.scannedArtDenom = "Sin Datos";
-        //     this.scannedArtCodigo ='';
-        //     setTimeout( () => {
-        //       this.reScan();
-        //     }, this.scannerDelay);
-        //   }
-        //   this.codeText = "";
-        // }
 
         resetProduct(){
           this.scannedArtDenom = "S/D",
@@ -751,27 +440,11 @@ export class ScannerPage implements OnInit, OnDestroy, AfterViewChecked  {
 
         // TODO: revisar que no este tomando solamente los que no vienen del popup de seleccion del producto
         addScanToList(status: string = "success"){
-          // alert("ADD SCAN TO LIST");
-          // const scanList = document.getElementById("scannerScanList");
-          // if(scanList){
-          //   scanList.style.opacity = "1";
-          // }
-
           let listadoScans: any;
           let scanItem: any;
-          // let infoCard: any;
-
           if( status != "success" ){
             this.resetProduct();
-            // this.scannedArtDenom = "S/D",
-            // this.scannedArtCodigo = "";
-            // this.scannedProNumber = 0;
-            // this.scannedProItem = 0;
-            // this.scannedProKilos = 0;
-
-            // TODO:  Validar que el escaneo no este en la lista? Esto lo resuelve el insert de la api en teoria una vez que mando a sincronizar
           }
-
           if(this.scannedResult!='') {
             this.scansListObj.push({
               scannedResult: this.scannedResult,
@@ -786,27 +459,9 @@ export class ScannerPage implements OnInit, OnDestroy, AfterViewChecked  {
               scannedProKilos: this.scannedProKilos
             });
             this.scansList.push(this.scannedResult+"#"+status+"#"+this.scannedArtDenom+"#"+this.scannedArtCodigo+"#"+this.scanDate+"#"+this.selectedCDenom+"#"+this.selectedCId+"#"+this.scannedProNumber+"#"+this.scannedProItem+"#"+this.scannedProKilos);
-
-          // infoCard = document.getElementById("infoCard");
-          // infoCard.innerHTML = '<ion-text>';
-          // infoCard.innerHTML +=  '<h1 class="">'+ this.scannedResult +'</h1>';
-          // infoCard.innerHTML +=  '<h1 class="">'+ this.scannedArtDenom +'</h1>';
-          // infoCard.innerHTML +=  '<h1 class="">'+ this.scannedProKilos +' Kg</h1>';
-          // infoCard.innerHTML += '</ion-text>';
-
           }else{
             this.scansList = [];
           }
-          // listadoScans = document.getElementById("barcodeList");
-          // for (let index = this.scansListObj.length - 1; index >= 0; index--) {
-          //   listadoScans.innerHTML+='<ion-item><ion-label color="'+this.scansListObj[index].status+
-          //                                               '" class="fontListadoScanner">'+this.scansListObj[index].scannedResult+
-          //                                               "-"+
-          //                                               this.scansListObj[index].scannedArtDenom+
-          //                                               "-"+
-          //                                               this.scansListObj[index].scannedProKilos+' Kg</ion-label></ion-item>';
-          //                                               alert("Agrego fila");
-          // }
 
           // Agrego el scan al local storage
           // TODO: separar los que vienen OK con los que fallan ya sea por offline o por devolucion de la API
@@ -814,12 +469,10 @@ export class ScannerPage implements OnInit, OnDestroy, AfterViewChecked  {
           localStorage.setItem("sessionScansObj",JSON.stringify(this.scansListObj));
 
           // Limpio el resultado - En este momento solo queda la info de los escaneos en el listado de scans
-          // setTimeout(()=>{
             this.scannedResult = "";
             this.resolvingScan = false;
             this.refreshModel();
             if(this.lectorMode) this.scanResultInput.setFocus();
-            // },500);
         }
 
         // Si no tengo conexion o no tengo la URI de la API marco el escaneo como "danger", para sincronizar
@@ -830,10 +483,8 @@ export class ScannerPage implements OnInit, OnDestroy, AfterViewChecked  {
             // alert('Escaneo disonible');
             this.offlineMode = false;
           } else {
-            // alert('Desconectado');
             this.offlineMode = true;
           }
-          
           this.refreshModel();
         }
 
@@ -841,27 +492,8 @@ export class ScannerPage implements OnInit, OnDestroy, AfterViewChecked  {
           alert("ENVIAR A LA API EL PRODUCTO");
         }
 
-      // Metodo para actualizar el "scope"
+      // Metodo para actualizar el "scope", Esto es similaral $scope.$apply de Angular JS
       refreshModel(){
-
-         // Esto es similaral $scope.$apply de Angular JS
         this.cdRef.detectChanges();
       }
-
-       // Linterna
-      // toggleTorch(){
-      //  BarcodeScanner.toggleTorch();
-      // }
-
-
-        // Listener para el gatillo de la lectora
-        // @HostListener('document:keydown', ['$event'])
-        // handleKeyboardEvent(event: KeyboardEvent) { 
-        //   if(event.key == 'Unidentified' && (this.lectorMode)){
-        //     this.content_visibility = 'hidden';
-        //     this.refreshModel();
-        //     this.alertController.dismiss();
-        //     this.startScan();
-        //   }
-        // }
 }

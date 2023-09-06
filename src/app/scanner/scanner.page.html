@@ -2,9 +2,12 @@
 
   <ion-card color="light">
     <ion-card-content class="scanInfoContent">
-      <ion-icon slot="start" name="calendar"></ion-icon> {{scanDate}}
+      <ion-icon slot="start" name="calendar"></ion-icon> 
+      {{scanDate}}
       <br>
-      <ion-icon slot="start" name="snow"></ion-icon> {{selectedCDenom}} 
+      <!-- <ion-icon slot="start" name="snow"></ion-icon>  -->
+      <ion-icon name="arrow-forward-circle-outline" slot="start"></ion-icon>
+      {{selectedCDenom}} 
     </ion-card-content>
   </ion-card>
 
@@ -17,24 +20,9 @@
       class="inputScan" [inputmode]="'none'" *ngIf="isContentLoaded"></ion-input>      
     </ion-card>
 
-
-
-  <!-- </ion-item> -->
-
-  
-
-
-<!-- <ion-card id="infoCard" style="text-align: center; font-size: 25px;">
-</ion-card> -->
-
-  <!-- Info del codigo escaneado-->
-  <!-- <div class="infoScanContent" *ngIf="scannedResult"> -->
-    <!-- <div class="infoScanContent"> -->
       <ion-card [color]="scannedArtDenom != 'S/D' ? 'success' : 'danger'">
-      <!-- <ion-card color="medium"> -->
         <ion-card-content>
           <ion-text> 
-            <!-- <h1 class="infoScanBarcodeResult"> {{scannedResult}} </h1>  -->
             <h1 class="infoScanCode"> {{scannedArtCodigo}} </h1> 
             <h1 class="infoScanDenom"> {{scannedArtDenom}} </h1> 
             <h1 class="infoScanCode"> {{scannedProKilos}} Kg</h1> 
@@ -45,7 +33,6 @@
       <ion-card color="warning" *ngIf="repeatedScan" style="text-align: center;">
         <ion-card-content>El producto ya fue actualizado</ion-card-content>
       </ion-card>
-  <!-- </div > -->
 </ion-content>
 
   <!-- TODO: ocultar cuando no hay codigos escaneados y acomodar posicion-->
@@ -64,12 +51,11 @@
 <ion-footer>
   <ion-button (click) = "goToCameraScanner()" expand="block" class="ion-margin" color="success"
   *ngIf = "!lectorMode"  [disabled]="resolvingScan"> 
-  <!-- <ion-button (click) = "startScanCamera()" expand="block" class="ion-margin" color="success" *ngIf = "!lectorMode">  -->
-  <ion-icon name="barcode-outline"></ion-icon>
-</ion-button>
+    <ion-icon name="barcode-outline"></ion-icon>
+  </ion-button>
   <ion-button (click)="goToHome()" expand="block" class="ion-margin" color="danger" id="cancel-code">
-  <ion-icon slot="start" name="stop-circle"> </ion-icon>
-  Detener 
+    <ion-icon slot="start" name="stop-circle"> </ion-icon>
+    Detener 
   </ion-button>
 </ion-footer>
 
