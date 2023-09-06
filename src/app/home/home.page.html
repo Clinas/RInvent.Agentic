@@ -67,7 +67,7 @@
     </ion-select>
   </ion-item>
     <ion-button (click)="goToScanner()" expand="block" class="ion-margin" color="success "  *ngIf="showButtons" 
-    [disabled]="(!selectedCId || !scanDate)">
+    [disabled]="(selectedCId<0 || !scanDate)">
     <!-- <ion-button (click)="goToScanner()" expand="block" class="ion-margin" 
       color="success "  *ngIf="showButtons" > -->
     <ion-icon slot="start" name="barcode"> </ion-icon>

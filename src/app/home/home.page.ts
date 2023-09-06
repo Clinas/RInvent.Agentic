@@ -26,7 +26,7 @@ export class HomePage implements OnInit, OnDestroy{
   errorMessage: any;
   showButtons: boolean = true; // SACAR?
   codeText: string = "";
-  selectedCId: any;
+  selectedCId: number = -1;
   selectedCDenom: any;
   scanDate: any;
   formattedDate: any;
