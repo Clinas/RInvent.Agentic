@@ -140,6 +140,7 @@ export class ScanReportsPage implements OnInit {
         }
       }
     });
+    this.refreshModel();
   }
 
   viewErrorDetail(){
@@ -185,6 +186,7 @@ export class ScanReportsPage implements OnInit {
         this.arrayToSync.push(data);
       }
     }
+    this.refreshModel();
   }
 
 clearSuccess(){
@@ -198,6 +200,7 @@ clearSuccess(){
   })
   localStorage.setItem("allScans",JSON.stringify(this.allScans));
   this.generateList();
+  this.refreshModel();
 }
 
 // METODOS PARA SINCRONIZAR

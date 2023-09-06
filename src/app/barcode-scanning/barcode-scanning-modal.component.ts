@@ -17,6 +17,7 @@ import {
   LensFacing,
   StartScanOptions,
 } from '@capacitor-mlkit/barcode-scanning';
+import { NavParams } from '@ionic/angular';
 
 @Component({
   selector: 'app-barcode-scanning',
@@ -58,7 +59,7 @@ import {
         top: 50%;
         transform: translate(-50%, -50%);
         border-radius: 16px;
-        width: 90%;
+        width: 70%;
         height: 100px;
         border: 6px solid white;
         box-shadow: 0 0 0 4000px rgba(0, 0, 0, 0.3);
@@ -82,11 +83,18 @@ export class BarcodeScanningModalComponent
   // Seteo codigo escaneado y a que pagina retorna ese codigo
   scannedCode : string = "";
   returnTo: string = "/scanner/";
+  selectedCId: any;
+  selectedCDenom: any;
+  scanDate: any;
+  scanDateUnformatted: any;
+  offlineMode: boolean = false;
 
   constructor(
     private readonly dialogService: DialogService,
     private readonly ngZone: NgZone,
-    private router: Router
+    private router: Router,
+    private navParams: NavParams,
+
   ) {}
 
   public ngOnInit(): void {
@@ -96,6 +104,13 @@ export class BarcodeScanningModalComponent
   }
 
   public ngAfterViewInit(): void {
+
+    this.scanDate =this.navParams.get('scanDate');
+    this.scanDateUnformatted = this.navParams.get('scanDateUnformatted');
+    this.selectedCId = this.navParams.get('selectedCId');
+    this.selectedCDenom = this.navParams.get('selectedCDenom');
+    this.offlineMode = this.navParams.get('offlineMode');
+
     setTimeout(() => {
       this.startScan();
     }, 250);
@@ -109,6 +124,7 @@ export class BarcodeScanningModalComponent
     this.dialogService.dismissModal({
       barcode: barcode,
     });
+    // this.router.navigate([this.returnTo , this.scanDate, this.scanDateUnformatted, this.selectedCId, this.selectedCDenom, this.offlineMode, this.scannedCode]);
   }
 
   public async toggleTorch(): Promise<void> {
@@ -188,7 +204,7 @@ export class BarcodeScanningModalComponent
 
     await BarcodeScanner.stopScan();
 
-    this.router.navigate([this.returnTo + this.scannedCode]);
+    this.router.navigate([this.returnTo , this.scanDate, this.scanDateUnformatted, this.selectedCId, this.selectedCDenom, this.offlineMode, this.scannedCode]);
 
   }
 }

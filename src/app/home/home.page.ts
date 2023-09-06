@@ -54,6 +54,8 @@ export class HomePage implements OnInit, OnDestroy{
   uriGETEscaneos: string = "";
   colectoraMode: boolean = false;
   httpsOption: string = "";
+  lectorMode: any;
+  prodExiste: boolean = true;
 
   constructor(
     private httpC: HttpClient,
@@ -103,13 +105,19 @@ export class HomePage implements OnInit, OnDestroy{
     async ngAfterViewInit() {
       // this.stopScan();
       this.scanManualSearch.setFocus();
+      if(this.lectorMode) this.scanManualSearch.setFocus();
+      
       this.refreshModel();
     }
  
     // Para poner el foco en el campo de busqueda al iniciar la app y termina de iniciallizar, no es lo mismo que el ngOnInit()
-    ionViewDidEnter() {
-      this.scanManualSearch.setFocus();
-    }
+   ionViewDidEnter() {
+    setTimeout(()=>{
+      if(this.lectorMode) this.scanManualSearch.setFocus();
+      this.refreshModel();
+    }, 250)
+
+  }
 
     // Detecta cuando entro a la pagina, no es lo mismo que el INIT que lo hace unicamente una vez, 
     // esto se ejecuta todas las veces que ingreso a la pagina
@@ -123,13 +131,16 @@ export class HomePage implements OnInit, OnDestroy{
     */
     async ionViewWillEnter(){
       // this.setHttpsOption();
+      this.prodExiste = true;
       this.storage.create();
       this.calcOutOfSync();
       this.scannedResult = '' ;
-      this.codeInfo = '';
+      this.codeInfo = {};
       this.getLocalStorageConfig();
       this.getAPICamaras();
       // Keyboard['hide'](); // Esto era para la vuelta del scanner al home, pero sigue pegando pantallazo del teclado
+      this.lectorMode = await this.storage.get('lectorMode') ;
+
 
                 // Verifico estado de la red, tambien tengo que validarlo en el scan para marcar los escaneos a sincronizar
       //this.checkNetworkStatus(); // SIN usar servicio
@@ -137,12 +148,9 @@ export class HomePage implements OnInit, OnDestroy{
       if((await internetConnection).offline === true){
         this.offlineMode = true;
         // this.refreshModel();
-        this.alertService.presentGenericAlert('No se ha detectado una conexión válida a internet, la aplicación trabajará en modo OFFLINE',);
+        // this.alertService.presentGenericAlert('No se ha detectado una conexión válida a internet, la aplicación trabajará en modo OFFLINE',);
       }
-
       this.refreshModel();
-
-
     }
     
     // Metodo para actualizar el "scope", similaral $scope.$apply
@@ -243,7 +251,8 @@ export class HomePage implements OnInit, OnDestroy{
   }
 
   getCodeData(){
-
+    this.codeInfo.art_denom = "S/D";
+    
     if(this.codeText != ""){
       this.vibration.vibrate([1001]);
       this.scannedResult = this.codeText;
@@ -253,7 +262,7 @@ export class HomePage implements OnInit, OnDestroy{
     .pipe(
       finalize(() => {
         this.codeText = "";
-        this.scanManualSearch.setFocus();
+        if(this.lectorMode) this.scanManualSearch.setFocus();
         this.refreshModel();
       })
     )
@@ -268,9 +277,12 @@ export class HomePage implements OnInit, OnDestroy{
         // this.alertService.presentGenericAlert("El producto es un correlativo","success")
         this.codeInfo = res[0];
       } 
+      this.prodExiste = true;
+
     },
     (error: HttpErrorResponse) => {
-      this.alertService.presentGenericAlert("El producto no existe")
+      this.prodExiste = false;
+      console.log("Producto escaneado no existe");
     });
   }
 

@@ -9,6 +9,8 @@ import {
 } from '@capacitor-mlkit/barcode-scanning';
 // import { FilePicker } from '@capawesome/capacitor-file-picker';
 import { BarcodeScanningModalComponent } from './barcode-scanning-modal.component';
+import { ActivatedRoute } from '@angular/router';
+
 
 
 @Component({
@@ -19,6 +21,12 @@ import { BarcodeScanningModalComponent } from './barcode-scanning-modal.componen
 export class BarcodeScanningPage implements OnInit {
   public readonly barcodeFormat = BarcodeFormat;
   public readonly lensFacing = LensFacing;
+  selectedCId: any;
+  selectedCDenom: any;
+  scanDate: any;
+  scanDateUnformatted: any;
+  offlineMode: any;
+
 
   public formGroup = new UntypedFormGroup({
     formats: new UntypedFormControl([]),
@@ -36,10 +44,22 @@ export class BarcodeScanningPage implements OnInit {
   constructor(
     private readonly dialogService: DialogService,
     private readonly ngZone: NgZone,
+    private activatedRoute: ActivatedRoute,
   ) {
   }
 
   ionViewDidEnter() {
+    
+    // TODO: cuando entra desde el cerrar del template hay que contemplar que viene vacio el codigo escaneado y en ese
+    // caso redireccionar al scanner con los parametros originales tambien
+    // alert(this.activatedRoute.snapshot.paramMap.get('scannedCode'));
+
+    this.scanDate = this.activatedRoute.snapshot.paramMap.get('scanDate') || "";
+    this.scanDateUnformatted = this.activatedRoute.snapshot.paramMap.get('scanDateUnformatted') || "";
+    this.selectedCId = this.activatedRoute.snapshot.paramMap.get('selectedCId') || "";
+    this.selectedCDenom = this.activatedRoute.snapshot.paramMap.get('selectedCDenom') || "";
+    this.offlineMode = this.activatedRoute.snapshot.paramMap.get('offlineMode') || false;
+
     setTimeout(() => {
       this.startScan();
     }, 250);
@@ -83,6 +103,11 @@ export class BarcodeScanningPage implements OnInit {
       componentProps: {
         formats: formats,
         lensFacing: lensFacing,
+        scanDate: this.scanDate,
+        scanDateUnformatted: this.scanDateUnformatted,
+        selectedCId: this.selectedCId,
+        selectedCDenom: this.selectedCDenom,
+        offlineMode: this.offlineMode,
       },
     });
     element.onDidDismiss().then((result) => {

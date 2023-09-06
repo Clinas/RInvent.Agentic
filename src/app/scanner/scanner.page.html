@@ -9,11 +9,17 @@
   </ion-card>
 
   <ion-item *ngIf="isContentLoaded">
-      <ion-input #scanResultInput [(ngModel)]="scannedResult" (change)="processManualScan()" class="inputScan" [inputmode]="'none'"></ion-input>
+    <!-- ANALIZAR POR QUE EL SETFOCUS SE ROMPE CUANDO DESABILITO -->
+    <!-- <ion-input #scanResultInput [(ngModel)]="scannedResult" (ngModelChange)="processManualScan()" 
+    class="inputScan" [inputmode]="'none'" [disabled]="resolvingScan"></ion-input> -->
+    <ion-input #scanResultInput [(ngModel)]="scannedResult" (ngModelChange)="processManualScan()" 
+      class="inputScan" [inputmode]="'none'"></ion-input>
   </ion-item>
 
-  <ion-button (click) = "goToCameraScanner()" expand="block" class="ion-margin" color="success" *ngIf = "!lectorMode"> 
-    <ion-icon name="barcode-outline" (click) = "goToCameraScanner()"></ion-icon>
+  <ion-button (click) = "goToCameraScanner()" expand="block" class="ion-margin" color="success"
+    *ngIf = "!lectorMode"  [disabled]="resolvingScan"> 
+    <!-- <ion-button (click) = "startScanCamera()" expand="block" class="ion-margin" color="success" *ngIf = "!lectorMode">  -->
+    <ion-icon name="barcode-outline"></ion-icon>
   </ion-button>
   
 
@@ -22,27 +28,38 @@
 </ion-card>
 
   <!-- Info del codigo escaneado-->
-  <!-- <div class="infoScanContent" *ngIf="scannedResult" [style.visibility]="content_visibility">
-      <ion-text> 
-        <h1 class="infoScanBarcodeResult"> {{scannedResult}} </h1> 
-        <h1 class="infoScanDenom"> {{scannedArtDenom}} </h1> 
-        <h1 class="infoScanCode"> {{scannedProKilos}} Kg</h1> 
-        <h1 class="infoScanCode"> {{scannedArtCodigo}} </h1> 
-      </ion-text>
-  </div >-->
+  <!-- <div class="infoScanContent" *ngIf="scannedResult"> -->
+    <!-- <div class="infoScanContent"> -->
+      <ion-card [color]="scannedArtDenom != 'S/D' ? 'medium' : 'danger'">
+      <!-- <ion-card color="medium"> -->
+        <ion-card-content>
+          <ion-text> 
+            <!-- <h1 class="infoScanBarcodeResult"> {{scannedResult}} </h1>  -->
+            <h1 class="infoScanDenom"> {{scannedArtDenom}} </h1> 
+            <h1 class="infoScanCode"> {{scannedProKilos}} Kg</h1> 
+            <h1 class="infoScanCode"> {{scannedArtCodigo}} </h1> 
+          </ion-text>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card color="danger" *ngIf="repeatedScan" style="text-align: center;">
+        <ion-card-content>El producto ya fue actualizado</ion-card-content>
+      </ion-card>
+  <!-- </div > -->
 </ion-content>
 
   <!-- TODO: ocultar cuando no hay codigos escaneados y acomodar posicion-->
-  <ion-content id="scannerScanList" class="scanner-scan-list">
+  <!-- ESTO NO FUNCIONA BIEN CUANDO SE AGREGO EL MODULO D CAMARA -->
+  <!-- <ion-content id="scannerScanList" #scannerScanList class="scanner-scan-list">
   <ion-card>
     <ion-infinite-scroll>
       <ion-infinite-scroll-content loadingSpinner="none">
-        <ion-list scroll="true" id="barcodeList">
+        <ion-list scroll="true" id="barcodeList" #barcodeList>
         </ion-list> 
       </ion-infinite-scroll-content>
     </ion-infinite-scroll>
   </ion-card>
-  </ion-content>
+  </ion-content> -->
 
 <ion-footer>
   <ion-button (click)="goToHome()" expand="block" class="ion-margin" color="danger" id="cancel-code">

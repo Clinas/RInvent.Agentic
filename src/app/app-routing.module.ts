@@ -35,16 +35,7 @@ const routes: Routes = [
   {
     path: 'barcode-scanning/:scanDateUnformatted/:scanDate/:selectedCId/:selectedCDenom/:offlineMode',
     loadChildren: () => import('./barcode-scanning/barcode-scanning.module').then(m => m.BarcodeScanningModule)
-  },
-  {
-    path: 'barcode-scanning',
-    loadChildren: () => import('./barcode-scanning/barcode-scanning.module').then(m => m.BarcodeScanningModule)
   }
-  // {
-  //   path: 'barcode-scanning',
-  //   loadChildren: () =>
-  //     import('./barcode-scanning/barcode-scanning.module').then((m) => m.BarcodeScanningModule),
-  // },
 ];
 
 @NgModule({

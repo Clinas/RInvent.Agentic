@@ -71,8 +71,8 @@
 
     <ion-button (click)="goToScanner()" expand="block" class="ion-margin" color="success "  *ngIf="showButtons" 
     [disabled]="(!selectedCId || !scanDate)">
-    <!--<ion-button (click)="startScan(); goToScanner()" expand="block" class="ion-margin" 
-      color="success "  *ngIf="showButtons" >-->
+    <!-- <ion-button (click)="goToScanner()" expand="block" class="ion-margin" 
+      color="success "  *ngIf="showButtons" > -->
     <ion-icon slot="start" name="barcode"> </ion-icon>
     Scan
   </ion-button>
@@ -87,22 +87,30 @@
         <ion-item  *ngIf="showButtons" >
           <ion-icon slot="start" name="search"> </ion-icon>
           <!-- TODO: EL INPUT MODE DEBERIA SR NONE CUANDO NO ES MODO CELULAR -->
-            <ion-input #scanManualSearch placeholder="Consultar Código" [(ngModel)]="codeText" [inputmode]="'none'" (ionChange)="getCodeData()"></ion-input>
+            <ion-input #scanManualSearch placeholder="Consultar Código" [(ngModel)]="codeText" 
+            [inputmode]="'none'" (ngModelChange)="getCodeData()" *ngIf="lectorMode == true"></ion-input>
+            <ion-input #scanManualSearch placeholder="Consultar Código" [(ngModel)]="codeText" 
+            [inputmode]="'text'" *ngIf="lectorMode == false"></ion-input>
         </ion-item>
 
-          <ion-button (click)="getCodeData()" expand="block" class="ion-margin" color="success "  *ngIf="showButtons" 
+          <ion-button (click)="getCodeData()" expand="block" class="ion-margin" color="success "  *ngIf="lectorMode == false" 
     [disabled]="!codeText">
            <ion-icon slot="start" name="barcode"> </ion-icon>
             CONSULTA MANUAL
          </ion-button>
-         <div class="infoManualDiv" *ngIf="scannedResult">
-          <ion-text  [style.visibility]="content_visibility"> 
-            <h1 class="infoScanCode"> {{scannedResult}} </h1> 
-            <h2 class="infoScanDetail"> {{codeInfo.art_denom}} </h2> 
-          </ion-text>
-      </div>
+         <!-- <div class="infoManualDiv" *ngIf="scannedResult" style="z-index: 99999;"> -->
+          <ion-card [color]="codeInfo.art_denom != 'S/D' ? 'medium' : 'danger'" *ngIf="scannedResult" >
+            <ion-text  [style.visibility]="content_visibility"> 
+              <h1 class="infoScanCode"> {{scannedResult}} </h1> 
+              <h2 class="infoScanDetail"> {{codeInfo.art_denom}} </h2> 
+            </ion-text>
+          </ion-card>
+      <!-- </div> -->
     </ion-card-content>
   </ion-card>
+  <ion-card color="danger" *ngIf="!prodExiste" style="text-align: center;">
+      <ion-card-content>El producto no fue encontrado</ion-card-content>
+    </ion-card>
 
 
 
