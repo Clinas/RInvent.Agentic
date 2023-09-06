@@ -1,0 +1,11 @@
+app-frigo-lector-camara-v0.1
+
+- Listado de camaras offline (si o si tiene que conectar una vez)
+- Configuraciones basicas de URL de api y modo de escaneo/camara
+- Lectura y procesamiento con colectora
+- Lectura y procesamiento con camara
+- Consulta de codigos en el home (solo consulta, no procesa)
+- Reportes de escaneos (falta sincronizacion, solo limpia listado actualmente)
+- Info de ultimo escaneo (no listado en pagina de escano como en primera version)
+- Control de conexion, incompleto (valida pero hay que mejorar como se informa)
+- Alertas de errores basicos (a futuro implementar modo debug)
