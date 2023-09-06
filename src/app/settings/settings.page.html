@@ -15,7 +15,7 @@
         <ion-input placeholder="URL Recursos API" [(ngModel)]="urlAPI"  value="{{urlAPI}}" style="--placeholder-color: red"></ion-input>
       </ion-item>
 
-    <ion-item>
+    <!-- <ion-item>
       <ion-icon slot="start" name="wifi"> </ion-icon>
       <ion-checkbox justify="start" [(ngModel)]="useWifi" checked="{{useWifi}}" disabled>Habilitar WIFI</ion-checkbox>
       </ion-item>
@@ -23,14 +23,14 @@
     <ion-item>
       <ion-icon slot="start" name="globe"> </ion-icon>
       <ion-checkbox justify="start" [(ngModel)]="useMobile" disabled>Habilitar Red Móvil</ion-checkbox>
-      </ion-item>
+      </ion-item> -->
 
       <ion-item>
         <ion-icon slot="start" name="add"> </ion-icon>
-        <ion-checkbox justify="start" [(ngModel)]="lectorMode">Modo Lector</ion-checkbox>
+        <ion-checkbox justify="start" [(ngModel)]="lectorMode">Habilitar gatillo</ion-checkbox>
       </ion-item>
 
-      <ion-item>
+      <!-- <ion-item>
         <ion-icon slot="start" name="car"> </ion-icon>
         <ion-checkbox justify="start" [(ngModel)]="colectoraMode" disabled>Modo Colectora</ion-checkbox>
       </ion-item>
@@ -38,7 +38,7 @@
       <ion-item>
         <ion-icon slot="start" name="timer"> </ion-icon>
         <ion-input placeholder="Retraso Escaneo (Segs)" [(ngModel)]="scannerDelay"  value="{{scannerDelay}}" style="--placeholder-color: red" readonly></ion-input>
-      </ion-item>
+      </ion-item> -->
 
   </ion-content>
 
@@ -49,7 +49,7 @@
     <ion-button (click)="saveSettings()" expand="block" class="ion-margin" color="primary" 
   id="go-home">
     <ion-icon slot="start" name="save"> </ion-icon>
-    Guardar Ajustes 
+    Guardar y salir 
   </ion-button>
       <ion-button (click)="goToHome()" expand="block" class="ion-margin" color="light" 
   id="backButton">

@@ -47,6 +47,7 @@ export class SettingsPage implements OnInit {
 
     setTimeout(() => {
       alert.dismiss();
+      this.goToHome();
     }, 2000);
   }
 
