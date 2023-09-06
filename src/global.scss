@@ -41,7 +41,7 @@
     --ion-background-color:#AA6231;
   }*/
   ion-icon {
-    //font-size: 40px;
+    font-size: 30px;
     margin-left: 5px;
     margin-right: 5px;
   }
@@ -198,7 +198,12 @@
 }
 
 .scanInfoContent {
-  text-align: center; 
+  text-align: left; 
   font-size: 25px;
 }
+
+.scanButton{
+  height: 120px;
+}
+
 

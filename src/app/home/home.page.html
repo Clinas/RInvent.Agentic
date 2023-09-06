@@ -59,19 +59,20 @@
 </ion-item>
 <ion-item *ngIf ="!colectoraMode">
   <!-- <ion-item> -->
-  <!-- <ion-icon slot="start" name="snow"> </ion-icon> -->
-  <ion-icon name="arrow-forward-circle-outline" slot="start"></ion-icon>
-    <ion-select  placeholder="Seleccionar cámara"
+  <ion-icon slot="start" name="snow"> </ion-icon>
+  <!-- <ion-icon name="arrow-forward-circle-outline" slot="start"></ion-icon> -->
+    <ion-select  placeholder="Cámara"
      interface="popover" (ionChange)="setCamaraSelected($event)" class="labelsOptionsScan">
       <ion-select-option   *ngFor="let camara of listadoCamaras" [value]="camara.cam_codigo">{{ camara.cam_denom }}</ion-select-option>
     </ion-select>
   </ion-item>
-    <ion-button (click)="goToScanner()" expand="block" class="ion-margin" color="success "  *ngIf="showButtons" 
+    <ion-button (click)="goToScanner()" expand="block" class="ion-margin" color="primary "  *ngIf="showButtons" 
     [disabled]="(selectedCId<0 || !scanDate)">
     <!-- <ion-button (click)="goToScanner()" expand="block" class="ion-margin" 
       color="success "  *ngIf="showButtons" > -->
-    <ion-icon slot="start" name="barcode"> </ion-icon>
-    Scan
+    <!-- <ion-icon slot="start" name="barcode"> </ion-icon> -->
+    <ion-icon name="arrow-forward-outline"></ion-icon>
+    CONTINUAR
   </ion-button>
   
 </ion-card-content>
@@ -82,7 +83,6 @@
     <ion-card>
       <ion-card-content>
         <ion-item  *ngIf="showButtons" >
-          <ion-icon slot="start" name="search"> </ion-icon>
           <!-- TODO: EL INPUT MODE DEBERIA SR NONE CUANDO NO ES MODO CELULAR -->
             <ion-input #scanManualSearch placeholder="Consultar Código" [(ngModel)]="codeText" 
             [inputmode]="'none'" (ngModelChange)="getCodeData()" *ngIf="lectorMode == true"></ion-input>
@@ -90,10 +90,10 @@
             [inputmode]="'text'" *ngIf="lectorMode == false"></ion-input>
         </ion-item>
 
-          <ion-button (click)="getCodeData()" expand="block" class="ion-margin" color="success "  *ngIf="lectorMode == false" 
+          <ion-button (click)="getCodeData()" expand="block" class="ion-margin" color="primary "  *ngIf="lectorMode == false" 
     [disabled]="!codeText">
-           <ion-icon slot="start" name="barcode"> </ion-icon>
-            CONSULTA MANUAL
+          <ion-icon slot="start" name="search"> </ion-icon>
+            BUSCAR
          </ion-button>
          <!-- <div class="infoManualDiv" *ngIf="scannedResult" style="z-index: 99999;"> -->
           <ion-card [color]="codeInfo.art_denom != 'S/D' ? 'success' : 'danger'" *ngIf="scannedResult" >

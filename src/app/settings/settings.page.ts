@@ -32,8 +32,6 @@ export class SettingsPage implements OnInit {
   ngOnInit() {
     this.getSettings();
   }
-
-
   
   // POPUPS para alertas
   async presentAlertSaveSettingsOk() {
@@ -41,11 +39,15 @@ export class SettingsPage implements OnInit {
       message: 'Ajustes guardados correctamente',
       cssClass​:'alertSuccess',
       backdropDismiss: false,
-      buttons: [{
-        text: 'OK'
-      }],
+      // buttons: [{
+      //   text: 'OK'
+      // }],
     });
     await alert.present();
+
+    setTimeout(() => {
+      alert.dismiss();
+    }, 2000);
   }
 
   async presentAlertSaveSettingsFail() {

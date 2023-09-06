@@ -10,7 +10,6 @@
       <ion-icon slot="start" name="document-lock"></ion-icon>
       <ion-checkbox justify="start" [(ngModel)]="useHTTPS" >HTTPS</ion-checkbox>
       </ion-item> -->
-
     <ion-item>
       <ion-icon slot="start" name="link"> </ion-icon>
         <ion-input placeholder="URL Recursos API" [(ngModel)]="urlAPI"  value="{{urlAPI}}" style="--placeholder-color: red"></ion-input>
@@ -47,12 +46,12 @@
 
 
 
-    <ion-button (click)="saveSettings()" expand="block" class="ion-margin" color="success" 
+    <ion-button (click)="saveSettings()" expand="block" class="ion-margin" color="primary" 
   id="go-home">
     <ion-icon slot="start" name="save"> </ion-icon>
     Guardar Ajustes 
   </ion-button>
-      <ion-button (click)="goToHome()" expand="block" class="ion-margin" color="dark" 
+      <ion-button (click)="goToHome()" expand="block" class="ion-margin" color="light" 
   id="backButton">
     <ion-icon slot="start" name="backspace"> </ion-icon>
     Volver 

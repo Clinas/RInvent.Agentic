@@ -1,15 +1,20 @@
 <ion-content [fullscreen]="true">
-
   <ion-card color="light">
     <ion-card-content class="scanInfoContent">
       <ion-icon slot="start" name="calendar"></ion-icon> 
       {{scanDate}}
       <br>
-      <!-- <ion-icon slot="start" name="snow"></ion-icon>  -->
-      <ion-icon name="arrow-forward-circle-outline" slot="start"></ion-icon>
+      <ion-icon slot="start" name="snow"></ion-icon> 
       {{selectedCDenom}} 
     </ion-card-content>
   </ion-card>
+
+  <!-- <ion-card color="light">
+    <ion-card-content class="scanInfoContent">
+      {{scanDate}}<br>
+      {{selectedCDenom}} 
+    </ion-card-content>
+  </ion-card> -->
 
   <!-- <ion-item *ngIf="isContentLoaded" style="background-color:  black !important;"> -->
     <!-- ANALIZAR POR QUE EL SETFOCUS SE ROMPE CUANDO DESABILITO -->
@@ -49,13 +54,15 @@
   </ion-content> -->
 
 <ion-footer>
-  <ion-button (click) = "goToCameraScanner()" expand="block" class="ion-margin" color="success"
+  <ion-button (click) = "goToCameraScanner()" expand="block" class="ion-margin scanButton" color="primary"
   *ngIf = "!lectorMode"  [disabled]="resolvingScan"> 
     <ion-icon name="barcode-outline"></ion-icon>
+    Escanear
   </ion-button>
-  <ion-button (click)="goToHome()" expand="block" class="ion-margin" color="danger" id="cancel-code">
-    <ion-icon slot="start" name="stop-circle"> </ion-icon>
-    Detener 
+  <ion-button (click)="goToHome()" expand="block" class="ion-margin" color="light" id="cancel-code">
+    <!-- <ion-icon slot="start" name="stop-circle"> </ion-icon> -->
+    <ion-icon slot="start" name="backspace"> </ion-icon>
+    Volver 
   </ion-button>
 </ion-footer>
 
