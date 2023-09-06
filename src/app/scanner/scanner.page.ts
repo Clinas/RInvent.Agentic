@@ -506,10 +506,10 @@ export class ScannerPage implements OnInit, OnDestroy, AfterViewChecked  {
           .subscribe( res => {
           //  alert(JSON.stringify(res));
             if(res.length == 1){
-
               // ES PRODUCTO
               // alert("PRODUCTO: "+ JSON.stringify(res));
               this.scannedArtDenom = res[0].art_denom;
+              this.scannedArtCodigo = this.scannedResult; // Para mostrarlo en la tarjeta de resultado
               this.scannedProKilos= res[0].pro_kilos;
               this.scannedProNumber = res[0].pro_numero;
               this.scannedProItem = res[0].pro_item;
@@ -743,7 +743,7 @@ export class ScannerPage implements OnInit, OnDestroy, AfterViewChecked  {
 
         resetProduct(){
           this.scannedArtDenom = "S/D",
-          this.scannedArtCodigo = "";
+          this.scannedArtCodigo = this.scannedResult;
           this.scannedProNumber = 0;
           this.scannedProItem = 0;
           this.scannedProKilos = 0;
@@ -759,7 +759,7 @@ export class ScannerPage implements OnInit, OnDestroy, AfterViewChecked  {
 
           let listadoScans: any;
           let scanItem: any;
-          let infoCard: any;
+          // let infoCard: any;
 
           if( status != "success" ){
             this.resetProduct();

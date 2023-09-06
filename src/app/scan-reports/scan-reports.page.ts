@@ -126,17 +126,19 @@ export class ScanReportsPage implements OnInit {
       let proItem = element.scannedProItem;
       let scannedProKilos = element.scannedProKilos;
 
-      if(filter == "all"){
-        if(color == "danger"){
-          listadoScans.innerHTML += "<ion-item color='"+color+"' class='fontListadoHistorial'>"+scannedCode+"-"+artDenom+"-"+scanDate+"-"+camaraDenom+iconView+"</ion-item>";
+      if(scannedCode){
+        if(filter == "all"){
+          if(color == "danger"){
+            listadoScans.innerHTML += "<ion-item color='"+color+"' class='fontListadoHistorial'>"+scannedCode+"-"+artDenom+"-"+scanDate+"-"+camaraDenom+iconView+"</ion-item>";
+          }else{
+          listadoScans.innerHTML += "<ion-item color='"+color+"' class='fontListadoHistorial'>"+scannedCode+"-"+artDenom+"-"+scanDate+"-"+camaraDenom+"</ion-item>";
+          }
         }else{
-        listadoScans.innerHTML += "<ion-item color='"+color+"' class='fontListadoHistorial'>"+scannedCode+"-"+artDenom+"-"+scanDate+"-"+camaraDenom+"</ion-item>";
-        }
-      }else{
 
-        // Filtro listado
-        if(color == filter){
-          listadoScans.innerHTML += "<ion-item color='"+color+"' class='fontListadoHistorial'>"+scannedCode+"-"+artDenom+"-"+scanDate+"-"+camaraDenom+iconView+"</ion-item>";
+          // Filtro listado
+          if(color == filter){
+            listadoScans.innerHTML += "<ion-item color='"+color+"' class='fontListadoHistorial'>"+scannedCode+"-"+artDenom+"-"+scanDate+"-"+camaraDenom+iconView+"</ion-item>";
+          }
         }
       }
     });

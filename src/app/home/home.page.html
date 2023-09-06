@@ -99,8 +99,8 @@
             CONSULTA MANUAL
          </ion-button>
          <!-- <div class="infoManualDiv" *ngIf="scannedResult" style="z-index: 99999;"> -->
-          <ion-card [color]="codeInfo.art_denom != 'S/D' ? 'medium' : 'danger'" *ngIf="scannedResult" >
-            <ion-text  [style.visibility]="content_visibility"> 
+          <ion-card [color]="codeInfo.art_denom != 'S/D' ? 'success' : 'danger'" *ngIf="scannedResult" >
+            <ion-text  [style.visibility]="content_visibility" style="margin: 5px;"> 
               <h1 class="infoScanCode"> {{scannedResult}} </h1> 
               <h2 class="infoScanDetail"> {{codeInfo.art_denom}} </h2> 
             </ion-text>
@@ -108,9 +108,9 @@
       <!-- </div> -->
     </ion-card-content>
   </ion-card>
-  <ion-card color="danger" *ngIf="!prodExiste" style="text-align: center;">
+  <!-- <ion-card color="danger" *ngIf="!prodExiste" style="text-align: center;">
       <ion-card-content>El producto no fue encontrado</ion-card-content>
-    </ion-card>
+    </ion-card> -->
 
 
 
