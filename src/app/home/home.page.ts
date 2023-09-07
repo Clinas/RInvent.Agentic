@@ -95,7 +95,7 @@ export class HomePage implements OnInit, OnDestroy{
 
     // Se ejecuta una vez que termino de inicalizar la pagina, sirve para cuando me voy y vuelvo a la pagina
     async ngAfterViewInit() {
-      this.scanManualSearch.setFocus();
+      // this.scanManualSearch.setFocus();
       if(this.lectorMode) this.scanManualSearch.setFocus();
       this.refreshModel();
     }

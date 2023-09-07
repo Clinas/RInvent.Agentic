@@ -87,14 +87,13 @@ export class ScannerPage implements OnInit, AfterViewChecked  {
       // Traigo las URI para la api
       this.uriGETEscaneos = localStorage.getItem('uriGETEscaneos') || ""; 
       this.uriPOSTInventariosInsertar = localStorage.getItem('uriPOSTInventariosInsertar') || ""; 
-      if(this.lectorMode) this.scanResultInput.setFocus();
 
   }
 
   public ngAfterViewChecked(): void {
     if (this.isContentLoaded) {
       if(this.lectorMode) this.scanResultInput.setFocus();
-        this.refreshModel();
+      this.refreshModel();
     }
   }
 
