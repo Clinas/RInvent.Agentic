@@ -107,7 +107,7 @@ export class ScanReportsPage implements OnInit {
   
   generateList(filter: string = "all"){
     let listadoScans: any;
-
+// alert("GENERATE LIST");
     // En caso de generar un log
     // var iconView = "<ion-icon slot='end'  name='eye'  (click)='viewErrorDetail()'></ion-icon>"; 
     var iconView = "";
@@ -311,7 +311,8 @@ clearSuccess(){
       }
     }
     localStorage.setItem("allScans",JSON.stringify(this.allScans));
-    // this.filterScans(false);
+    this.syncDisabled = true;
+    this.generateList();
     this.refreshModel();
   }
 
@@ -321,7 +322,7 @@ clearSuccess(){
     }else{
       this.generateList("danger");
     }
-    this.cdRef.detectChanges();
+    this.refreshModel();
   }
 
   // Metodo para actualizar el "scope"
