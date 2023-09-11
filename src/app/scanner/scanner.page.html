@@ -56,10 +56,10 @@
 <ion-footer>
   <ion-button (click) = "goToCameraScanner()" expand="block" class="ion-margin scanButton" color="primary"
   *ngIf = "!lectorMode"  [disabled]="resolvingScan"> 
-    <ion-icon name="barcode-outline"></ion-icon>
-    Escanear
+    <ion-icon name="barcode-outline" style="font-size: 100px;"></ion-icon>
+    <!-- Escanear -->
   </ion-button>
-  <ion-button (click)="goToHome()" expand="block" class="ion-margin" color="light" id="cancel-code">
+  <ion-button (click)="goToHome()" expand="block" class="ion-margin" color="light" id="cancel-code"  [disabled]="resolvingScan">
     <!-- <ion-icon slot="start" name="stop-circle"> </ion-icon> -->
     <ion-icon slot="start" name="backspace"> </ion-icon>
     Volver 

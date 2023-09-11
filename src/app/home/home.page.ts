@@ -2,13 +2,13 @@ import { ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild } from '@ang
 import { HttpClient, HttpErrorResponse, } from '@angular/common/http';
 import { Storage } from '@ionic/storage-angular';
 import { MenuController } from '@ionic/angular';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { formatDate } from '@angular/common';
 import { PopoverController } from '@ionic/angular';
 import { NetworkService } from '../services/network.service';
 import { AlertService } from '../services/alert.service';
 import { Vibration } from '@awesome-cordova-plugins/vibration/ngx';
-import { finalize } from 'rxjs';
+import { finalize, max } from 'rxjs';
 declare var navigator: any;
 
 @Component({
@@ -24,8 +24,7 @@ export class HomePage implements OnInit, OnDestroy{
   content_visibility = ""; // SACAR?
   codeInfo: any;
   errorMessage: any;
-  showButtons: boolean = true; // SACAR?
-  codeText: string = "";
+  codeText: any;
   selectedCId: number = -1;
   selectedCDenom: any;
   scanDate: any;
@@ -59,14 +58,15 @@ export class HomePage implements OnInit, OnDestroy{
     private networkService: NetworkService,
     private alertService: AlertService,
     private vibration: Vibration,
+    private activatedRoute: ActivatedRoute
     ) {}
 
     async ngOnInit() {
 
       // Defino fechas maximas y minimas para el calendario
       // TODO: parametrizar desde la API
-      this.maxCalendarDate =  new Date(new Date().setDate(new Date().getDate())).toISOString();
-      this.minCalendarDate =  new Date(new Date().setMonth(new Date().getMonth()-1)).toISOString();
+      // this.maxCalendarDate =  new Date(new Date().setDate(new Date().getDate())).toISOString();
+      // this.minCalendarDate =  new Date(new Date().setMonth(new Date().getMonth()-1)).toISOString();
       
       // Inicializo el storage
       await this.storage.create();
@@ -76,7 +76,7 @@ export class HomePage implements OnInit, OnDestroy{
       this.getLocalStorageConfig();
 
       // Habilito menu del home
-      this.menuCtrl.enable(true, 'start'); 
+      // this.menuCtrl.enable(true, 'start'); 
 
       // Limpio los scans de sesion
       localStorage.removeItem('sessionScans');
@@ -95,18 +95,38 @@ export class HomePage implements OnInit, OnDestroy{
 
     // Se ejecuta una vez que termino de inicalizar la pagina, sirve para cuando me voy y vuelvo a la pagina
     async ngAfterViewInit() {
-      // this.scanManualSearch.setFocus();
-      if(this.lectorMode) this.scanManualSearch.setFocus();
+      if(this.lectorMode) {
+        this.scanManualSearch.setFocus();
+      }
       this.refreshModel();
     }
  
     // Para poner el foco en el campo de busqueda al iniciar la app y termina de iniciallizar, no es lo mismo que el ngOnInit()
    ionViewDidEnter() {
+
     setTimeout(()=>{
-      if(this.lectorMode) this.scanManualSearch.setFocus();
+      if(this.lectorMode) {
+        this.scanManualSearch.setFocus();
+      }
+      this.maxCalendarDate =  new Date(new Date().setDate(new Date().getDate())).toISOString();
+      this.minCalendarDate =  new Date(new Date().setMonth(new Date().getMonth()-1)).toISOString();
+      this.menuCtrl.enable(true, 'start'); 
+
+      if(this.activatedRoute.snapshot.paramMap.get('code')){
+        this.codeText = this.activatedRoute.snapshot.paramMap.get('code');
+  
+        // TODO: ver por que deshabilita el combo fecha cuando vulve de escaneo con camara, 
+        // Su desde el componente del barcode hago el rueo sin codigo funciona bien, se rompe con ruteo con codigo
+        this.getCodeData();
+      }
+      
+      // Seteo la decha al dia de hoy por defecto
+      this.scanDate =  new Date(new Date().setDate(new Date().getDate())).toISOString(); 
+      this.setScanDate();
       this.refreshModel();
     }, 250)
 
+  
   }
 
     // Detecta cuando entro a la pagina, no es lo mismo que el INIT que lo hace unicamente una vez, 
@@ -155,6 +175,12 @@ export class HomePage implements OnInit, OnDestroy{
   // Metodo para ir a la pantalla del scanner usando el router
   goToScanner() {
     this.router.navigate(['/scanner', this.scanDate, this.formattedDate, this.selectedCId, this.selectedCDenom, this.offlineMode]);
+  }
+
+  goToCameraScanner(){
+    setTimeout(()=>{
+      this.router.navigate(['/barcode-scanning']);
+    },250);
   }
 
     // Metodo para ir a la pantalla de reporte del scanner usando el router
@@ -215,7 +241,9 @@ export class HomePage implements OnInit, OnDestroy{
     .pipe(
       finalize(() => {
         this.codeText = "";
-        if(this.lectorMode) this.scanManualSearch.setFocus();
+        if(this.lectorMode) {
+          this.scanManualSearch.setFocus();
+        }
         this.refreshModel();
       })
     )

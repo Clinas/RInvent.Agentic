@@ -26,6 +26,7 @@ export class BarcodeScanningPage implements OnInit {
   scanDate: any;
   scanDateUnformatted: any;
   offlineMode: any;
+  fromHome = false;
 
 
   public formGroup = new UntypedFormGroup({
@@ -54,11 +55,18 @@ export class BarcodeScanningPage implements OnInit {
     // caso redireccionar al scanner con los parametros originales tambien
     // alert(this.activatedRoute.snapshot.paramMap.get('scannedCode'));
 
-    this.scanDate = this.activatedRoute.snapshot.paramMap.get('scanDate') || "";
-    this.scanDateUnformatted = this.activatedRoute.snapshot.paramMap.get('scanDateUnformatted') || "";
-    this.selectedCId = this.activatedRoute.snapshot.paramMap.get('selectedCId') || "";
-    this.selectedCDenom = this.activatedRoute.snapshot.paramMap.get('selectedCDenom') || "";
-    this.offlineMode = this.activatedRoute.snapshot.paramMap.get('offlineMode') || false;
+    // Si viene de la paina del scanner seteo parametros, sino es por que vengo del HOME
+    // TODO: definir path de retorno dependiendo de que parametros recibs (si es vacio deberia volver al home y no al scanner)
+    if(this.activatedRoute.snapshot.paramMap.get('scanDate')){
+      this.scanDate = this.activatedRoute.snapshot.paramMap.get('scanDate') || "";
+      this.scanDateUnformatted = this.activatedRoute.snapshot.paramMap.get('scanDateUnformatted') || "";
+      this.selectedCId = this.activatedRoute.snapshot.paramMap.get('selectedCId') || "";
+      this.selectedCDenom = this.activatedRoute.snapshot.paramMap.get('selectedCDenom') || "";
+      this.offlineMode = this.activatedRoute.snapshot.paramMap.get('offlineMode') || false;
+      this.fromHome = false;
+    }else{
+      this.fromHome = true;
+    }
 
     setTimeout(() => {
       this.startScan();
@@ -108,6 +116,7 @@ export class BarcodeScanningPage implements OnInit {
         selectedCId: this.selectedCId,
         selectedCDenom: this.selectedCDenom,
         offlineMode: this.offlineMode,
+        fromHome: this.fromHome
       },
     });
     element.onDidDismiss().then((result) => {

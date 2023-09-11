@@ -1,5 +1,5 @@
 
-  <ion-header collapse="fade" *ngIf="showButtons" >
+  <ion-header collapse="fade">
   <ion-toolbar>
     <ion-buttons slot="start">
       <ion-menu-button></ion-menu-button>
@@ -38,7 +38,7 @@
 <!--TODO: la fecha no puede ser mayor que hoy - deberia tener el limite menor?-->
 <ion-card>
   <ion-card-content>
-<ion-item  *ngIf="showButtons" >
+<ion-item>
 <ion-icon slot="start" name="calendar"> </ion-icon>
   <ion-input aria-label="Fecha De Carga" placeholder="Fecha De Carga" 
    [(ngModel)]="formattedDate" id="date" [readonly]="true" class="labelsOptionsScan"></ion-input>
@@ -66,10 +66,8 @@
       <ion-select-option   *ngFor="let camara of listadoCamaras" [value]="camara.cam_codigo">{{ camara.cam_denom }}</ion-select-option>
     </ion-select>
   </ion-item>
-    <ion-button (click)="goToScanner()" expand="block" class="ion-margin" color="primary "  *ngIf="showButtons" 
+    <ion-button (click)="goToScanner()" expand="block" class="ion-margin" color="primary " 
     [disabled]="(selectedCId<0 || !scanDate)">
-    <!-- <ion-button (click)="goToScanner()" expand="block" class="ion-margin" 
-      color="success "  *ngIf="showButtons" > -->
     <!-- <ion-icon slot="start" name="barcode"> </ion-icon> -->
     <ion-icon name="arrow-forward-outline"></ion-icon>
     CONTINUAR
@@ -82,7 +80,7 @@
     <!-- TODO: Analizar si esto va a un popup o lo muestra en la misma pagina-->
     <ion-card>
       <ion-card-content>
-        <ion-item  *ngIf="showButtons" >
+        <ion-item>
           <!-- TODO: EL INPUT MODE DEBERIA SR NONE CUANDO NO ES MODO CELULAR -->
             <ion-input #scanManualSearch placeholder="Consultar Código" [(ngModel)]="codeText" 
             [inputmode]="'none'" (ngModelChange)="getCodeData()" *ngIf="lectorMode == true"></ion-input>
@@ -95,8 +93,14 @@
           <ion-icon slot="start" name="search"> </ion-icon>
             BUSCAR
          </ion-button>
-         <!-- <div class="infoManualDiv" *ngIf="scannedResult" style="z-index: 99999;"> -->
-          <ion-card [color]="codeInfo.art_denom != 'S/D' ? 'success' : 'danger'" *ngIf="scannedResult" >
+
+         <!-- TODO: VER POR QUE A LA VUELTA DEL ESCANER DESACTIVA EL CALENDARIO  -->
+         <!-- <ion-button (click) = "goToCameraScanner()" expand="block" class="ion-margin" color="primary"
+         *ngIf = "!lectorMode">
+           <ion-icon name="barcode-outline"></ion-icon>
+           Escanear
+         </ion-button> -->
+          <ion-card [color]="codeInfo.art_denom != 'S/D' ? 'success' : 'danger'" *ngIf="scannedResult"  class="ion-margin">
             <ion-text  [style.visibility]="content_visibility" style="margin: 5px;"> 
               <h1 class="infoScanCode"> {{scannedResult}} </h1> 
               <h2 class="infoScanDetail"> {{codeInfo.art_denom}} </h2> 

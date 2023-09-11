@@ -88,6 +88,7 @@ export class BarcodeScanningModalComponent
   scanDate: any;
   scanDateUnformatted: any;
   offlineMode: boolean = false;
+  fromHome: boolean = false;
 
   constructor(
     private readonly dialogService: DialogService,
@@ -110,6 +111,9 @@ export class BarcodeScanningModalComponent
     this.selectedCId = this.navParams.get('selectedCId');
     this.selectedCDenom = this.navParams.get('selectedCDenom');
     this.offlineMode = this.navParams.get('offlineMode');
+    this.fromHome = this.navParams.get('fromHome');
+
+    if(this.fromHome) this.returnTo = '/home/'
 
     setTimeout(() => {
       this.startScan();
@@ -203,8 +207,12 @@ export class BarcodeScanningModalComponent
     document.querySelector('body')?.classList.remove('barcode-scanning-active');
 
     await BarcodeScanner.stopScan();
-
-    this.router.navigate([this.returnTo , this.scanDate, this.scanDateUnformatted, this.selectedCId, this.selectedCDenom, this.offlineMode, this.scannedCode]);
+    if(!this.fromHome){
+      this.router.navigate([this.returnTo , this.scanDate, this.scanDateUnformatted, this.selectedCId, this.selectedCDenom, this.offlineMode, this.scannedCode]);
+    }else{
+      this.router.navigate([this.returnTo , this.scannedCode]);
+      // this.router.navigate([this.returnTo]);
+    }
 
   }
 }

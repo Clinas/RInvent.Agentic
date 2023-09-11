@@ -32,6 +32,9 @@ export class SettingsPage implements OnInit {
   ngOnInit() {
     this.getSettings();
   }
+
+  ionViewDidEnter(){
+  }
   
   // POPUPS para alertas
   async presentAlertSaveSettingsOk() {
@@ -92,7 +95,6 @@ export class SettingsPage implements OnInit {
   
 
   async getSettings(){
-    console.log("GET SETTINGS");
     try {
 
       // USO  "PLATFORM"
