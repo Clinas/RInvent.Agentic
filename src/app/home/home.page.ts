@@ -8,9 +8,10 @@ import { PopoverController } from '@ionic/angular';
 import { NetworkService } from '../services/network.service';
 import { AlertService } from '../services/alert.service';
 import { Vibration } from '@awesome-cordova-plugins/vibration/ngx';
-import { finalize, max } from 'rxjs';
+import { Subscription, finalize, max } from 'rxjs';
 import { HttpClientService } from '@app/services/htttp-client.service';
 import { Uris } from '@app/utils/uris-app';
+
 declare var navigator: any;
 
 @Component({
@@ -49,6 +50,8 @@ export class HomePage implements OnInit, OnDestroy{
   httpsOption: string = "";
   lectorMode: any;
   prodExiste: boolean = true;
+  networkSubscriptionLocal: Subscription | undefined;
+  debugMode: boolean= false;
 
   constructor(
     // private httpC: HttpClient,
@@ -89,7 +92,7 @@ export class HomePage implements OnInit, OnDestroy{
       this.setConfigLocalStorage();
 
       // Verifico la configuracion del uso de internet de la app
-      this.checkNetworkSettings();
+      // this.checkNetworkSettings();
 
       // Traigo las URI para la api
       this.uriGetCamaras = localStorage.getItem('uriGETCamaras') || ""; 
@@ -155,8 +158,8 @@ export class HomePage implements OnInit, OnDestroy{
 
 
       // Verifico estado de la red, tambien tengo que validarlo en el scan para marcar los escaneos a sincronizar
-      //this.checkNetworkStatus(); // SIN usar servicio
-      let internetConnection = this.networkService.checkNetworkStatus(); // USANDO servicio
+      // TODO: usar el servicio con OBSERVABLE
+      let internetConnection = this.networkService.checkNetworkStatus(); 
       if((await internetConnection).offline === true){
         this.offlineMode = true;
         // this.alertService.presentGenericAlert('No se ha detectado una conexión válida a internet, la aplicación trabajará en modo OFFLINE',);
@@ -387,20 +390,30 @@ export class HomePage implements OnInit, OnDestroy{
   ngOnDestroy(): void {
   }
 
+  verificarConexionLocal(){
+    console.log("SERVICIO LOCAL");
+    this.networkSubscriptionLocal = this.networkService.checkConnection().subscribe((isConnected) => {
+      this.offlineMode = !isConnected;
+      if (!this.offlineMode) {
+        this.scanManualSearch.setFocus();
+      } 
+    });
+  }
+
   ////////////////////////////////////////////////////
   // REVISAR SI SE SACAN DEFINITIVAMENTE//
   ////////////////////////////////////////////////////
 
     // Verifico conexiones a internet a nivel configuracion de app - Esto tambien define el modo offline
-    async checkNetworkSettings(){
-      if( await this.storage.get('useWifi') === false && await this.storage.get('useMobile') === false ){
-        this.offlineMode = true;
-        //this.alertService.presentGenericAlert( 'No ha seleccionado un método de conexión a internet. La aplicación trabajará en modo OFFLINE hasta que ingrese a los ajustes de la aplicación y defina un método válido. ');
-        this.refreshModel();
-      }else{
-        this.offlineMode = false;
-      }
-    }
+    // async checkNetworkSettings(){
+    //   if( await this.storage.get('useWifi') === false && await this.storage.get('useMobile') === false ){
+    //     this.offlineMode = true;
+    //     //this.alertService.presentGenericAlert( 'No ha seleccionado un método de conexión a internet. La aplicación trabajará en modo OFFLINE hasta que ingrese a los ajustes de la aplicación y defina un método válido. ');
+    //     this.refreshModel();
+    //   }else{
+    //     this.offlineMode = false;
+    //   }
+    // }
 }
 
 
