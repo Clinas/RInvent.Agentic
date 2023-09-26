@@ -9,6 +9,8 @@ import { NetworkService } from '../services/network.service';
 import { AlertService } from '../services/alert.service';
 import { Vibration } from '@awesome-cordova-plugins/vibration/ngx';
 import { finalize, max } from 'rxjs';
+import { HttpClientService } from '@app/services/htttp-client.service';
+import { Uris } from '@app/utils/uris-app';
 declare var navigator: any;
 
 @Component({
@@ -49,7 +51,8 @@ export class HomePage implements OnInit, OnDestroy{
   prodExiste: boolean = true;
 
   constructor(
-    private httpC: HttpClient,
+    // private httpC: HttpClient,
+    private httpC: HttpClientService,
     private storage: Storage,
     private menuCtrl: MenuController,
     private router: Router,
@@ -58,7 +61,7 @@ export class HomePage implements OnInit, OnDestroy{
     private networkService: NetworkService,
     private alertService: AlertService,
     private vibration: Vibration,
-    private activatedRoute: ActivatedRoute
+    private activatedRoute: ActivatedRoute,
     ) {}
 
     async ngOnInit() {
@@ -203,13 +206,13 @@ export class HomePage implements OnInit, OnDestroy{
 
      // Almaceno en el local storage los path de la API
       // TODO: en una proxima version esto deberia venir desde la API
-      localStorage.setItem("uriGETCamaras", "/api/camaras/");
-      localStorage.setItem("uriGETEscaneos", "/api/escaneos/");
-      localStorage.setItem("uriGETFrigorificos", "/api/frigorificos/");
-      localStorage.setItem("uriPOSTInventariosInsertar", "/api/inventarios/insertar/");
-      localStorage.setItem("uriPOSTInventariosInsertarMasivo", "/api/inventarios/insertar-masivo/");
-      localStorage.setItem("uriGETInventariosConsulta", "/api/inventarios/consulta/");
-      localStorage.setItem("uriGETProductos", "/api/productos/");
+    //   localStorage.setItem("uriGETCamaras", "/api/camaras/");
+    //   localStorage.setItem("uriGETEscaneos", "/api/escaneos/");
+    //   localStorage.setItem("uriGETFrigorificos", "/api/frigorificos/");
+    //   localStorage.setItem("uriPOSTInventariosInsertar", "/api/inventarios/insertar/");
+    //   localStorage.setItem("uriPOSTInventariosInsertarMasivo", "/api/inventarios/insertar-masivo/");
+    //   localStorage.setItem("uriGETInventariosConsulta", "/api/inventarios/consulta/");
+    //   localStorage.setItem("uriGETProductos", "/api/productos/");
     } catch (error) {
     this.alertService.presentGenericAlert('Ha ocurrido un error al almacenar los parametros iniciales de configuración, la aplicación puede dejar de funcionar.');
     }
@@ -226,18 +229,15 @@ export class HomePage implements OnInit, OnDestroy{
     }
   }
 
-  sendCodeData(){
-    console.log("SEND CODE TO API")
-  }
-
   getCodeData(){
     this.codeInfo.art_denom = "S/D";
     if(this.codeText != ""){
       this.vibration.vibrate([1001]);
       this.scannedResult = this.codeText;
     }
-    var baseGetURL =localStorage.getItem('urlAPI')+this.uriGETEscaneos + this.scannedResult;
-    this.httpC.get<any>(baseGetURL)
+    // var baseGetURL =localStorage.getItem('urlAPI')+this.uriGETEscaneos + this.scannedResult;
+    // this.httpC.get<any>(baseGetURL)
+    this.httpC.get(Uris.URI_ESCANEOS, this.scannedResult)
     .pipe(
       finalize(() => {
         this.codeText = "";
@@ -320,11 +320,11 @@ export class HomePage implements OnInit, OnDestroy{
 
   getAPICamaras(){
     this.httpsOption = "";
-    let baseGetURL = localStorage.getItem('urlAPI')+ this.uriGetCamaras;
-   try {
+    try {
     this.listadoCamaras = [];
-
-    this.httpC.get<any>(baseGetURL)
+    // let baseGetURL = localStorage.getItem('urlAPI')+ this.uriGetCamaras;
+    // this.httpC.get<any>(baseGetURL)
+    this.httpC.get(Uris.URI_CAMARAS)
       .subscribe( res => {
 
         // Guardo las camaras para poder trabajar sin conexion con el scanner

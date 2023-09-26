@@ -9,6 +9,9 @@ import { Network } from '@capacitor/network';
 import { Vibration } from '@awesome-cordova-plugins/vibration/ngx';
 import { finalize } from 'rxjs';
 import { formatDate } from '@angular/common';
+import { HttpClientService } from '@app/services/htttp-client.service';
+import { Uris } from '@app/utils/uris-app';
+
 
 @Component({
   selector: 'app-scanner',
@@ -53,7 +56,8 @@ export class ScannerPage implements OnInit, AfterViewChecked  {
   resolvingScan: boolean = false;
 
   constructor(
-    private httpC: HttpClient,
+    // private httpC: HttpClient,
+    private httpC: HttpClientService,
     private storage: Storage,
     private router: Router,
     private alertController: AlertController,
@@ -276,8 +280,9 @@ export class ScannerPage implements OnInit, AfterViewChecked  {
 
             // Envio el codigo al /escaneo para saber si es el producto o un correlativo
            // La URI devuelve uno (producto) o mas (correlativos) items
-          var baseGetEscaneosURL =localStorage.getItem('urlAPI')+this.uriGETEscaneos + this.scannedResult;
-          this.httpC.get<any>(baseGetEscaneosURL)
+          // var baseGetEscaneosURL =localStorage.getItem('urlAPI')+this.uriGETEscaneos + this.scannedResult;
+          // this.httpC.get<any>(baseGetEscaneosURL)
+          this.httpC.get(Uris.URI_ESCANEOS,this.scannedResult)
           .pipe(
             finalize(() => {
 
@@ -381,8 +386,9 @@ export class ScannerPage implements OnInit, AfterViewChecked  {
               "pro_item": this.scannedProItem ,
               "inv_camara": parseInt(this.selectedCId)
             };
-            let baseGetURL =localStorage.getItem('urlAPI')+ this.uriPOSTInventariosInsertar;
-            this.httpC.post<any>(baseGetURL, postData)
+            // let baseGetURL =localStorage.getItem('urlAPI')+ this.uriPOSTInventariosInsertar;
+            // this.httpC.post<any>('baseGetURL', postData)
+            this.httpC.post(Uris.URI_INVENTARIO_INSERTAR, postData)
             .pipe(
               finalize(() => {
 

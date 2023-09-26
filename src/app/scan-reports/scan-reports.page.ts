@@ -5,6 +5,9 @@ import { AlertController } from '@ionic/angular';
 import { Network } from '@capacitor/network';
 import { HttpClient, HttpErrorResponse, HttpHeaders, } from '@angular/common/http';
 import { finalize } from 'rxjs';
+import { HttpClientService } from '@app/services/htttp-client.service';
+import { Uris } from '@app/utils/uris-app';
+
 
 
 @Component({
@@ -27,7 +30,8 @@ export class ScanReportsPage implements OnInit {
     private storage: Storage,
     private alertController: AlertController,
     private cdRef:ChangeDetectorRef,
-    private httpC: HttpClient,
+    // private httpC: HttpClient,
+    private httpC: HttpClientService,
   ) { }
 
   ngOnInit() {
@@ -216,8 +220,9 @@ clearSuccess(){
     };
     
     const code = prod.prod_number;
-    var baseGetURL =localStorage.getItem('urlAPI')+this.uriGETEscaneos + code;
-    this.httpC.get<any>(baseGetURL)
+    // var baseGetURL =localStorage.getItem('urlAPI')+this.uriGETEscaneos + code;
+    // this.httpC.get<any>(baseGetURL)
+    this.httpC.get(Uris.URI_ESCANEOS, code)
     .subscribe( res => {
       const data: any ={
         'data' : res[0],
@@ -273,8 +278,9 @@ clearSuccess(){
       'selectedDate': prod.selectedDate
     };
 
-    let baseGetURL =localStorage.getItem('urlAPI')+ this.uriPOSTInventariosInsertar;
-    this.httpC.post<any>(baseGetURL, postData)
+    // let baseGetURL =localStorage.getItem('urlAPI')+ this.uriPOSTInventariosInsertar;
+    // this.httpC.post<any>(baseGetURL, postData)
+    this.httpC.post(Uris.URI_INVENTARIO_INSERTAR, postData)
     .pipe(
       finalize(() => {
 
