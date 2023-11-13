@@ -4,7 +4,12 @@
   </ion-toolbar> -->
   <ion-card>
     <ion-card-content>
-      <ion-toggle (ionChange)="filterScans($event);" [checked]="true" disabled="{{syncDisabled}}">Sólo Errores</ion-toggle>
+      <ion-row style="align-items: center;">
+        <ion-col>
+          <ion-toggle (ionChange)="filterScans($event);" [checked]="true" disabled="{{syncDisabled}}" color="{{colorBadgeFilter}}">Listar Sólo Errores</ion-toggle>
+        </ion-col>
+        <ion-badge color="{{colorBadgeFilter}}" style="font-size: 20px;">{{ totalScans }}</ion-badge>
+      </ion-row>
     </ion-card-content>
   </ion-card>
 </ion-header>

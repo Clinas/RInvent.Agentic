@@ -23,6 +23,8 @@ export class ScanReportsPage implements OnInit {
   uriGETEscaneos: string ="";
   uriPOSTInventariosInsertar: string ="";
   arrayToSync: any = [];
+  totalScans: number = 0;
+  colorBadgeFilter: string = "";
 
   constructor(
     private router: Router,
@@ -35,6 +37,8 @@ export class ScanReportsPage implements OnInit {
   ) { }
 
   ngOnInit() {
+    this.totalScans = 0;
+    this.colorBadgeFilter = "primary";
     let allScans: any;
     let allScansObj: any;
     allScans = this.activatedRoute.snapshot.paramMap.get('allScans');
@@ -110,6 +114,8 @@ export class ScanReportsPage implements OnInit {
   // FIN POPUPS
   
   generateList(filter: string = "all"){
+    this.totalScans = 0;
+    this.colorBadgeFilter = (filter == 'all')?  'primary' : 'danger';
     let listadoScans: any;
 // alert("GENERATE LIST");
     // En caso de generar un log
@@ -137,11 +143,13 @@ export class ScanReportsPage implements OnInit {
           }else{
           listadoScans.innerHTML += "<ion-item color='"+color+"' class='fontListadoHistorial'>"+scannedCode+"-"+artDenom+"-"+scanDate+"-"+camaraDenom+"</ion-item>";
           }
+          this.totalScans ++;
         }else{
 
           // Filtro listado
           if(color == filter){
             listadoScans.innerHTML += "<ion-item color='"+color+"' class='fontListadoHistorial'>"+scannedCode+"-"+artDenom+"-"+scanDate+"-"+camaraDenom+iconView+"</ion-item>";
+           this.totalScans ++;
           }
         }
       }
@@ -171,6 +179,7 @@ export class ScanReportsPage implements OnInit {
         // Inicio sync usando foreach de los datos de escaneo que son DANGER
         this.prepareArrayToSync();
         this.arrayToSync.forEach((element: any) => this.getCodeData(element));
+        
       } else {
         this.presentGenericAlert("No se puede sincronizar sin una conexión válida a internet.");
       }

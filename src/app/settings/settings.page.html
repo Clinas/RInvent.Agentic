@@ -11,8 +11,8 @@
       <ion-checkbox justify="start" [(ngModel)]="useHTTPS" >HTTPS</ion-checkbox>
       </ion-item> -->
     <ion-item>
-      <ion-icon slot="start" name="link"> </ion-icon>
-        <ion-input placeholder="URL Recursos API" [(ngModel)]="urlAPI"  value="{{urlAPI}}" style="--placeholder-color: red"></ion-input>
+      <ion-icon slot="start" name="link"></ion-icon>
+      https://<ion-input placeholder="URL Recursos API" [(ngModel)]="urlAPI"  value="{{urlAPI}}" style="--placeholder-color: red"></ion-input>
       </ion-item>
 
     <!-- <ion-item>
@@ -40,6 +40,12 @@
         <ion-input placeholder="Retraso Escaneo (Segs)" [(ngModel)]="scannerDelay"  value="{{scannerDelay}}" style="--placeholder-color: red" readonly></ion-input>
       </ion-item> -->
 
+      <ion-card  color="danger">
+        <ion-card-content>
+          <ion-icon slot="start" name="warning-outline" style="font-size: 20px;"></ion-icon>
+            ATENCIÓN: La actualización de la URL requiere reinicio de la aplicación.
+        </ion-card-content>
+      </ion-card>
   </ion-content>
 
   <ion-footer>

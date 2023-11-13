@@ -23,7 +23,6 @@ export class HttpClientService {
             });
     }
     const url = `${this.baseUrl}/${endpoint}/${params}`;
-    alert(url);
     return this.http.get(url, {headers});
   }
 

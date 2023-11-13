@@ -154,8 +154,8 @@ export class HomePage implements OnInit, OnDestroy{
       this.codeInfo = {};
       this.getLocalStorageConfig();
       this.getAPICamaras();
-      this.lectorMode = await this.storage.get('lectorMode') ;
-
+      // this.lectorMode = await this.storage.get('lectorMode') || false ;
+      
 
       // Verifico estado de la red, tambien tengo que validarlo en el scan para marcar los escaneos a sincronizar
       // TODO: usar el servicio con OBSERVABLE
@@ -164,6 +164,7 @@ export class HomePage implements OnInit, OnDestroy{
         this.offlineMode = true;
         // this.alertService.presentGenericAlert('No se ha detectado una conexión válida a internet, la aplicación trabajará en modo OFFLINE',);
       }
+
       this.refreshModel();
     }
     
@@ -226,7 +227,9 @@ export class HomePage implements OnInit, OnDestroy{
   async getLocalStorageConfig (){
     //this.alertService.presentGenericAlert('Ha ocurrido un error al obtener los parametros iniciales de configuración, la aplicación puede dejar de funcionar.'); // TEST alert
     try {
-      this.colectoraMode = await this.storage.get('colectoraMode');
+      this.colectoraMode = await this.storage.get('colectoraMode')? true : false;
+      this.lectorMode = await this.storage.get('lectorMode')? true : false ;
+
     } catch (error) {
     this.alertService.presentGenericAlert('Ha ocurrido un error al obtener los parametros iniciales de configuración, la aplicación puede dejar de funcionar.');
     }
@@ -391,6 +394,8 @@ export class HomePage implements OnInit, OnDestroy{
   }
 
   verificarConexionLocal(){
+
+    
     console.log("SERVICIO LOCAL");
     this.networkSubscriptionLocal = this.networkService.checkConnection().subscribe((isConnected) => {
       this.offlineMode = !isConnected;

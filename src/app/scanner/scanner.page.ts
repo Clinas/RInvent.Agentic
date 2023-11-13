@@ -306,7 +306,7 @@ export class ScannerPage implements OnInit, AfterViewChecked  {
               // alert("CORRELATIVO: "+ JSON.stringify(res));
               this.detalleProductoAPI = [];
               for(let index = 0; index < res.length; index++){
-                console.log(res[index].pro_numero);
+                // console.log(res[index].pro_numero);
                 this.detalleProductoAPI.push({
                   pro_numero: res[index].pro_numero, 
                   pro_item: res[index].pro_item, 
@@ -367,7 +367,10 @@ export class ScannerPage implements OnInit, AfterViewChecked  {
           if(this.offlineMode == "true"){
             statusColor = "danger";
           }
+
+          alert("OFFLINE MODE: "+this.offlineMode+" - IGNORE: "+ignore);
           if(!this.repeatedScan && ignore === false){
+            alert("ADD TO LIST");
             this.addScanToList(statusColor);
           }
             this.scannedResult = "";
@@ -494,7 +497,7 @@ export class ScannerPage implements OnInit, AfterViewChecked  {
         }
 
         showScannedText(){
-          alert("ENVIAR A LA API EL PRODUCTO");
+          // alert("ENVIAR A LA API EL PRODUCTO");
         }
 
       // Metodo para actualizar el "scope", Esto es similaral $scope.$apply de Angular JS
