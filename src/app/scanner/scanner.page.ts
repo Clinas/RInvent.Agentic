@@ -337,7 +337,7 @@ export class ScannerPage implements OnInit, AfterViewChecked  {
               // UNA COSA SON LAS BUSQUEDAS OFFLINE Y OTRA QUE NO EXISTA EL PRODUCTO
               // this.offlineMode = true;
               setTimeout( () => {
-                // alert("RESCAN PROD NO EXISTE");
+                alert("RESCAN PROD NO EXISTE");
                 this.reScan("danger", false);
               }, this.scannerDelay);
 
@@ -448,13 +448,12 @@ export class ScannerPage implements OnInit, AfterViewChecked  {
 
         // TODO: revisar que no este tomando solamente los que no vienen del popup de seleccion del producto
         addScanToList(status: string = "success"){
-          let listadoScans: any;
-          let scanItem: any;
           if( status != "success" ){
             this.resetProduct();
           }
+          alert("SCANNED: "+this.scannedResult);
           if(this.scannedResult!='') {
-            this.scansListObj.push({
+            let obj = {
               scannedResult: this.scannedResult,
               status: status,
               scannedArtDenom: this.scannedArtDenom,
@@ -465,17 +464,23 @@ export class ScannerPage implements OnInit, AfterViewChecked  {
               scannedProNumber: this.scannedProNumber,
               scannedProItem: this.scannedProItem,
               scannedProKilos: this.scannedProKilos
-            });
+            };
+            alert(JSON.stringify(obj));
+            this.scansListObj.push(obj);
             this.scansList.push(this.scannedResult+"#"+status+"#"+this.scannedArtDenom+"#"+this.scannedArtCodigo+"#"+this.scanDate+"#"+this.selectedCDenom+"#"+this.selectedCId+"#"+this.scannedProNumber+"#"+this.scannedProItem+"#"+this.scannedProKilos);
           }else{
+            alert("RESET SCANS LIST");
             this.scansList = [];
           }
 
           // Agrego el scan al local storage
           // TODO: separar los que vienen OK con los que fallan ya sea por offline o por devolucion de la API
-          localStorage.setItem("sessionScans",JSON.stringify(this.scansList));
-          localStorage.setItem("sessionScansObj",JSON.stringify(this.scansListObj));
-
+          setTimeout(()=>{
+            alert(JSON.stringify(this.scansList));
+            localStorage.setItem("sessionScans",JSON.stringify(this.scansList));
+            localStorage.setItem("sessionScansObj",JSON.stringify(this.scansListObj));
+          },250);
+          
           // Limpio el resultado - En este momento solo queda la info de los escaneos en el listado de scans
             this.scannedResult = "";
             this.resolvingScan = false;
