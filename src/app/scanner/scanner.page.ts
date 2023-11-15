@@ -252,7 +252,6 @@ export class ScannerPage implements OnInit, AfterViewChecked  {
     }
 
   sendProductSelected() {
-    // alert(JSON.stringify(this.selectedProductToSend));
     this.scannedArtDenom = this.selectedProductToSend.art_denom;
     this.scannedProKilos= this.selectedProductToSend.pro_kilos;
     this.scannedProNumber = this.selectedProductToSend.pro_numero;
@@ -289,7 +288,6 @@ export class ScannerPage implements OnInit, AfterViewChecked  {
             })
           )
           .subscribe( res => {
-          //  alert(JSON.stringify(res));
             if(res.length == 1){
               // ES PRODUCTO
               // alert("PRODUCTO: "+ JSON.stringify(res));
@@ -371,12 +369,14 @@ export class ScannerPage implements OnInit, AfterViewChecked  {
           alert("OFFLINE MODE: "+this.offlineMode+" - IGNORE: "+ignore);
           if(!this.repeatedScan && ignore === false){
             alert("ADD TO LIST");
-            this.addScanToList(statusColor);
+            setTimeout(()=>{
+              this.addScanToList(statusColor);
+              this.scannedResult = "";
+              this.resolvingScan = false;
+              this.refreshModel();
+              if(this.lectorMode) this.scanResultInput.setFocus();
+            },250);
           }
-            this.scannedResult = "";
-            this.resolvingScan = false;
-            this.refreshModel();
-            if(this.lectorMode) this.scanResultInput.setFocus();
         }
       
         sendCodeData(){
@@ -402,7 +402,9 @@ export class ScannerPage implements OnInit, AfterViewChecked  {
                   }, this.scannerDelay);
                 }else{
                   if(!this.repeatedScan){
-                    this.addScanToList(color);
+                    setTimeout(()=>{
+                      this.addScanToList(color);
+                    },250);
                   }
                 }     
               })
@@ -465,21 +467,17 @@ export class ScannerPage implements OnInit, AfterViewChecked  {
               scannedProItem: this.scannedProItem,
               scannedProKilos: this.scannedProKilos
             };
-            alert(JSON.stringify(obj));
             this.scansListObj.push(obj);
             this.scansList.push(this.scannedResult+"#"+status+"#"+this.scannedArtDenom+"#"+this.scannedArtCodigo+"#"+this.scanDate+"#"+this.selectedCDenom+"#"+this.selectedCId+"#"+this.scannedProNumber+"#"+this.scannedProItem+"#"+this.scannedProKilos);
           }else{
-            alert("RESET SCANS LIST");
             this.scansList = [];
           }
 
           // Agrego el scan al local storage
           // TODO: separar los que vienen OK con los que fallan ya sea por offline o por devolucion de la API
-          setTimeout(()=>{
             alert(JSON.stringify(this.scansList));
             localStorage.setItem("sessionScans",JSON.stringify(this.scansList));
             localStorage.setItem("sessionScansObj",JSON.stringify(this.scansListObj));
-          },250);
           
           // Limpio el resultado - En este momento solo queda la info de los escaneos en el listado de scans
             this.scannedResult = "";
