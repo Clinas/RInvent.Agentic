@@ -295,6 +295,11 @@ export class ScannerPage implements OnInit, AfterViewChecked  {
       this.goToHome();
     }
     if(!this.isNumber(this.scannedResult)){
+
+      // Tengo que regenerar los listados para no perderlos cuando el codigo es invalido
+      this.scansListObj = JSON.parse(this.scansListObj); 
+      this.scansList = JSON.parse(this.scansList); 
+
       this.vibration.vibrate([1001,300,1001,300,1001]);
       this.resetProduct();
       this.scannedArtDenom = "Formato inválido";
@@ -416,6 +421,7 @@ export class ScannerPage implements OnInit, AfterViewChecked  {
         }
       
         sendCodeData(){
+            this.resolvingScan = true;
             this.productInvalid = false;
             this.repeatedScan = false;
             let color = "success";
@@ -446,11 +452,12 @@ export class ScannerPage implements OnInit, AfterViewChecked  {
               })
             )
             .subscribe( res => {
+              this.resolvingScan = false;
 
               // TODO:manejo de respuestas (ok, error), en producto duplicados en postman veo bien la respuesta, aca el post no devuelve nada
             },
             (error: HttpErrorResponse) => {
-
+              this.resolvingScan = false;
               // TODO: ver por que marca el subscribe como deprecated cuando uso la opcion de errores
               if (error.status === 400) {
               if(this.lectorMode) this.scanResultInput.setFocus();
