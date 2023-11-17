@@ -295,6 +295,7 @@ export class ScannerPage implements OnInit, AfterViewChecked  {
       this.goToHome();
     }
     if(!this.isNumber(this.scannedResult)){
+      this.vibration.vibrate([1001,300,1001,300,1001]);
       this.resetProduct();
       this.scannedArtDenom = "Formato inválido";
       this.resolvingScan = false;

@@ -253,6 +253,7 @@ export class HomePage implements OnInit, OnDestroy{
     // this.httpC.get<any>(baseGetURL)
     if(!this.isNumber(this.scannedResult)){
       this.codeInfo.art_denom = "Formato inválido";
+      this.vibration.vibrate([1001,300,1001,300,1001]);
       return;
     }
     this.httpC.get(Uris.URI_ESCANEOS, this.scannedResult)
