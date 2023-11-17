@@ -99,6 +99,20 @@ export class HomePage implements OnInit, OnDestroy{
       this.uriGETEscaneos = localStorage.getItem('uriGETEscaneos') || ""; 
     }
 
+       // Acciones a tomar cuando cierro la app
+  ngOnDestroy(): void {
+    if (this.networkSubscriptionLocal) {
+      this.networkSubscriptionLocal.unsubscribe();
+    }
+  }
+
+  verificarConexionLocal(){
+    this.networkSubscriptionLocal = this.networkService.checkConnection().subscribe((isConnected) => {
+      this.offlineMode = !isConnected;
+    });
+  }
+
+
     // Se ejecuta una vez que termino de inicalizar la pagina, sirve para cuando me voy y vuelvo a la pagina
     async ngAfterViewInit() {
       if(this.lectorMode) {
@@ -132,7 +146,7 @@ export class HomePage implements OnInit, OnDestroy{
       this.refreshModel();
     }, 250)
 
-  
+    this.verificarConexionLocal();
   }
 
     // Detecta cuando entro a la pagina, no es lo mismo que el INIT que lo hace unicamente una vez, 
@@ -159,11 +173,11 @@ export class HomePage implements OnInit, OnDestroy{
 
       // Verifico estado de la red, tambien tengo que validarlo en el scan para marcar los escaneos a sincronizar
       // TODO: usar el servicio con OBSERVABLE
-      let internetConnection = this.networkService.checkNetworkStatus(); 
-      if((await internetConnection).offline === true){
-        this.offlineMode = true;
-        // this.alertService.presentGenericAlert('No se ha detectado una conexión válida a internet, la aplicación trabajará en modo OFFLINE',);
-      }
+      // let internetConnection = this.networkService.checkNetworkStatus(); 
+      // if((await internetConnection).offline === true){
+      //   this.offlineMode = true;
+      //   // this.alertService.presentGenericAlert('No se ha detectado una conexión válida a internet, la aplicación trabajará en modo OFFLINE',);
+      // }
 
       this.refreshModel();
     }
@@ -254,6 +268,11 @@ export class HomePage implements OnInit, OnDestroy{
     if(!this.isNumber(this.scannedResult)){
       this.codeInfo.art_denom = "Formato inválido";
       this.vibration.vibrate([1001,300,1001,300,1001]);
+      this.codeText = "";
+      if(this.lectorMode) {
+        this.scanManualSearch.setFocus();
+      }
+      this.refreshModel();
       return;
     }
     this.httpC.get(Uris.URI_ESCANEOS, this.scannedResult)
@@ -402,21 +421,6 @@ export class HomePage implements OnInit, OnDestroy{
     this.refreshModel();
   }
 
-   // Acciones a tomar cuando cierro la app
-  ngOnDestroy(): void {
-  }
-
-  verificarConexionLocal(){
-
-    
-    console.log("SERVICIO LOCAL");
-    this.networkSubscriptionLocal = this.networkService.checkConnection().subscribe((isConnected) => {
-      this.offlineMode = !isConnected;
-      if (!this.offlineMode) {
-        this.scanManualSearch.setFocus();
-      } 
-    });
-  }
 
   ////////////////////////////////////////////////////
   // REVISAR SI SE SACAN DEFINITIVAMENTE//

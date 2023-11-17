@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { timeout } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'
@@ -23,7 +24,7 @@ export class HttpClientService {
             });
     }
     const url = `${this.baseUrl}/${endpoint}/${params}`;
-    return this.http.get(url, {headers});
+    return this.http.get(url, {headers}).pipe(timeout(4000));
   }
 
   post(endpoint: string, data: any, useNgrok = true): Observable<any> {
@@ -35,7 +36,7 @@ export class HttpClientService {
             });
     }
     const url = `${this.baseUrl}/${endpoint}`;
-    return this.http.post(url, data, {headers});
+    return this.http.post(url, data, {headers}).pipe(timeout(4000));
   }
 
   // Agrega más métodos según tus necesidades (PUT, DELETE, etc.)
