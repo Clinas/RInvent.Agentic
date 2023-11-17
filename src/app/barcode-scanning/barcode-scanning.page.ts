@@ -26,6 +26,8 @@ export class BarcodeScanningPage implements OnInit {
   scanDate: any;
   scanDateUnformatted: any;
   offlineMode: any;
+  scansList: any;
+  scansListObj: any;
   fromHome = false;
 
 
@@ -63,6 +65,8 @@ export class BarcodeScanningPage implements OnInit {
       this.selectedCId = this.activatedRoute.snapshot.paramMap.get('selectedCId') || "";
       this.selectedCDenom = this.activatedRoute.snapshot.paramMap.get('selectedCDenom') || "";
       this.offlineMode = this.activatedRoute.snapshot.paramMap.get('offlineMode') || false;
+      this.scansList = this.activatedRoute.snapshot.paramMap.get('scansList') || false;
+      this.scansListObj = this.activatedRoute.snapshot.paramMap.get('scansListObj') || false;
       this.fromHome = false;
     }else{
       this.fromHome = true;
@@ -116,6 +120,8 @@ export class BarcodeScanningPage implements OnInit {
         selectedCId: this.selectedCId,
         selectedCDenom: this.selectedCDenom,
         offlineMode: this.offlineMode,
+        scansList: this.scansList,
+        scansListObj: this.scansListObj,
         fromHome: this.fromHome
       },
     });

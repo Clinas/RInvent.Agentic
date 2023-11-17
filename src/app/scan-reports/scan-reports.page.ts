@@ -39,12 +39,7 @@ export class ScanReportsPage implements OnInit {
   ngOnInit() {
     this.totalScans = 0;
     this.colorBadgeFilter = "primary";
-    let allScans: any;
-    let allScansObj: any;
-    allScans = this.activatedRoute.snapshot.paramMap.get('allScans');
-    allScansObj = this.activatedRoute.snapshot.paramMap.get('allScansObj');
-    this.allScans = JSON.parse(allScans);
-    this.allScansObj = JSON.parse(allScansObj);
+
 
     // Traigo las URI para la api
     this.uriGETEscaneos = localStorage.getItem('uriGETEscaneos') || ""; 
@@ -52,11 +47,20 @@ export class ScanReportsPage implements OnInit {
   }
 
   ionViewWillEnter(){
+    let allScans: any;
+    let allScansObj: any;
+    allScans = this.activatedRoute.snapshot.paramMap.get('allScans');
+    allScansObj = this.activatedRoute.snapshot.paramMap.get('allScansObj');
+    this.allScans = JSON.parse(allScans);
+    this.allScansObj = JSON.parse(allScansObj);
+
     if(this.allScans.length >0 ){
       this.syncDisabled = false;
     }
     this.generateList("danger");
   }
+
+
 
     // POPUPS para alertas
   // TODO: analizar si paso TODOS los popups a una componente de angular

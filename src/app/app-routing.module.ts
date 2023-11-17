@@ -29,6 +29,14 @@ const routes: Routes = [
     loadChildren: () => import('./scanner/scanner.module').then( m => m.ScannerPageModule)
   },
   {
+    path: 'scanner/:scanDateUnformatted/:scanDate/:selectedCId/:selectedCDenom/:offlineMode/:code/:scansList',
+    loadChildren: () => import('./scanner/scanner.module').then( m => m.ScannerPageModule)
+  },
+  {
+    path: 'scanner/:scanDateUnformatted/:scanDate/:selectedCId/:selectedCDenom/:offlineMode/:code/:scansList/:scansListObj',
+    loadChildren: () => import('./scanner/scanner.module').then( m => m.ScannerPageModule)
+  },
+  {
     path: 'scanner/:code',
     loadChildren: () => import('./scanner/scanner.module').then( m => m.ScannerPageModule)
   },
@@ -37,7 +45,11 @@ const routes: Routes = [
     loadChildren: () => import('./scan-reports/scan-reports.module').then( m => m.ScanReportsPageModule)
   },
   {
-    path: 'barcode-scanning/:scanDateUnformatted/:scanDate/:selectedCId/:selectedCDenom/:offlineMode',
+    path: 'barcode-scanning/:scanDateUnformatted/:scanDate/:selectedCId/:selectedCDenom/:offlineMode/:scansList',
+    loadChildren: () => import('./barcode-scanning/barcode-scanning.module').then(m => m.BarcodeScanningModule)
+  },
+  {
+    path: 'barcode-scanning/:scanDateUnformatted/:scanDate/:selectedCId/:selectedCDenom/:offlineMode/:scansList/:scansListObj',
     loadChildren: () => import('./barcode-scanning/barcode-scanning.module').then(m => m.BarcodeScanningModule)
   },
   {

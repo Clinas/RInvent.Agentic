@@ -88,6 +88,8 @@ export class BarcodeScanningModalComponent
   scanDate: any;
   scanDateUnformatted: any;
   offlineMode: boolean = false;
+  scansList: any;
+  scansListObj: any;
   fromHome: boolean = false;
 
   constructor(
@@ -111,6 +113,8 @@ export class BarcodeScanningModalComponent
     this.selectedCId = this.navParams.get('selectedCId');
     this.selectedCDenom = this.navParams.get('selectedCDenom');
     this.offlineMode = this.navParams.get('offlineMode');
+    this.scansList = this.navParams.get('scansList');
+    this.scansListObj = this.navParams.get('scansListObj');
     this.fromHome = this.navParams.get('fromHome');
 
     if(this.fromHome) this.returnTo = '/home/'
@@ -208,7 +212,9 @@ export class BarcodeScanningModalComponent
 
     await BarcodeScanner.stopScan();
     if(!this.fromHome){
-      this.router.navigate([this.returnTo , this.scanDate, this.scanDateUnformatted, this.selectedCId, this.selectedCDenom, this.offlineMode, this.scannedCode]);
+      // alert("RETURN FROM BARCODE SCANNER TO "+this.returnTo);
+      // alert(JSON.stringify(this.scansList));
+      this.router.navigate([this.returnTo , this.scanDate, this.scanDateUnformatted, this.selectedCId, this.selectedCDenom, this.offlineMode, this.scannedCode, JSON.stringify(this.scansList), JSON.stringify(this.scansListObj)]);
     }else{
       this.router.navigate([this.returnTo , this.scannedCode]);
       // this.router.navigate([this.returnTo]);

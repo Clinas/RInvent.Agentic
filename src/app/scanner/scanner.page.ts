@@ -36,7 +36,7 @@ export class ScannerPage implements OnInit, AfterViewChecked  {
   maxCalendarDate: any;
   minCalendarDate: any;
   fromSettingsUrlAPI: any;
-  scansList: string [] = [];
+  scansList: any;
   scansListObj: any = [];
   offlineMode: any;
   lectorMode: boolean = false; 
@@ -68,11 +68,11 @@ export class ScannerPage implements OnInit, AfterViewChecked  {
 
   async ngOnInit() {
 
-    if(this.activatedRoute.snapshot.paramMap.get('code')){
-      setTimeout(()=>{ console.log("Returning from camera scan")},250);
-    }
+    // if(this.activatedRoute.snapshot.paramMap.get('code')){
+    //   setTimeout(()=>{ console.log("Returning from camera scan")},250);
+    // }
 
-    await this.storage.create();
+    this.storage.create();
 
     // Si no es modo lector inicio el escaneo
     // TODO: crear metodo para que detecte el click del gatillo en el "modo lector"
@@ -86,12 +86,27 @@ export class ScannerPage implements OnInit, AfterViewChecked  {
       this.scannedResult = this.activatedRoute.snapshot.paramMap.get('code') || "";
     }
 
+    if(this.activatedRoute.snapshot.paramMap.get('scansList')){
+      let scansList: any;
+      scansList = this.activatedRoute.snapshot.paramMap.get('scansList');
+      this.scansList = JSON.parse(scansList);
+    }else{
+     this.scansList = [];
+    }
+
+    if(this.activatedRoute.snapshot.paramMap.get('scansListObj')){
+      let scansListObj: any;
+      scansListObj = this.activatedRoute.snapshot.paramMap.get('scansListObj');
+      this.scansListObj = JSON.parse(scansListObj);
+    }else{
+     this.scansListObj = [];
+    }
+
     this.scannerDelay = await this.storage.get('scannerDelay') > 0? await this.storage.get('scannerDelay') : this.scannerDelay * 1000;
 
       // Traigo las URI para la api
       this.uriGETEscaneos = localStorage.getItem('uriGETEscaneos') || ""; 
       this.uriPOSTInventariosInsertar = localStorage.getItem('uriPOSTInventariosInsertar') || ""; 
-
   }
 
   public ngAfterViewChecked(): void {
@@ -135,8 +150,9 @@ export class ScannerPage implements OnInit, AfterViewChecked  {
 
   goToCameraScanner(){
     setTimeout(()=>{
+      // alert("GOTO CAMERA");
     //  alert(this.scanDate +' - ' + this.scanDateUnformatted +' - ' + this.selectedCId +' - ' + this.selectedCDenom +' - ' + this.offlineMode);
-      this.router.navigate(['/barcode-scanning', this.scanDate, this.scanDateUnformatted, this.selectedCId, this.selectedCDenom, this.offlineMode]);
+      this.router.navigate(['/barcode-scanning', this.scanDate, this.scanDateUnformatted, this.selectedCId, this.selectedCDenom, this.offlineMode, JSON.stringify(this.scansList), JSON.stringify(this.scansListObj)]);
     },250);
   }
 
@@ -335,7 +351,7 @@ export class ScannerPage implements OnInit, AfterViewChecked  {
               // UNA COSA SON LAS BUSQUEDAS OFFLINE Y OTRA QUE NO EXISTA EL PRODUCTO
               // this.offlineMode = true;
               setTimeout( () => {
-                alert("RESCAN PROD NO EXISTE");
+                // alert("RESCAN PROD NO EXISTE");
                 this.reScan("danger", false);
               }, this.scannerDelay);
 
@@ -366,9 +382,9 @@ export class ScannerPage implements OnInit, AfterViewChecked  {
             statusColor = "danger";
           }
 
-          alert("OFFLINE MODE: "+this.offlineMode+" - IGNORE: "+ignore);
+          // alert("OFFLINE MODE: "+this.offlineMode+" - IGNORE: "+ignore);
           if(!this.repeatedScan && ignore === false){
-            alert("ADD TO LIST");
+            // alert("ADD TO LIST");
             setTimeout(()=>{
               this.addScanToList(statusColor);
               this.scannedResult = "";
@@ -449,12 +465,14 @@ export class ScannerPage implements OnInit, AfterViewChecked  {
         }
 
         // TODO: revisar que no este tomando solamente los que no vienen del popup de seleccion del producto
-        addScanToList(status: string = "success"){
+       async addScanToList(status: string = "success"){
+        // alert("ADD SCAN TO LIST");
           if( status != "success" ){
             this.resetProduct();
           }
-          alert("SCANNED: "+this.scannedResult);
+          // alert("SCANNED: "+this.scannedResult);
           if(this.scannedResult!='') {
+
             let obj = {
               scannedResult: this.scannedResult,
               status: status,
@@ -467,17 +485,25 @@ export class ScannerPage implements OnInit, AfterViewChecked  {
               scannedProItem: this.scannedProItem,
               scannedProKilos: this.scannedProKilos
             };
-            this.scansListObj.push(obj);
+            
+            this.scansListObj = JSON.parse(this.scansListObj); 
+            this.scansListObj.push(obj); 
+
+            this.scansList = JSON.parse(this.scansList); 
             this.scansList.push(this.scannedResult+"#"+status+"#"+this.scannedArtDenom+"#"+this.scannedArtCodigo+"#"+this.scanDate+"#"+this.selectedCDenom+"#"+this.selectedCId+"#"+this.scannedProNumber+"#"+this.scannedProItem+"#"+this.scannedProKilos);
+            //  this.scansList.push("xxxxxxxx");
           }else{
+            // alert("LIMPIO LISTA");
             this.scansList = [];
           }
 
           // Agrego el scan al local storage
           // TODO: separar los que vienen OK con los que fallan ya sea por offline o por devolucion de la API
-            alert(JSON.stringify(this.scansList));
-            localStorage.setItem("sessionScans",JSON.stringify(this.scansList));
-            localStorage.setItem("sessionScansObj",JSON.stringify(this.scansListObj));
+            // setTimeout(()=>{
+              localStorage.setItem("sessionScans",JSON.stringify(this.scansList));
+              localStorage.setItem("sessionScansObj",JSON.stringify(this.scansListObj));
+            // },250);
+            
           
           // Limpio el resultado - En este momento solo queda la info de los escaneos en el listado de scans
             this.scannedResult = "";
