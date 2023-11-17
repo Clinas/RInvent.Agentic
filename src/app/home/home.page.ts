@@ -235,14 +235,26 @@ export class HomePage implements OnInit, OnDestroy{
     }
   }
 
+  isNumber(string: string): boolean {
+    // Usa una expresión regular para verificar que la cadena contenga solo dígitos
+    const regex = /^[0-9]+$/;
+    return regex.test(string);
+  }
+
   getCodeData(){
     this.codeInfo.art_denom = "S/D";
+    this.prodExiste = false;
+
     if(this.codeText != ""){
       this.vibration.vibrate([1001]);
       this.scannedResult = this.codeText;
     }
     // var baseGetURL =localStorage.getItem('urlAPI')+this.uriGETEscaneos + this.scannedResult;
     // this.httpC.get<any>(baseGetURL)
+    if(!this.isNumber(this.scannedResult)){
+      this.codeInfo.art_denom = "Formato inválido";
+      return;
+    }
     this.httpC.get(Uris.URI_ESCANEOS, this.scannedResult)
     .pipe(
       finalize(() => {
@@ -254,20 +266,20 @@ export class HomePage implements OnInit, OnDestroy{
       })
     )
     .subscribe( res => {
-      console.log("HTTP GET URL RESPONSE PARA ", this.scannedResult);
       if(res.length == 1){
         this.codeInfo = res[0];
+        this.prodExiste = true;
         // alert(res[0]);
       }else if(res.length > 1){
 
         // TODO: definir como muesro (si es que muestro) cuando es un correlativo
         this.codeInfo = res[0];
+        this.prodExiste = true;
       } 
-      this.prodExiste = true;
+      
 
     },
     (error: HttpErrorResponse) => {
-      this.prodExiste = false;
       console.log("Producto escaneado no existe");
     });
   }

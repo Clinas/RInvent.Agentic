@@ -25,7 +25,7 @@
       class="inputScan" [inputmode]="'none'" *ngIf="isContentLoaded"></ion-input>      
     </ion-card>
 
-      <ion-card [color]="scannedArtDenom != 'S/D' ? 'success' : 'danger'">
+      <ion-card [color]="(scannedArtDenom != 'S/D'  && processedCode  == true)? 'success' : 'danger'">
         <ion-card-content>
           <ion-text> 
             <h1 class="infoScanCode"> {{scannedArtCodigo}} </h1> 

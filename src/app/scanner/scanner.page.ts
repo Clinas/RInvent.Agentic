@@ -54,6 +54,8 @@ export class ScannerPage implements OnInit, AfterViewChecked  {
   isContentLoaded: boolean = false;
   formattedDate: any;
   resolvingScan: boolean = false;
+  processedCode: boolean = false;
+
 
   constructor(
     // private httpC: HttpClient,
@@ -275,8 +277,15 @@ export class ScannerPage implements OnInit, AfterViewChecked  {
     this.sendCodeData();
   }
 
+  isNumber(string: string): boolean {
+    // Usa una expresión regular para verificar que la cadena contenga solo dígitos
+    const regex = /^[0-9]+$/;
+    return regex.test(string);
+  }
+
   async processManualScan() {
     this.resolvingScan = true;
+    this.processedCode = false;
 
     // Valido que tenga una URI para la API
     if(!localStorage.getItem('urlAPI')){
@@ -285,8 +294,18 @@ export class ScannerPage implements OnInit, AfterViewChecked  {
       //this.presentAlertNoURI();
       this.goToHome();
     }
+    if(!this.isNumber(this.scannedResult)){
+      this.resetProduct();
+      this.scannedArtDenom = "Formato inválido";
+      this.resolvingScan = false;
+      this.repeatedScan = false;
+      this.refreshModel();
+      if(this.lectorMode) this.scanResultInput.setFocus();
+      return;
+    }
     try {
           this.showButtons = false;
+          this.processedCode = true;
          
                 // Vibracion cuando hace el escaneo 
             // TODO: No funciona conmenos de 1001 milisegundos en mi celular, analizar

@@ -102,7 +102,7 @@
            <ion-icon name="barcode-outline"></ion-icon>
            Escanear
          </ion-button> -->
-          <ion-card [color]="codeInfo.art_denom != 'S/D' ? 'success' : 'danger'" *ngIf="scannedResult"  class="ion-margin">
+          <ion-card [color]="prodExiste == true ? 'success' : 'danger'" *ngIf="scannedResult"  class="ion-margin">
             <ion-text  [style.visibility]="content_visibility" style="margin: 5px;"> 
               <h1 class="infoScanCode"> {{scannedResult}} </h1> 
               <h2 class="infoScanDetail"> {{codeInfo.art_denom}} </h2> 
