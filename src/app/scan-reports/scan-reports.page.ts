@@ -91,7 +91,7 @@ export class ScanReportsPage implements OnInit {
 
   async presentAlertConfirmSync() {
     const alert = await this.alertController.create({
-      message: 'Se sincronizarán los escaneos pendientes, continuar?.',
+      message: 'Se sincronizarán los escaneos pendientes, continuar?',
       cssClass​:'alertDanger',
       backdropDismiss: true,
       buttons: [
@@ -262,10 +262,10 @@ clearSuccess(){
       // }else{
       //   this.presentGenericAlert("Conexión inválida.");
       // }
-       if(error.status != 500){
+       if(error.status && error.status != 500){
         this.removeProdFromNotSync(getData);
        }else{
-        this.presentGenericAlert("Request inválido.");
+        this.presentGenericAlert("No se pudo procesar la solicitud, verifique la conexion a la red.");
        }
     });
   }
@@ -314,7 +314,8 @@ clearSuccess(){
     (error: HttpErrorResponse) => {
 
       // TODO: Borro si falla tambien (Ver si queda de esta forma o si se hacec un log de errores)
-      this.removeProdFromNotSync(postData);
+      // this.removeProdFromNotSync(postData);
+      alert(JSON.stringify("No se pudo procesar la solicitud, verifique la conexion a la red."));
       this.refreshModel();
     });
     this.refreshModel();
