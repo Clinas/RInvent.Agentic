@@ -1,4 +1,4 @@
-app-frigo-lector-camara-v0.2 (21-11-2023)
+reinvent-v02 (21-11-2023)
 
 - Cambios en Front End
 - Fix de manejo de listado de escaneos
@@ -11,7 +11,7 @@ app-frigo-lector-camara-v0.2 (21-11-2023)
 - Notificacion de reinicio de app necesario en cambio de URL de API
 - Timeouts en el servicio de requests
 
-app-frigo-lector-camara-v0.1 (06-09-2023)
+reinvent-v01 (06-09-2023)
 
 - Listado de camaras offline (si o si tiene que conectar una vez)
 - Configuraciones basicas de URL de api y modo de escaneo/camara
