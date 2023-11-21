@@ -1,0 +1,3 @@
+export class Versiones {
+    public static readonly VERSION_LARGA: string = "Version 0.2";
+}

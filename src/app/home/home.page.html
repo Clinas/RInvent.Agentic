@@ -22,10 +22,18 @@
         <ion-icon slot="start" name="options"></ion-icon>
         <ion-label (click)="goToSettings()" class="menuItem">Ajustes</ion-label>
       </ion-item>
+
       <ion-item>
         <ion-icon slot="start" name="arrow-down-circle"></ion-icon>
         <ion-label (click)="closeApp()" color="danger">Salir</ion-label>
       </ion-item>
+
+      <ion-item>
+        <ion-text>
+          {{ versionLarga }}
+        </ion-text>
+      </ion-item>
+
     </ion-list>
   </ion-content>
 </ion-menu>

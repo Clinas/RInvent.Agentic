@@ -11,6 +11,8 @@ import { Vibration } from '@awesome-cordova-plugins/vibration/ngx';
 import { Subscription, finalize, max } from 'rxjs';
 import { HttpClientService } from '@app/services/htttp-client.service';
 import { Uris } from '@app/utils/uris-app';
+import { Versiones } from '@app/utils/versiones';
+import { version } from 'process';
 
 declare var navigator: any;
 
@@ -52,6 +54,7 @@ export class HomePage implements OnInit, OnDestroy{
   prodExiste: boolean = true;
   networkSubscriptionLocal: Subscription | undefined;
   debugMode: boolean= false;
+  versionLarga: string = "";
 
   constructor(
     // private httpC: HttpClient,
@@ -147,6 +150,7 @@ export class HomePage implements OnInit, OnDestroy{
     }, 250)
 
     this.verificarConexionLocal();
+    this.versionLarga = Versiones.VERSION_LARGA;
   }
 
     // Detecta cuando entro a la pagina, no es lo mismo que el INIT que lo hace unicamente una vez, 
