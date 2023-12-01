@@ -1,3 +1,8 @@
+reinvent-v03 (01-12-2023)
+
+- Se deshabilito el chequeo de internet para escaneos
+- Se deshabilito el chequeo de internet en la sincronizacion de pallets 
+
 reinvent-v02 (21-11-2023)
 
 - Cambios en Front End

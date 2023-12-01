@@ -104,9 +104,9 @@ export class HomePage implements OnInit, OnDestroy{
 
        // Acciones a tomar cuando cierro la app
   ngOnDestroy(): void {
-    if (this.networkSubscriptionLocal) {
-      this.networkSubscriptionLocal.unsubscribe();
-    }
+    // if (this.networkSubscriptionLocal) {
+    //   this.networkSubscriptionLocal.unsubscribe();
+    // }
   }
 
   verificarConexionLocal(){
@@ -149,7 +149,7 @@ export class HomePage implements OnInit, OnDestroy{
       this.refreshModel();
     }, 250)
 
-    this.verificarConexionLocal();
+    // this.verificarConexionLocal();
     this.versionLarga = Versiones.VERSION_LARGA;
   }
 

@@ -44,7 +44,7 @@ export class NetworkService {
   private networkStatus!: NetworkStatus;
 
   constructor() {
-    this.initNetworkStatus();
+    // this.initNetworkStatus();
   }
 
   private async initNetworkStatus() {

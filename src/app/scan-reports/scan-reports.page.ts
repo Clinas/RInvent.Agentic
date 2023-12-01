@@ -53,7 +53,6 @@ export class ScanReportsPage implements OnInit {
     allScansObj = this.activatedRoute.snapshot.paramMap.get('allScansObj');
     this.allScans = JSON.parse(allScans);
     this.allScansObj = JSON.parse(allScansObj);
-
     if(this.allScans.length >0 ){
       this.syncDisabled = false;
     }
@@ -174,7 +173,8 @@ export class ScanReportsPage implements OnInit {
   }
 
   async syncAndClear(){
-    const status = await Network.getStatus();
+    // const status = await Network.getStatus();
+    const status = { 'connected' :true};
       if (status.connected){
 
         // Limpio los ya sincronizados
@@ -315,7 +315,11 @@ clearSuccess(){
 
       // TODO: Borro si falla tambien (Ver si queda de esta forma o si se hacec un log de errores)
       // this.removeProdFromNotSync(postData);
-      alert(JSON.stringify("No se pudo procesar la solicitud, verifique la conexion a la red."));
+      if(error.status !=500){
+        this.removeProdFromNotSync(postData);
+      }else{
+        alert(JSON.stringify("No se pudo procesar la solicitud, verifique la conexion a la red."));
+      }
       this.refreshModel();
     });
     this.refreshModel();

@@ -97,7 +97,7 @@ export class ScannerPage implements OnInit, AfterViewChecked  {
     }
 
     if(this.activatedRoute.snapshot.paramMap.get('scansListObj')){
-      let scansListObj: any;
+      let scansListObj: any = [];
       scansListObj = this.activatedRoute.snapshot.paramMap.get('scansListObj');
       this.scansListObj = JSON.parse(scansListObj);
     }else{
@@ -368,13 +368,14 @@ export class ScannerPage implements OnInit, AfterViewChecked  {
       
           }
           ,(error) => {
+            // alert("HTTP");
               // alert("ERROR ESCANEO BARCODE: "+JSON.stringify(error.message));
-            this.resetProduct();
             this.repeatedScan = false;
               // TODO: esto me parece que no deberia ir al listado, ya que si no tengo datos del producto no se que sincronizar, a no ser que separe 
               // la sincronizacion de productos con datos y sin datos (los sin datos deberia ir y buscarlos nuevamente en escaneos)
               // UNA COSA SON LAS BUSQUEDAS OFFLINE Y OTRA QUE NO EXISTA EL PRODUCTO
               // this.offlineMode = true;
+              this.resetProduct();
               setTimeout( () => {
                 // alert("RESCAN PROD NO EXISTE");
                 this.reScan("danger", false);
@@ -441,7 +442,7 @@ export class ScannerPage implements OnInit, AfterViewChecked  {
                 if(!this.lectorMode){
                   setTimeout( () => {
                     this.reScan(color, false);
-                  }, this.scannerDelay);
+                  }, 250);
                 }else{
                   if(!this.repeatedScan){
                     setTimeout(()=>{
@@ -452,7 +453,7 @@ export class ScannerPage implements OnInit, AfterViewChecked  {
               })
             )
             .subscribe( res => {
-              this.resolvingScan = false;
+                this.resolvingScan = false;
 
               // TODO:manejo de respuestas (ok, error), en producto duplicados en postman veo bien la respuesta, aca el post no devuelve nada
             },
@@ -493,13 +494,13 @@ export class ScannerPage implements OnInit, AfterViewChecked  {
 
         // TODO: revisar que no este tomando solamente los que no vienen del popup de seleccion del producto
        async addScanToList(status: string = "success"){
+        this.resolvingScan = true;
         // alert("ADD SCAN TO LIST");
           if( status != "success" ){
             this.resetProduct();
           }
           // alert("SCANNED: "+this.scannedResult);
           if(this.scannedResult!='') {
-
             let obj = {
               scannedResult: this.scannedResult,
               status: status,
@@ -512,13 +513,14 @@ export class ScannerPage implements OnInit, AfterViewChecked  {
               scannedProItem: this.scannedProItem,
               scannedProKilos: this.scannedProKilos
             };
-            
+            // alert(JSON.stringify(this.scansListObj));
+
+            // TODO: analizar por que si dejo los parse aca no agrega ecaneos al listado la primera vez
             this.scansListObj = JSON.parse(this.scansListObj); 
             this.scansListObj.push(obj); 
 
             this.scansList = JSON.parse(this.scansList); 
             this.scansList.push(this.scannedResult+"#"+status+"#"+this.scannedArtDenom+"#"+this.scannedArtCodigo+"#"+this.scanDate+"#"+this.selectedCDenom+"#"+this.selectedCId+"#"+this.scannedProNumber+"#"+this.scannedProItem+"#"+this.scannedProKilos);
-            //  this.scansList.push("xxxxxxxx");
           }else{
             // alert("LIMPIO LISTA");
             this.scansList = [];
@@ -527,8 +529,10 @@ export class ScannerPage implements OnInit, AfterViewChecked  {
           // Agrego el scan al local storage
           // TODO: separar los que vienen OK con los que fallan ya sea por offline o por devolucion de la API
             // setTimeout(()=>{
+            // alert("ADD TO SESSION OBJ");
               localStorage.setItem("sessionScans",JSON.stringify(this.scansList));
               localStorage.setItem("sessionScansObj",JSON.stringify(this.scansListObj));
+              // alert(JSON.stringify(this.scansListObj));
             // },250);
             
           
@@ -542,7 +546,8 @@ export class ScannerPage implements OnInit, AfterViewChecked  {
         // Si no tengo conexion o no tengo la URI de la API marco el escaneo como "danger", para sincronizar
         // TODO: analizar cuando falla la API por algun motivo
         async checkNetworkStatus() {
-          const status = await Network.getStatus();
+          // const status = await Network.getStatus();
+          const status = { 'connected' :true};
           if (status.connected){
             // alert('Escaneo disonible');
             this.offlineMode = false;
