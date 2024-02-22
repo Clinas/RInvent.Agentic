@@ -2,7 +2,6 @@ import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { Storage } from '@ionic/storage-angular';
 import { AlertController } from '@ionic/angular';
-import { Platform } from '@ionic/angular';
 
 @Component({
   selector: 'app-settings',
@@ -12,10 +11,10 @@ import { Platform } from '@ionic/angular';
 export class SettingsPage implements OnInit {
 
   urlAPI: string = "";
-  useHTTPS: boolean = false
   useWifi: boolean = true; // Por defecto por ahora
   useMobile: boolean = true; // Por defecto por ahora
   lectorMode: boolean = true; // Por defecto por ahora
+  offlineMode: boolean = false;
   colectoraMode: boolean = false;
   buttonAlertSave: any;
   backButton: any;
@@ -25,7 +24,6 @@ export class SettingsPage implements OnInit {
     private router: Router,
     private storage: Storage,
     private alertController: AlertController,
-    private platform: Platform
     ) {
   }
 
@@ -50,7 +48,7 @@ export class SettingsPage implements OnInit {
 
     setTimeout(() => {
       alert.dismiss();
-      this.goToHome();
+      this.goToLanding();
     }, 2000);
   }
 
@@ -88,8 +86,8 @@ export class SettingsPage implements OnInit {
   }
 // FIN POPUPS
 
-  goToHome() {
-    this.router.navigate(['/home']);
+  goToLanding() {
+    this.router.navigate(['/landing']);
   }
 
   
@@ -102,19 +100,20 @@ export class SettingsPage implements OnInit {
 
      // USO "STORAGE"
       this.storage.create();
-      this.useHTTPS = await this.storage.get('useHTTPS');  
       this.useWifi = await this.storage.get('useWifi');  
       this.useMobile = await this.storage.get('useMobile');
       this.lectorMode = await this.storage.get('lectorMode');
+      this.offlineMode = await this.storage.get('offlineMode');
+
       this.colectoraMode = await this.storage.get('colectoraMode');
       this.scannerDelay = await this.storage.get('scannerDelay') > 0? await this.storage.get('scannerDelay') : this.scannerDelay * 1000;
     } catch (error) {
-      console.log(error);
+      // console.log(error);
     }
   }
 
   async saveSettings(){
-    console.log("SAVING SETTINGS");
+    // console.log("SAVING SETTINGS");
     try {
 
       // USO  "PLATFORM"
@@ -122,17 +121,17 @@ export class SettingsPage implements OnInit {
 
        // USO "STORAGE"
       this.storage.create();
-      this.storage.set('useHTTPS',this.useHTTPS);
       this.storage.set('useWifi',this.useWifi);
       this.storage.set('useMobile',this.useMobile);
       this.storage.set('lectorMode',this.lectorMode);
+      this.storage.set('offlineMode',this.offlineMode);
       this.storage.set('colectoraMode',this.colectoraMode);
       this.storage.set('scannerDelay',this.scannerDelay);
       this.presentAlertSaveSettingsOk();
 
       this.checkSettings();
     } catch (error) {
-      console.log(error);
+      // console.log(error);
       this.presentAlertSaveSettingsFail();
 
     }

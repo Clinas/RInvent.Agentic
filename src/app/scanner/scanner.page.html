@@ -1,13 +1,28 @@
 <ion-content [fullscreen]="true">
-  <ion-card color="light">
-    <ion-card-content class="scanInfoContent">
-      <ion-icon slot="start" name="calendar"></ion-icon> 
-      {{scanDate}}
-      <br>
-      <ion-icon slot="start" name="snow"></ion-icon> 
-      {{selectedCDenom}} 
-    </ion-card-content>
-  </ion-card>
+  <!-- <ion-card color="light"> -->
+    <!-- <ion-card-content class="scanInfoContent"> -->
+      <ion-item>
+        <ion-icon slot="start" name="calendar"></ion-icon> 
+        {{scanDate}}
+      </ion-item>
+      <!-- <br> -->
+      <ion-item>
+        <ion-icon slot="start" name="snow"></ion-icon>
+        <!--<ion-select  placeholder="Cámara"
+       interface="popover"  [(ngModel)]="selectedCId" class="labelsOptionsScan" (ngModelChange)="onCamaraChange($event)">
+        <ion-select-option   *ngFor="let camara of localStorageCamaras" [value]="camara.cam_codigo">{{ camara.cam_denom }}</ion-select-option>
+      </ion-select> -->
+        {{selectedCDenom}} 
+      </ion-item>
+      <!-- <ion-item>
+        <ion-icon slot="start" name="bookmark-outline"></ion-icon>
+        <ion-input #marcaInput [(ngModel)]="inputMarca" (keyup)="changeFocusMarca($event)">
+        </ion-input>
+      </ion-item> -->
+
+    <!-- </ion-card-content> -->
+    
+  <!-- </ion-card> -->
 
   <!-- <ion-card color="light">
     <ion-card-content class="scanInfoContent">
@@ -22,7 +37,7 @@
     class="inputScan" [inputmode]="'none'" [disabled]="resolvingScan"></ion-input> -->
     <ion-card>
       <ion-input #scanResultInput [(ngModel)]="scannedResult" (ngModelChange)="processManualScan()" 
-      class="inputScan" [inputmode]="'none'" *ngIf="isContentLoaded"></ion-input>      
+      class="inputScan" [inputmode]="'none'" *ngIf="isContentLoaded" [disabled]="inputMarca == ''"></ion-input>      
     </ion-card>
 
       <ion-card [color]="(scannedArtDenom != 'S/D'  && processedCode  == true)? 'success' : 'danger'">
@@ -55,11 +70,11 @@
 
 <ion-footer>
   <ion-button (click) = "goToCameraScanner()" expand="block" class="ion-margin scanButton" color="primary"
-  *ngIf = "!lectorMode"  [disabled]="resolvingScan == true"> 
+  *ngIf = "!lectorMode"  [disabled]="resolvingScan == true || inputMarca == ''"> 
     <ion-icon name="barcode-outline" style="font-size: 100px;"></ion-icon>
     <!-- Escanear -->
   </ion-button>
-  <ion-button (click)="goToHome()" expand="block" class="ion-margin" color="light" id="cancel-code"  [disabled]="resolvingScan == true">
+  <ion-button (click)="goToInventario()" expand="block" class="ion-margin" color="light" id="cancel-code"  [disabled]="resolvingScan == true">
     <!-- <ion-icon slot="start" name="stop-circle"> </ion-icon> -->
     <ion-icon slot="start" name="backspace"> </ion-icon>
     Volver 

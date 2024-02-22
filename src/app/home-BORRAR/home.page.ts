@@ -213,10 +213,14 @@ export class HomePage implements OnInit, OnDestroy{
       this.router.navigate(['/scan-reports',  JSON.stringify(this.allScans)]);
     }
 
+    goToLanding() {
+      this.router.navigate(['/landing']);
+    }
+
   // Inicializo configuraciones del local storage
   async setConfigLocalStorage (){
     try {
-    console.log("ALMACENO CONFIGURACIONES EN LOCAL STORAGE")
+    // console.log("ALMACENO CONFIGURACIONES EN LOCAL STORAGE")
 
     // Seteo todo por defecto en true
     // TODO: analizar como impacta el tema de wifi y mobile siempre en true
@@ -304,7 +308,7 @@ export class HomePage implements OnInit, OnDestroy{
 
     },
     (error: HttpErrorResponse) => {
-      console.log("Producto escaneado no existe");
+      // console.log("Producto escaneado no existe");
     });
   }
 
@@ -319,7 +323,7 @@ export class HomePage implements OnInit, OnDestroy{
     // Obtengo los escaneos del local storage para la sesion activa
     this.sessionScans =  JSON.parse(localStorage.getItem("sessionScansObj") || '[]');
     this.sessionScans.forEach((code: any) => {
-      console.log(code);
+      // console.log(code);
     });
 
     // Almaceno los scans de la sesion con los scan generales
@@ -368,6 +372,7 @@ export class HomePage implements OnInit, OnDestroy{
     // this.httpC.get<any>(baseGetURL)
     this.httpC.get(Uris.URI_CAMARAS)
       .subscribe( res => {
+        // alert(JSON.stringify(res));
 
         // Guardo las camaras para poder trabajar sin conexion con el scanner
         localStorage.setItem('localStorageCamaras', JSON.stringify(res));
@@ -376,7 +381,6 @@ export class HomePage implements OnInit, OnDestroy{
       });
      }
       ,(error) => {
-        
         // En caso de no tener respuesta levanto del local storage
         this.getCamarasLocalStorage();
       });

@@ -12,7 +12,7 @@ export class NumericOnlyDirective {
   onInput(value: string) {
     const numericValue = value.replace(/[^0-9]/g, '');
     this.ngControl.control?.setValue(numericValue);
-    console.log("NUMERIC ONLY");
+    // console.log("NUMERIC ONLY");
   }
 
 }

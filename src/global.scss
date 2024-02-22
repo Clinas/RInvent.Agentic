@@ -193,13 +193,14 @@
 .inputScan{
   font-size: 30px !important;
   text-align: center;
-  background-color: white;
+  // background-color: white;
   color: black;
 }
 
 .scanInfoContent {
   text-align: left; 
   font-size: 25px;
+  background-color: transparent !important;
 }
 
 .scanButton{
@@ -208,6 +209,13 @@
 
 ion-button{
   height: 45px;
+}
+
+.landing-button {
+  width: 94vw; /* Establece el ancho al 50% del ancho de la ventana */
+  height: 21vh; /* Establece la altura al 50% de la altura de la ventana */
+  font-size: 28px;
+  --border-radius: 15px;
 }
 
 

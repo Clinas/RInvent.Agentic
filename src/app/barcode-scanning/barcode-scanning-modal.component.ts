@@ -117,7 +117,7 @@ export class BarcodeScanningModalComponent
     this.scansListObj = this.navParams.get('scansListObj');
     this.fromHome = this.navParams.get('fromHome');
 
-    if(this.fromHome) this.returnTo = '/home/'
+    if(this.fromHome) this.returnTo = '/inventario/'
 
     setTimeout(() => {
       this.startScan();

@@ -5,16 +5,16 @@ const routes: Routes = [
   
   {
     path: '',
-    redirectTo: 'home',
+    redirectTo: 'landing',
     pathMatch: 'full'
   },
   {
     path: 'home',
-    loadChildren: () => import('./home/home.module').then( m => m.HomePageModule)
+    loadChildren: () => import('./home-BORRAR/home.module').then( m => m.HomePageModule)
   },
   {
     path: 'home/:code',
-    loadChildren: () => import('./home/home.module').then( m => m.HomePageModule)
+    loadChildren: () => import('./home-BORRAR/home.module').then( m => m.HomePageModule)
   },
   {
     path: 'settings',
@@ -55,7 +55,17 @@ const routes: Routes = [
   {
     path: 'barcode-scanning',
     loadChildren: () => import('./barcode-scanning/barcode-scanning.module').then(m => m.BarcodeScanningModule)
+  },
+  {
+    path: 'landing',
+    loadChildren: () => import('./landing/landing.module').then( m => m.LandingPageModule)
+  },
+  {
+    path: 'inventario',
+    loadChildren: () => import('./inventario/inventario.module').then( m => m.InventarioPageModule)
   }
+
+
 ];
 
 @NgModule({

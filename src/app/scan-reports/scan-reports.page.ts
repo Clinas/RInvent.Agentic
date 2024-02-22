@@ -44,6 +44,8 @@ export class ScanReportsPage implements OnInit {
     // Traigo las URI para la api
     this.uriGETEscaneos = localStorage.getItem('uriGETEscaneos') || ""; 
     this.uriPOSTInventariosInsertar = localStorage.getItem('uriPOSTInventariosInsertar') || ""; 
+
+    // alert(localStorage.getItem("allScans"));
   }
 
   ionViewWillEnter(){
@@ -53,6 +55,7 @@ export class ScanReportsPage implements OnInit {
     allScansObj = this.activatedRoute.snapshot.paramMap.get('allScansObj');
     this.allScans = JSON.parse(allScans);
     this.allScansObj = JSON.parse(allScansObj);
+    // alert(this.allScans.length);
     if(this.allScans.length >0 ){
       this.syncDisabled = false;
     }
@@ -99,7 +102,7 @@ export class ScanReportsPage implements OnInit {
           role: 'cancel',
           cssClass: 'secondary',
           handler: () => {
-            console.log('Acción cancelada');
+            // console.log('Acción cancelada');
           }
         },
         {
@@ -164,8 +167,8 @@ export class ScanReportsPage implements OnInit {
     //this.presentAlertTest();
   }
 
-  goToHome() {
-    this.router.navigate(['/home']);
+  goToInventario() {
+    this.router.navigate(['/inventario']);
   }
 
   confirmSyncAndClear(){
@@ -209,11 +212,6 @@ export class ScanReportsPage implements OnInit {
   }
 
 clearSuccess(){
-  // for (let i = 0; i < this.allScans.length; i++) {
-  //   if(this.allScans[i].status == "success"){
-  //     this.allScans.splice(i, 1); 
-  //   }
-  // }
   this.allScans = this.allScans.filter(function(item: any) {
     return item.status !== 'success'
   })
@@ -233,8 +231,6 @@ clearSuccess(){
     };
     
     const code = prod.prod_number;
-    // var baseGetURL =localStorage.getItem('urlAPI')+this.uriGETEscaneos + code;
-    // this.httpC.get<any>(baseGetURL)
     this.httpC.get(Uris.URI_ESCANEOS, code)
     .subscribe( res => {
       const data: any ={
@@ -246,22 +242,6 @@ clearSuccess(){
       this.sendCodeData(data);
     },
     (error: HttpErrorResponse) => {
-      // if(error.status != 500){
-      //   const splitDate =  prod.selectedDate.split("/");
-      //   const formattedDate = splitDate[2]+"-"+splitDate[1]+"-"+splitDate[0]+"T00:00:00Z";
-      //   let data = {
-      //     "inv_fecha": formattedDate,
-      //     "pro_numero": prod.pro_numero, 
-      //     "pro_item": prod.pro_item ,
-      //     "inv_camara": prod.selectedCamara,
-      //     'scannedResult': prod.scannedResult,
-      //     'selectedDate': prod.selectedDate
-      //   };
-      //  this.removeProdFromNotSync(data);
-
-      // }else{
-      //   this.presentGenericAlert("Conexión inválida.");
-      // }
        if(error.status && error.status != 500){
         this.removeProdFromNotSync(getData);
        }else{
@@ -271,13 +251,6 @@ clearSuccess(){
   }
 
   sendCodeData(prod: any){
-
-    // Valido si tengo internet mientras corro el proceso, sino, no sincronizo // NO FUNCIONA
-    // const status = await Network.getStatus();
-    // if (status.connected){
-    //   return;
-    // }
-
 
     // TODO: la fecha ya deberia guardarse con el formato de la BD, con guiones (año-mes-dia) y el agregando de la hora
     const splitDate =  prod.selectedDate.split("/");
@@ -291,8 +264,6 @@ clearSuccess(){
       'selectedDate': prod.selectedDate
     };
 
-    // let baseGetURL =localStorage.getItem('urlAPI')+ this.uriPOSTInventariosInsertar;
-    // this.httpC.post<any>(baseGetURL, postData)
     this.httpC.post(Uris.URI_INVENTARIO_INSERTAR, postData)
     .pipe(
       finalize(() => {

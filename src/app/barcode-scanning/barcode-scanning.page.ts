@@ -89,7 +89,7 @@ export class BarcodeScanningPage implements OnInit {
         'googleBarcodeScannerModuleInstallProgress',
         (event) => {
           this.ngZone.run(() => {
-            console.log('googleBarcodeScannerModuleInstallProgress', event);
+            // console.log('googleBarcodeScannerModuleInstallProgress', event);
             const { state, progress } = event;
             this.formGroup.patchValue({
               googleBarcodeScannerModuleInstallState: state,

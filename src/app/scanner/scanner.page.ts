@@ -11,6 +11,7 @@ import { finalize } from 'rxjs';
 import { formatDate } from '@angular/common';
 import { HttpClientService } from '@app/services/htttp-client.service';
 import { Uris } from '@app/utils/uris-app';
+import { UtilesService } from '@app/services/utiles.service';
 
 
 @Component({
@@ -20,10 +21,14 @@ import { Uris } from '@app/utils/uris-app';
 })
 export class ScannerPage implements OnInit, AfterViewChecked  {
   @ViewChild('scanResultInput') scanResultInput: any;
+  @ViewChild('marcaInput') marcaInput: any;
 
    scannedResult : any ;
    scannedArtDenom : string = "S/D" ;
    scannedArtCodigo : string = "";
+   scannedProNumber: number = 0;
+   scannedProItem: number = 0;
+   scannedProKilos: number = 0;
   content_visibility:string = "";
   codeInfo: any;
   errorMessage: any;
@@ -41,32 +46,31 @@ export class ScannerPage implements OnInit, AfterViewChecked  {
   offlineMode: any;
   lectorMode: boolean = false; 
   scannerDelay: number = 2;
-  scannedProNumber: number = 0;
-  scannedProItem: number = 0;
-  scannedProKilos: number = 0;
   repeatedScan: boolean = false;
   productInvalid: boolean = false;
   selectedProductToSend: any;
   detalleProductoAPI: any = [];
-  uriApi: string = '';
-  uriGETEscaneos: string ="";
-  uriPOSTInventariosInsertar: string ="";
   isContentLoaded: boolean = false;
   formattedDate: any;
   resolvingScan: boolean = false;
   processedCode: boolean = false;
+  localStorageCamaras: any;
+  inputMarca: string = " ";
+  timeOut: any;
 
 
   constructor(
     // private httpC: HttpClient,
     private httpC: HttpClientService,
+    private utiles: UtilesService,
     private storage: Storage,
     private router: Router,
     private alertController: AlertController,
     private activatedRoute: ActivatedRoute,
     private vibration: Vibration,
     private cdRef:ChangeDetectorRef
-    ) { }
+    
+  ) { }
 
   async ngOnInit() {
 
@@ -105,10 +109,6 @@ export class ScannerPage implements OnInit, AfterViewChecked  {
     }
 
     this.scannerDelay = await this.storage.get('scannerDelay') > 0? await this.storage.get('scannerDelay') : this.scannerDelay * 1000;
-
-      // Traigo las URI para la api
-      this.uriGETEscaneos = localStorage.getItem('uriGETEscaneos') || ""; 
-      this.uriPOSTInventariosInsertar = localStorage.getItem('uriPOSTInventariosInsertar') || ""; 
   }
 
   public ngAfterViewChecked(): void {
@@ -118,11 +118,11 @@ export class ScannerPage implements OnInit, AfterViewChecked  {
     }
   }
 
-  ionViewDidEnter() {
+  async ionViewDidEnter() {
     this.isContentLoaded = true;
 
     // Cuando vuelve del escaner de camara deberia recibir estos datos (y mandarlos cuando ruteo de aca a la camara)
-    this.selectedCId = this.activatedRoute.snapshot.paramMap.get('selectedCId') || "";
+    this.selectedCId = parseInt(this.activatedRoute.snapshot.paramMap.get('selectedCId') || "");
     this.selectedCDenom = this.activatedRoute.snapshot.paramMap.get('selectedCDenom') || "";
     this.scanDate = this.activatedRoute.snapshot.paramMap.get('scanDate') || "";
     this.scanDateUnformatted = this.activatedRoute.snapshot.paramMap.get('scanDateUnformatted') || "";
@@ -131,13 +131,36 @@ export class ScannerPage implements OnInit, AfterViewChecked  {
       this.scannedResult = this.activatedRoute.snapshot.paramMap.get('code') || "";
       this.processManualScan();
       }
+
+      this.localStorageCamaras = JSON.parse(localStorage.getItem('localStorageCamaras') || "");
+// alert(JSON.stringify(this.localStorageCamaras));
+// alert(this.selectedCId);
+
+    // this.marcaInput.setFocus();
+     setTimeout(() => {
+    this.scanResultInput.setFocus();
+     },250);
   }
   
-  goToHome() {
+  goToInventario() {
     this.scannedResult = false;
     this.codeText = "";
     // this.stopScan();
-    this.router.navigate(['/home']);
+    this.router.navigate(['/inventario']);
+  }
+
+  // changeFocusMarca(event: any) {
+  //   clearTimeout(this.timeOut); // Borra el temporizador anterior si existe
+
+  //   this.timeOut = setTimeout(() => {
+  //     this.scanResultInput.setFocus();
+  //   }, 2000); // Define el tiempo de espera en milisegundos
+  // }
+
+  onCamaraChange(event: any){
+    setTimeout(()=>{
+      this.marcaInput.setFocus();
+    }, 500);
   }
 
     // Obtengo fecha del calendario para enviarlo a la pantalla de escaneo como parametro y llamo funcion custom de formateo
@@ -292,7 +315,7 @@ export class ScannerPage implements OnInit, AfterViewChecked  {
       // this.stopScan();
       this.presentGenericAlert("'Error al leer la URI en la configuración para la API, por favor configure una URI válida e intente nuevamente'");
       //this.presentAlertNoURI();
-      this.goToHome();
+      this.goToInventario();
     }
     if(!this.isNumber(this.scannedResult)){
 
@@ -432,6 +455,7 @@ export class ScannerPage implements OnInit, AfterViewChecked  {
               "pro_item": this.scannedProItem ,
               "inv_camara": parseInt(this.selectedCId)
             };
+            alert(JSON.stringify(postData));
             // let baseGetURL =localStorage.getItem('urlAPI')+ this.uriPOSTInventariosInsertar;
             // this.httpC.post<any>('baseGetURL', postData)
             this.httpC.post(Uris.URI_INVENTARIO_INSERTAR, postData)
@@ -492,14 +516,15 @@ export class ScannerPage implements OnInit, AfterViewChecked  {
           this.scannedProKilos = 0;
         }
 
+  
         // TODO: revisar que no este tomando solamente los que no vienen del popup de seleccion del producto
        async addScanToList(status: string = "success"){
         this.resolvingScan = true;
+        // console.log( this.utiles.obtenerFechaFormateada());
         // alert("ADD SCAN TO LIST");
           if( status != "success" ){
             this.resetProduct();
           }
-          // alert("SCANNED: "+this.scannedResult);
           if(this.scannedResult!='') {
             let obj = {
               scannedResult: this.scannedResult,
@@ -511,15 +536,24 @@ export class ScannerPage implements OnInit, AfterViewChecked  {
               selectedCId: this.selectedCId,
               scannedProNumber: this.scannedProNumber,
               scannedProItem: this.scannedProItem,
-              scannedProKilos: this.scannedProKilos
+              scannedProKilos: this.scannedProKilos,
+              scannedDate: this.utiles.getFormattedDate()
             };
             // alert(JSON.stringify(this.scansListObj));
 
             // TODO: analizar por que si dejo los parse aca no agrega ecaneos al listado la primera vez
-            this.scansListObj = JSON.parse(this.scansListObj); 
+            if(this.scansListObj.length > 0){
+              this.scansListObj = JSON.parse(this.scansListObj); 
+            }else{
+              this.scansListObj = JSON.parse("[{}]"); 
+            }
             this.scansListObj.push(obj); 
 
-            this.scansList = JSON.parse(this.scansList); 
+            if(this.scansList.length > 0){
+              this.scansList = JSON.parse(this.scansList); 
+            }else{
+              this.scansList = JSON.parse("[{}]"); 
+            }
             this.scansList.push(this.scannedResult+"#"+status+"#"+this.scannedArtDenom+"#"+this.scannedArtCodigo+"#"+this.scanDate+"#"+this.selectedCDenom+"#"+this.selectedCId+"#"+this.scannedProNumber+"#"+this.scannedProItem+"#"+this.scannedProKilos);
           }else{
             // alert("LIMPIO LISTA");
@@ -565,4 +599,5 @@ export class ScannerPage implements OnInit, AfterViewChecked  {
       refreshModel(){
         this.cdRef.detectChanges();
       }
+
 }
