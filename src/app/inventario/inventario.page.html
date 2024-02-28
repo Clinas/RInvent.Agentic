@@ -4,14 +4,15 @@
     <ion-row>
       <ion-col size="6">
         <ion-item>
-          <ion-title>Inventario</ion-title>
-          <ion-icon name="cloud-offline" *ngIf="offlineMode" color="danger"></ion-icon>
+          <ion-title>INVENTARIO</ion-title>
           <!-- <ion-icon slot="end" name="cloud-offline-outline"></ion-icon> -->
         </ion-item>
       </ion-col>
       <ion-col size="6">
+
         <ion-item (click)="goToScanReports()" >
-          <ion-badge slot="end"  color="danger" >{{outOfSyncProducts}}</ion-badge>
+          <ion-icon slot="end" name="cloud-offline" *ngIf="offlineMode" color="danger"></ion-icon>
+          <ion-badge slot="end"  color="danger" style="font-size: 20px;">{{errorsToday}}</ion-badge>
           <ion-icon slot="end" color="danger" name="sync-circle"></ion-icon> 
         </ion-item>
       </ion-col>
@@ -74,8 +75,11 @@
             <ion-input #scanManualSearch [placeholder]="selectedCId < 0 ? 'Seleccione cámara' : 'Leer código'"
              [(ngModel)]="codeText" [inputmode]="'none'" (ngModelChange)="getCodeData()" *ngIf="lectorMode == true"
               [disabled]="selectedCId < 0 || resolvingScan == true"></ion-input>
-            <ion-input #scanManualSearch placeholder="Consultar Código" [(ngModel)]="codeText" 
-            [inputmode]="'text'" *ngIf="lectorMode == false" [disabled]="resolvingScan == true"></ion-input>
+              <ion-input #scanManualSearch [placeholder]="selectedCId < 0 ? 'Seleccione cámara' : 'Leer código'"
+              [(ngModel)]="codeText" [inputmode]="'text'" *ngIf="lectorMode == false"
+               [disabled]="selectedCId < 0 || resolvingScan == true"></ion-input>
+            <!-- <ion-input #scanManualSearch placeholder="Consultar Código" [(ngModel)]="codeText" 
+            [inputmode]="'text'" *ngIf="lectorMode == false" [disabled]="resolvingScan == true"></ion-input> -->
         </ion-item>
 
           <ion-button (click)="getCodeData()" expand="block" class="ion-margin" color="primary "  *ngIf="lectorMode == false" 
@@ -95,6 +99,10 @@
 </ion-content>
 
 <ion-footer>
+  <ion-button (click) = "goToCameraScanner()" expand="block" class="ion-margin scanButton" color="primary"
+  *ngIf = "!lectorMode"  [disabled]="resolvingScan == true"> 
+    <ion-icon name="barcode-outline" style="font-size: 100px;"></ion-icon>
+  </ion-button>
   <ion-button (click)="goToLanding()" expand="block" class="ion-margin" color="primary ">
   Inicio
 </ion-button>

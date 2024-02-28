@@ -82,7 +82,7 @@ export class BarcodeScanningModalComponent
 
   // Seteo codigo escaneado y a que pagina retorna ese codigo
   scannedCode : string = "";
-  returnTo: string = "/scanner/";
+  returnTo: string = "/inventario/";
   selectedCId: any;
   selectedCDenom: any;
   scanDate: any;
@@ -211,14 +211,16 @@ export class BarcodeScanningModalComponent
     document.querySelector('body')?.classList.remove('barcode-scanning-active');
 
     await BarcodeScanner.stopScan();
-    if(!this.fromHome){
+    // if(!this.fromHome){
       // alert("RETURN FROM BARCODE SCANNER TO "+this.returnTo);
       // alert(JSON.stringify(this.scansList));
-      this.router.navigate([this.returnTo , this.scanDate, this.scanDateUnformatted, this.selectedCId, this.selectedCDenom, this.offlineMode, this.scannedCode, JSON.stringify(this.scansList), JSON.stringify(this.scansListObj)]);
-    }else{
-      this.router.navigate([this.returnTo , this.scannedCode]);
-      // this.router.navigate([this.returnTo]);
-    }
+      // this.router.navigate([this.returnTo , this.scanDate, this.scanDateUnformatted, this.selectedCId, this.offlineMode, this.scannedCode]);
+      this.router.navigate([this.returnTo ,this.scannedCode]);
+    // }
+    // else{
+    //   this.router.navigate([this.returnTo , this.scannedCode]);
+    //   // this.router.navigate([this.returnTo]);
+    // }
 
   }
 }

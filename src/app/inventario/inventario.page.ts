@@ -2,7 +2,7 @@ import { ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild } from '@ang
 import { HttpErrorResponse, } from '@angular/common/http';
 import { Storage } from '@ionic/storage-angular';
 import { MenuController } from '@ionic/angular';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { formatDate } from '@angular/common';
 import { PopoverController } from '@ionic/angular';
 import { AlertService } from '../services/alert.service';
@@ -60,6 +60,7 @@ export class InventarioPage implements OnInit {
   scannedProKilos: number = 0;
   resolvingScan: boolean = false;
   storageObj: string = "inventarioObj";
+  errorsToday: number = 0;
 
   constructor(
     private httpC: HttpClientService,
@@ -73,7 +74,9 @@ export class InventarioPage implements OnInit {
     private vibration: Vibration,
     private inventarioService: InventarioService,
     private localStorageService: LocalStorageService,
-    private utilesService: UtilesService
+    private utilesService: UtilesService,
+    private activatedRoute: ActivatedRoute,
+
     ) {}
 
     async ngOnInit() {
@@ -83,7 +86,7 @@ export class InventarioPage implements OnInit {
       
       // Obtengo configuraciones desde el local storage 
       // TODO: analizar si lo necesito
-      this.getLocalStorageConfig();
+      // this.getLocalStorageConfig();
 
       // Limpio los scans de sesion
       localStorage.removeItem('sessionScans');
@@ -122,45 +125,36 @@ export class InventarioPage implements OnInit {
       this.scanDate =  new Date(new Date().setDate(new Date().getDate())).toISOString(); 
       this.setScanDate();
       this.refreshModel();
-    }, 250)
+    }, 250);
 
+    if(this.activatedRoute.snapshot.paramMap.get('scannedCode')){
+      this.codeText = this.activatedRoute.snapshot.paramMap.get('scannedCode');
+      this.getCodeData();
+    }
 
-    this.listadoCamaras = await this.camarasService.getCamaras();
-
+    // this.localStorageService.clearObjectData(this.storageObj);
 
     this.actualProcess = localStorage.getItem("actualProcess") || "";
     this.actualProcessTag = localStorage.getItem("actualProcessTag") || "";
     this.actualProcessDateTime = localStorage.getItem("actualProcessDateTime") || "";
-    this.offlineMode = await this.storage.get("offlineMode")
+    this.offlineMode = await this.storage.get("offlineMode");
+    this.colectoraMode = await this.storage.get('colectoraMode')? true : false;
+    this.lectorMode = await this.storage.get('lectorMode')? true : false ;
+    this.errorsToday =  this.localStorageService.getScansQttyByObjStatusDate(this.storageObj);
+    // alert(this.errorsToday);
+    this.listadoCamaras = await this.camarasService.getCamaras();
+    // alert(JSON.stringify(this.listadoCamaras));
+    // this.listadoCamaras = JSON.parse('[{"cam_codigo":3,"cam_denom":"Cámara  3"},{"cam_codigo":0,"cam_denom":"Camara 0 Consumo"},{"cam_codigo":11,"cam_denom":"Cámara 11"},{"cam_codigo":12,"cam_denom":"Cámara 12"},{"cam_codigo":13,"cam_denom":"Cámara 13"},{"cam_codigo":14,"cam_denom":"Cámara 14"},{"cam_codigo":15,"cam_denom":"Cámara 15"},{"cam_codigo":16,"cam_denom":"Cámara 16"},{"cam_codigo":17,"cam_denom":"Cámara 17"},{"cam_codigo":18,"cam_denom":"Cámara 18"},{"cam_codigo":19,"cam_denom":"Cámara 19"},{"cam_codigo":20,"cam_denom":"Cámara 20"},{"cam_codigo":21,"cam_denom":"Cámara 21"},{"cam_codigo":22,"cam_denom":"Cámara 22"},{"cam_codigo":4,"cam_denom":"Cámara 4"},{"cam_codigo":5,"cam_denom":"Cámara 5"},{"cam_codigo":6,"cam_denom":"Cámara 6"},{"cam_codigo":7,"cam_denom":"Cámara 7 "},{"cam_codigo":9,"cam_denom":"Cámara 9"}]');
 
-    ///////////////////////////////////// TEST - SACAR///////////////////////////////////
-    this.inventarioService.clearStorageObject();
-    // 21-02-2024T16:35
-    // console.log(this.localStorageService.getObjectData(this.storageObj));
-    // console.log(this.localStorageService.filterObjectDataByAttr(this.storageObj,'processDate','22-02-2024T09:34'));
-    // console.log(this.localStorageService.filterObjectDataByDetalleValue(this.storageObj,'inv_camara','18'));
   }
 
-    // Detecta cuando entro a la pagina, no es lo mismo que el INIT que lo hace unicamente una vez, 
-    // esto se ejecuta todas las veces que ingreso a la pagina
-  /*
-    ionViewDidLoad: Este evento se lanza cuando la página ha terminado de cargar, hemos de tener en cuenta que si la página es cacheada no se lanzará la segunda vez ni posteriores.
-    ionViewWillEnter: Se ejecuta cuando entras en una página, pero antes de ser cargada. De este modo podemos realizar acciones como llamar a una base de datos para actualizar los datos de la vista y posteriormente pintarlos en la propia vista.
-    ionViewDidEnter: Se ejecuta cuando entras en una página, pero siempre después de que haya sido cargada y esté como página activa.
-    ionViewWillLeave: Se llama justo antes de dejar una página. Podemos utilizar este evento para desactivar listeners, etc.
-    ionViewDidLeave: Este evento se lanza justo cuando la página en la que estábamos ya no está activa.
-    ionViewWillUnload: Se ejecuta cuando la página y todos sus eventos están a punto de ser destruidos (pop).
-    */
     ionViewWillEnter(){
       this.prodExiste = true;
       this.storage.create();
-      this.calcOutOfSync();
+      // this.calcOutOfSync();
       this.scannedResult = '' ;
       this.codeInfo = {};
-      this.getLocalStorageConfig();
-    //  await  this.inventarioService.createTag(this.actualProcessDateTime);f
-
-      // this.getAPICamaras();
+      // this.getLocalStorageConfig();
       this.refreshModel();
     }
     
@@ -180,9 +174,13 @@ export class InventarioPage implements OnInit {
     this.router.navigate(['/scanner', this.scanDate, this.formattedDate, this.selectedCId, this.selectedCDenom, this.offlineMode]);
   }
 
+  goToCameraScanner(){
+      this.router.navigate(['/barcode-scanning']);
+  }
+
   // Metodo para ir a la pantalla de reporte del scanner usando el router
   goToScanReports() {
-    this.router.navigate(['/scan-reports',  JSON.stringify(this.allScans)]);
+    this.router.navigate(['/scan-reports',  this.storageObj]);
   }
 
   goToLanding() {
@@ -206,16 +204,16 @@ export class InventarioPage implements OnInit {
 
   // Obtengo configuraciones del local storage
   // TODO: metodos para manejar configuraciones en el local storage
-  async getLocalStorageConfig (){
-    try {
-      this.colectoraMode = await this.storage.get('colectoraMode')? true : false;
-      this.lectorMode = await this.storage.get('lectorMode')? true : false ;
-      this.offlineMode = await this.storage.get('offlineMode')? true : false;
+  // async getLocalStorageConfig (){
+  //   try {
+  //     this.colectoraMode = await this.storage.get('colectoraMode')? true : false;
+  //     this.lectorMode = await this.storage.get('lectorMode')? true : false ;
+  //     this.offlineMode = await this.storage.get('offlineMode')? true : false;
 
-    } catch (error) {
-    this.alertService.presentGenericAlert('Ha ocurrido un error al obtener los parametros iniciales de configuración, la aplicación puede dejar de funcionar.');
-    }
-  }
+  //   } catch (error) {
+  //   this.alertService.presentGenericAlert('Ha ocurrido un error al obtener los parametros iniciales de configuración, la aplicación puede dejar de funcionar.');
+  //   }
+  // }
 
   isNumber(string: string): boolean {
     // Usa una expresión regular para verificar que la cadena contenga solo dígitos
@@ -258,20 +256,28 @@ export class InventarioPage implements OnInit {
       this.prodExiste = true;
     this.resolvingScan = false;
 
+
       let inventarioData = {
         "procesado": false,
         "resultado": "",
         "detalle": {
           "inv_fecha": this.scanDate,
-          "pro_numero": this.scannedResult,
-          "pro_item": "",
-          "inv_camara": this.selectedCId
+          "numeroScanner": this.scannedResult,
+          "inv_camara": this.selectedCId,
+          "art_denom": "",
+          "pro_kilos": 0,
+          "pro_numero": 0,
+          "pro_item": 0
         }
       };
 
       // this.inventarioService.addDetailToTag(this.actualProcessDateTime,inventarioData);
       this.inventarioService.addStorageData(this.actualProcessTag,this.actualProcessDateTime,inventarioData);
       this.codeText = '';
+
+      // Recalculo los errores para refrescar el front
+      this.errorsToday =  this.localStorageService.getScansQttyByObjStatusDate(this.storageObj);
+
       setTimeout(()=>{
         this.scanManualSearch.setFocus();
       },250);
@@ -284,87 +290,104 @@ export class InventarioPage implements OnInit {
     .pipe(
       finalize(() => {
         this.codeText = "";
-        if(this.lectorMode) {
-          this.scanManualSearch.setFocus();
-        }
-        this.refreshModel();
+        setTimeout(()=>{
+          if(this.lectorMode) {
+            this.scanManualSearch.setFocus();
+          }
+          this.errorsToday =  this.localStorageService.getScansQttyByObjStatusDate(this.storageObj);
+          this.refreshModel();  
+        },250);
+
       })
     )
     .subscribe( res => {
     this.resolvingScan = false;
-      // if(res['obj'] !=null && res['obj'].length == 1){
-        if(res['obj'] !=null){
+    if(res.pro_numero != ""){
 
-        this.codeInfo = res['obj'];
+        this.codeInfo = res;
         this.prodExiste = true;
 
 
         // Genero datos para el post a inventario
-        this.scannedArtDenom = res['obj']['art_denom'];
+        this.scannedArtDenom = res.art_denom;
         this.scannedArtCodigo = this.scannedResult; // Para mostrarlo en la tarjeta de resultado
-        this.scannedProKilos= res['obj']['pro_kilos'];
-        this.scannedProNumber = res['obj']['pro_numero'];
-        this.scannedProItem = res['obj']['pro_item'];
+        this.scannedProKilos= res.pro_kilos;
+        this.scannedProNumber = res.pro_numero;
+        this.scannedProItem = res.pro_item;
+
 
         let inventarioData = {
           "procesado": true,
           "resultado": "",
           "detalle": {
             "inv_fecha": this.scanDate,
-            "pro_numero": this.scannedResult,
-            "pro_item": "",
-            "inv_camara": this.selectedCId
+            "numeroScanner": this.scannedResult,
+            "inv_camara": this.selectedCId,
+            "art_denom": this.scannedArtDenom,
+            "pro_kilos": this.scannedProKilos,
+            "pro_numero": this.scannedProNumber,
+            "pro_item": this.scannedProItem
           }
         };
         this.inventarioService.addStorageData(this.actualProcessTag,this.actualProcessDateTime,inventarioData);
         this.insertarInventario();
-      }else{
+      }
+      else{
         setTimeout(()=>{
           this.scanManualSearch.setFocus();
         },250);
       }
-      // else if(res.length > 1){
 
-      //   // TODO: definir como muesro (si es que muestro) cuando es un correlativo
-      //   this.codeInfo = res[0];
-      //   this.prodExiste = true;
-      // } 
-      
 
     },
     (error: HttpErrorResponse) => {
+
     this.resolvingScan = false;
     // alert("ERROR GET");
     // alert(JSON.stringify(error));
     this.scannedResult = this.codeText;
-    this.codeInfo.art_denom = error.error;
+    this.codeInfo.art_denom = "El producto no fue encontrado";
 
       // Este caso solamente aplica para un error 404, el resto de los errores el servicio HTTP pone el 
       // offlineMode en true y lo resuelve antes de hacer el get
-      let inventarioData = {
-        "procesado": false,
-        "resultado": "",
-        "detalle": {
-          "inv_fecha": this.scanDate,
-          "pro_numero": this.scannedResult,
-          "pro_item": "",
-          "inv_camara": this.selectedCId
-        }
-      };
+      // let inventarioData = {
+      //   "procesado": false,
+      //   "resultado": "",
+      //   "detalle": {
+      //     "inv_fecha": this.scanDate,
+      //     "numeroScanner": this.scannedResult,
+      //     "inv_camara": this.selectedCId,
+      //     "art_denom": "" ,
+      //     "pro_kilos": 0,
+      //     "pro_numero": 0,
+      //     "pro_item": 0
+      //   }
+      // };
 
-      this.inventarioService.addStorageData(this.actualProcessTag,this.actualProcessDateTime,inventarioData);
+      setTimeout(()=>{
+        this.scanManualSearch.setFocus();
+      },250);
+
+      // this.inventarioService.addStorageData(this.actualProcessTag,this.actualProcessDateTime,inventarioData);
     });
   }
 
   insertarInventario(){
+
     let postData = {
-      "inv_fecha": this.scanDate,
-      "pro_numero": this.scannedProNumber,
-      "pro_item": this.scannedProItem ,
-      "inv_camara": this.selectedCId
+      "procesado": false,
+      "resultado": "",
+      "detalle": {
+        "inv_fecha": this.scanDate,
+        "numeroScanner": this.scannedResult,
+        "inv_camara": this.selectedCId,
+        "art_denom": this.scannedArtDenom,
+        "pro_kilos": this.scannedProKilos
+      }
     };
-    alert(JSON.stringify(postData));
-    this.httpC.post(Uris.URI_INVENTARIO_INSERTAR, postData)
+
+    console.log(JSON.stringify(postData));
+    this.httpC.post(Uris.URI_INVENTARIO, postData)
     .pipe(
       finalize(() => {
 
@@ -372,6 +395,7 @@ export class InventarioPage implements OnInit {
     )
     .subscribe( res => {
       if(res.ok === false){
+        // console.log(res.alertas[0]);
       this.codeInfo.art_denom += "( "+ res.alertas[0] +" )";
       }
         this.resolvingScan = false;
@@ -382,7 +406,7 @@ export class InventarioPage implements OnInit {
 
       this.resolvingScan = false;
       this.scannedResult = this.codeText;
-      this.codeInfo.art_denom = error.error;
+      this.codeInfo.art_denom = "Error al insertar el producto";
       this.refreshModel();
     });
 
@@ -394,52 +418,52 @@ export class InventarioPage implements OnInit {
 
 
   // Metodo para calcular los escaneos hechos fuera de linea
-  calcOutOfSync(){
+  // calcOutOfSync(){
     
-    // Obtengo los escaneos del local storage para la sesion activa
-    this.sessionScans =  JSON.parse(localStorage.getItem("sessionScansObj") || '[]');
-    this.sessionScans.forEach((code: any) => {
-    });
+  //   // Obtengo los escaneos del local storage para la sesion activa
+  //   this.sessionScans =  JSON.parse(localStorage.getItem("sessionScansObj") || '[]');
+  //   this.sessionScans.forEach((code: any) => {
+  //   });
 
-    // Almaceno los scans de la sesion con los scan generales
-    this.allScans =  JSON.parse(localStorage.getItem("allScans") || '[]');
-    this.sessionScans.forEach((code: any) => {
-      this.allScans.push(code);
-    });
-    localStorage.setItem("allScans",JSON.stringify(this.allScans));
-    localStorage.removeItem("sessionScansObj");
+  //   // Almaceno los scans de la sesion con los scan generales
+  //   this.allScans =  JSON.parse(localStorage.getItem("allScans") || '[]');
+  //   this.sessionScans.forEach((code: any) => {
+  //     this.allScans.push(code);
+  //   });
+  //   localStorage.setItem("allScans",JSON.stringify(this.allScans));
+  //   localStorage.removeItem("sessionScansObj");
 
-    // Valido cantidad de escaneos pendientes para el color del badge
-    this.outOfSyncProducts = this.getErrorScansQtty();
-    this.syncedProducts = this.getSyncedScansQtty();
-    if(this.outOfSyncProducts >0){
-      this.outOfSyncBadgeColor = "danger";
-    }else{
-      this.outOfSyncBadgeColor = "success";
-    }
-  }
+  //   // Valido cantidad de escaneos pendientes para el color del badge
+  //   this.outOfSyncProducts = this.getErrorScansQtty();
+  //   this.syncedProducts = this.getSyncedScansQtty();
+  //   if(this.outOfSyncProducts >0){
+  //     this.outOfSyncBadgeColor = "danger";
+  //   }else{
+  //     this.outOfSyncBadgeColor = "success";
+  //   }
+  // }
 
 
-  // REHACER ESTOS METODOS EN BASE AL OBJETO NUEVO "inventarioObj" que maneja bandera "processed"
-  getErrorScansQtty(){
-    let qtty = 0;
-    this.allScans.forEach((element: any) => {
-      if(element.status == "danger"){
-        qtty ++;
-      }
-    });
-    return qtty;
-  }
+  // // REHACER ESTOS METODOS EN BASE AL OBJETO NUEVO "inventarioObj" que maneja bandera "processed"
+  // getErrorScansQtty(){
+  //   let qtty = 0;
+  //   this.allScans.forEach((element: any) => {
+  //     if(element.status == "danger"){
+  //       qtty ++;
+  //     }
+  //   });
+  //   return qtty;
+  // }
 
-  getSyncedScansQtty(){
-    let qtty = 0;
-    this.allScans.forEach((element: any) => {
-      if(element.status == "success"){
-        qtty ++;
-      }
-    });
-    return qtty;
-  }
+  // getSyncedScansQtty(){
+  //   let qtty = 0;
+  //   this.allScans.forEach((element: any) => {
+  //     if(element.status == "success"){
+  //       qtty ++;
+  //     }
+  //   });
+  //   return qtty;
+  // }
 
   // Obtengo denominacion de la camara para enviarlo a la pantalla de escaneo como parametro
   setCamaraSelected(event: any) {

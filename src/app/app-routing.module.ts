@@ -41,6 +41,10 @@ const routes: Routes = [
     loadChildren: () => import('./scanner/scanner.module').then( m => m.ScannerPageModule)
   },
   {
+    path: 'scan-reports/:storageObj',
+    loadChildren: () => import('./scan-reports/scan-reports.module').then( m => m.ScanReportsPageModule)
+  },
+  {
     path: 'scan-reports/:allScans',
     loadChildren: () => import('./scan-reports/scan-reports.module').then( m => m.ScanReportsPageModule)
   },
@@ -62,6 +66,10 @@ const routes: Routes = [
   },
   {
     path: 'inventario',
+    loadChildren: () => import('./inventario/inventario.module').then( m => m.InventarioPageModule)
+  },
+  {
+    path: 'inventario/:scannedCode',
     loadChildren: () => import('./inventario/inventario.module').then( m => m.InventarioPageModule)
   }
 

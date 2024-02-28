@@ -1,3 +1,4 @@
+import { withJsonpSupport } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 
 @Injectable({
@@ -22,12 +23,13 @@ export class LocalStorageService {
   //     }
   //   ]
   // }
+
+  // Agrego detalles al objeto (por TAG)
   addDataToObject(object: string, tag:string, processDate: string, dato: any) {
     const datos = localStorage.getItem(object);
     let obj = datos ? JSON.parse(datos) : [];
-  alert(tag);
     let existe = obj.find((elemento: { tag: string; }) => elemento.tag === tag) !== undefined;
-    alert(existe);
+
     // Verificar si el índice ya existe
     if (existe === false) {
       obj.push({ "tag": tag, "process_date":processDate,"detalles": [dato] });
@@ -36,55 +38,265 @@ export class LocalStorageService {
       objetoExistente.detalles.push(dato);
     }
     localStorage.setItem(object, JSON.stringify(obj));
-    console.log(JSON.parse(JSON.stringify(localStorage.getItem(object))));
+    // console.log(JSON.parse(JSON.stringify(localStorage.getItem(object))));
   }
 
+  // Traigo los datos del objeto
   getObjectData(object: string){
     return localStorage.getItem(object) || "{}";
   }
 
+  // Limpio el objeto
   clearObjectData(object: string){
     localStorage.setItem(object,"");
   }
 
+  // Fltro el objeto por atributo del objeto, no del detalle
   filterObjectDataByAttr(object: string, key: string, value: string){
     let datos =localStorage.getItem(object) || "[]";
     let obj = datos ? JSON.parse(datos) : [];
     if(obj.length == 0) return [];
-    // console.log(JSON.stringify(obj.filter((item: { tag: string; }) => item.tag === filter)));
     return obj.filter((item: { [x: string]: string; }) => item[key] == value);
   }
 
-  filterObjectDataByDetalleValue(object: string, key: string, value: string) {
-    let resultados: any = {}; 
+  // Filtro el objeto por una key y valor de los detalles
+  filterObjectDataByDetalleValue(object: string, key: string, value: any) {
+    let result: any = {}; 
     let datos = localStorage.getItem(object) || "[]";
     let obj = datos ? JSON.parse(datos) : [];
     if(obj.length == 0) return [];
-  
-    // Iterar sobre cada elemento del objeto
-    obj.forEach((item: any) => {
 
-      // Filtrar los detalles de cada item
+    obj.forEach((item: any) => {
+      
+     // Filtrar los detalles de cada item
       let detallesFiltrados = item.detalles.filter((detalle: any) => detalle.detalle[key] == value);
 
       // Si hay detalles coincidentes
       if (detallesFiltrados.length > 0) {
 
         // Verificar si ya existe un grupo con el mismo 'tag'
-        if (resultados[item.tag]) {
+        if (result[item.tag]) {
 
           // Agregar los detalles al grupo existente
-          resultados[item.tag].detalles.push(detallesFiltrados);
+          result[item.tag].detalles.push(detallesFiltrados);
         } else {
           
           // Crear un nuevo grupo con los detalles filtrados
-          resultados[item.tag] = { tag: item.tag, detalles: detallesFiltrados };
+          result[item.tag] = { tag: item.tag, detalles: detallesFiltrados };
         }
       }
     });
-    return resultados;
+    return result;
   }
 
+  // Filtro el objeto por fecha (si dateP es vacia devuelve los de hoy), el parametro tiene que se timestamp
+  // Si envio el valor booleano significa que estoy pidiendo los procesados 
+  // (true: procesados, false: errores), si no envio un booleando no discrimino procesados y errores
+  filterObjectByProcessedByDate(object: any, value: any, dateP: any = ""): any[] {
+    let result: any[] = []; 
+    let datos = localStorage.getItem(object) || "[]";
+    let obj = datos ? JSON.parse(datos) : [];
+    let today: any;
+    let todayTimestamp: any;
 
+    if(obj.length == 0) return [];
+    if(dateP != ""){
+      today = new Date(parseInt(dateP));
+      today.setHours(0, 0, 0, 0);
+      todayTimestamp = today.getTime();
+    }else{
+      today = new Date();
+      today.setHours(0, 0, 0, 0);
+      todayTimestamp = today.getTime();
+    }
+
+    // Iterar sobre cada elemento del objeto principal
+    for (let item of obj) {
+      let tagDate = new Date(parseInt(item.tag));
+      tagDate.setHours(0, 0, 0, 0);
+      let tagTimestamp = tagDate.getTime();
+      if( todayTimestamp == tagTimestamp){
+
+        // Obtener el tag y la fecha de proceso del elemento actual
+        let tag = item.tag;
+        let processDate = item.process_date;
+
+        // Filtrar los detalles por el atributo "procesado"
+        let detallesFiltrados: any;
+        if(typeof value === "boolean"){
+          detallesFiltrados = item.detalles.filter((detalle: any) => detalle.procesado === value);
+        }else{
+          detallesFiltrados = item.detalles;
+        }
+
+        // Si hay detalles filtrados, agregarlos al resultado
+        if (detallesFiltrados.length > 0) {
+          result.push({ tag: tag, process_date: processDate, total: detallesFiltrados.length, detalles: detallesFiltrados });
+        }
+      }
+    }
+    return result;
+  }
+
+   // Filtro el objeto por fecha (si dateP es vacia devuelve los de hoy), el parametro tiene que se timestamp
+  // Si envio el valor booleano significa que estoy pidiendo los procesados 
+  // (true: procesados, false: errores), si no envio un booleando no discrimino procesados y errores
+  filterObjectByProcessedByDateTime(object: any, value: any = '', dateP: any = ""): any[] {
+    let result: any[] = []; 
+    let datos = localStorage.getItem(object) || "[]";
+    let obj = datos ? JSON.parse(datos) : [];
+    let today: any;
+    let todayTimestamp: any;
+    if(obj.length == 0) return [];
+    if(dateP != ""){
+      today = new Date(parseInt(dateP));
+      // today.setHours(0, 0, 0, 0);
+      todayTimestamp = today.getTime();
+    }else{
+      today = new Date();
+      // today.setHours(0, 0, 0, 0);
+      todayTimestamp = today.getTime();
+    }
+
+    // Iterar sobre cada elemento del objeto principal
+    for (let item of obj) {
+      // console.log(item);
+      let tagDate = new Date(parseInt(item.tag));
+      // tagDate.setHours(0, 0, 0, 0);
+      let tagTimestamp = tagDate.getTime();
+      if( todayTimestamp == tagTimestamp){
+
+        // Obtener el tag y la fecha de proceso del elemento actual
+        let tag = item.tag;
+        let processDate = item.process_date;
+
+        // Filtrar los detalles por el atributo "procesado"
+        let detallesFiltrados: any;
+        if(typeof value === "boolean"){
+          detallesFiltrados = item.detalles.filter((detalle: any) => detalle.procesado === value);
+        }else{
+          detallesFiltrados = item.detalles;
+        }
+// console.log(detallesFiltrados);
+
+        // Si hay detalles filtrados, agregarlos al resultado
+        if (detallesFiltrados.length > 0) {
+          result.push({ tag: tag, process_date: processDate, total: detallesFiltrados.length, detalles: detallesFiltrados });
+        }
+      }
+    }
+    return result;
+  }
+
+  // Devuelvo por estado del detalle (procesado o no), si "errros" es true devuelvo errores, sino devuelvo los success
+  // El parametro dateP (fecha) tiene que ser timestamp
+  getScansQttyByObjStatusDate(object: any, errors: boolean = true, dateP: any = ""){
+    let datos = localStorage.getItem(object) || "[]";
+    let obj = datos ? JSON.parse(datos) : [];
+    errors = !errors;
+    let today: any;
+    let todayTimestamp: any
+    if(dateP != ""){
+      today = new Date(parseInt(dateP));
+      today.setHours(0, 0, 0, 0);
+      todayTimestamp = today.getTime();
+    }else{
+      today = new Date();
+      today.setHours(0, 0, 0, 0);
+      todayTimestamp = today.getTime();
+    }
+    let qtty = 0;
+    for (let item of obj) {
+      // console.log(item);
+      let tagDate = new Date(parseInt(item.tag));
+      tagDate.setHours(0, 0, 0, 0);
+      let tagTimestamp = tagDate.getTime();
+      if( todayTimestamp == tagTimestamp){
+      for(let detalle of item.detalles){
+        if(detalle.procesado === errors) qtty ++;
+        }
+      }
+    }
+    return qtty;
+  }
+
+  // Devuelve los tags y la fecha (sin hora) para poder armar el combo de fechas
+  getObjectTagAndDates(object: any){
+    let datos = localStorage.getItem(object) || "[]";
+    let obj = datos ? JSON.parse(datos) : [];
+    let dates = obj.map((elemento: any) => {
+    let fechaDividida = elemento.process_date.split('T');
+    return {
+      tag: elemento.tag,
+      process_date: fechaDividida[0]
+      }
+    });
+
+    // Saco duplicados
+    dates = dates.filter((item: { tag: any; process_date: any; }, index: any, self: any[]) =>
+      index === self.findIndex((t: {process_date: any; }) => (
+        t.process_date === item.process_date
+      ))  
+    );
+    return dates;
+  }
+
+  getObjectTagAndDateTime(object: any){
+    let datos = localStorage.getItem(object) || "[]";
+    let obj = datos ? JSON.parse(datos) : [];
+    let dates = obj.map((elemento: any) => {
+    // let fechaDividida = elemento.process_date.split('T');
+    let fechaDividida = elemento.process_date.replace("T", " ")
+    return {
+      tag: elemento.tag,
+      process_date: fechaDividida
+      }
+    });
+
+    // Saco duplicados
+    dates = dates.filter((item: { tag: any; process_date: any; }, index: any, self: any[]) =>
+      index === self.findIndex((t: {process_date: any; }) => (
+        t.process_date === item.process_date
+      ))  
+    );
+    return dates.slice().reverse();
+  }
+
+  // Función para agrupar los detalles del objeto por process_date NO ANDA BIEN
+  groupByProcessDate(detailObj: any): any[] {
+    return detailObj.reduce((groups: { [x: string]: any[]; }, item: { process_date: any; }) => {
+      const processDate = item.process_date;
+      if (!groups[processDate]) {
+        groups[processDate] = [];
+      }
+      groups[processDate].push(item);
+      return groups;
+    }, {});
+  }
+
+  replaceTag(object: any, allScansByTag: any, resObj: any){
+    let datos = localStorage.getItem(object) || "[]";
+    let obj = datos ? JSON.parse(datos) : [];
+
+    // console.log(allScansByTag[0].tag);
+    // console.log(JSON.stringify(obj));
+
+    const objetoEncontrado = obj.find((item: { tag: any; }) => item.tag === allScansByTag[0].tag);
+    if (objetoEncontrado) {
+      objetoEncontrado.detalles = resObj.detalles;
+      objetoEncontrado.procesado = resObj.procesado;
+    console.log(JSON.stringify(objetoEncontrado));
+
+      localStorage.setItem(object, JSON.stringify(obj));
+    }
+    console.log(JSON.stringify(obj));
+
+
+
+  }
+  
 }
+
+
+
 

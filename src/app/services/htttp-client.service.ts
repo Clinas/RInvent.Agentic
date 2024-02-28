@@ -21,6 +21,7 @@ export class HttpClientService {
     ) {
       this.reqTimeout = 5000; // Ajustarlo a un tiempo acorde
       this.baseUrl =  "https://" + localStorage.getItem('urlAPI') + "/api";
+      // alert(this.baseUrl);
     }
 
 // Informational responses (100 – 199)
@@ -30,25 +31,26 @@ export class HttpClientService {
 // Server error responses (500 – 599)
 
   // GET CON JWS
-  get(endpoint: string, params: string='', useNgrok = true): Observable<any> {
+  get(endpoint: string, params: string='', useNgrok = false): Observable<any> {
     let operator = JSON.parse(localStorage.getItem('operator') || "");
     let headers = new HttpHeaders({});
-      if(useNgrok){
-        headers = new HttpHeaders({
-            'accep': '*/*',
-            'ngrok-skip-browser-warning':'skip-browser-warning',
-            'Authorization': "Bearer "+operator.token,
-            'ri-app-version':  Versiones.VERSION_CORTA,
-            'ri-id-instancia': localStorage.getItem('deviceId') || ""
-            });
-      }else{
+      // if(useNgrok){
+      //   headers = new HttpHeaders({
+      //       'accep': '*/*',
+      //       'ngrok-skip-browser-warning':'skip-browser-warning',
+      //       'Authorization': "Bearer "+operator.token,
+      //       'ri-app-version':  Versiones.VERSION_CORTA,
+      //       'ri-id-instancia': localStorage.getItem('deviceId') || ""
+      //       });
+      // }else{
         headers = new HttpHeaders({
           'accept': '*/*',
           'Authorization': "Bearer "+operator.token,
           'ri-app-version':  Versiones.VERSION_CORTA,
           'ri-id-instancia': localStorage.getItem('deviceId') || ""
         });
-      }
+      // }
+      
     const url = `${this.baseUrl}/${endpoint}/${params}`;
     return this.http.get(url, { headers }).pipe(timeout(this.reqTimeout),
       tap(response => {
@@ -64,27 +66,27 @@ export class HttpClientService {
   }
 
   // POST CON JWS
-  post(endpoint: string, data: any, component = "", useNgrok = true): Observable<any> {
+  post(endpoint: string, data: any, component = "", useNgrok = false): Observable<any> {
     // console.log(JSON.stringify(data));
     
     let operator = JSON.parse(localStorage.getItem('operator') || "");
     let headers = new HttpHeaders({});
-      if(useNgrok){
-        headers = new HttpHeaders({
-            'accep': '*/*',
-            'ngrok-skip-browser-warning':'skip-browser-warning',
-            'Authorization': "Bearer "+operator.token,
-            'ri-app-version':  Versiones.VERSION_CORTA,
-            'ri-id-instancia': localStorage.getItem('deviceId') || ""
-            });
-      }else{
+      // if(useNgrok){
+      //   headers = new HttpHeaders({
+      //       'accep': '*/*',
+      //       'ngrok-skip-browser-warning':'skip-browser-warning',
+      //       'Authorization': "Bearer "+operator.token,
+      //       'ri-app-version':  Versiones.VERSION_CORTA,
+      //       'ri-id-instancia': localStorage.getItem('deviceId') || ""
+      //       });
+      // }else{
         headers = new HttpHeaders({
           'accept': '*/*',
           'Authorization': "Bearer "+operator.token,
           'ri-app-version':  Versiones.VERSION_CORTA,
           'ri-id-instancia': localStorage.getItem('deviceId') || ""
         });
-      }
+      // }
     const url = `${this.baseUrl}/${endpoint}`;
     // console.log("POST: ", url);
 
@@ -94,7 +96,7 @@ export class HttpClientService {
           // this.storage.set('offlineMode',false);
           // alert(JSON.stringify(response));
         }
-        console.log(JSON.stringify(response));
+        // console.log(JSON.stringify(response));
         // console.log('Respuesta:', response);
       }),
       catchError(error => {
@@ -112,21 +114,14 @@ export class HttpClientService {
     if (error.name === 'TimeoutError') {
       this.storage.set('offlineMode',true);
     }
-
-    // // Habilito el modo offline
-    // if (error.status > 404) {
-    // alert(error.status);
-
-    //   alert("SETEO OFFLINE TRUE");
-    //   this.storage.set('offlineMode',true);
-    // }
-
     if (error.status === 401) { // UNAUTHORIZED
 
       // Sesion expirada
       console.log("Sesion expirada, redirigiendo al login");
       this.router.navigate(['/landing/']);
       // this.router.navigate(['/landing/'+"expired"]);
+    }
+    else if(error.status === 400){ // BAD REQUEST
     }
     else if(error.status === 404){ // NOT FOUND
 
@@ -141,7 +136,7 @@ export class HttpClientService {
       console.log("SERVER ERROR: mandar a listado para sincronizar");
       this.storage.set('offlineMode',true);
     }else{
-      console.log("ERROR: "+error.status);
+      console.log("HTTP ERROR: "+error.status);
     }
   }
 

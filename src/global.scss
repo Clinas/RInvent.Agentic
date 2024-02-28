@@ -214,8 +214,21 @@ ion-button{
 .landing-button {
   width: 94vw; /* Establece el ancho al 50% del ancho de la ventana */
   height: 21vh; /* Establece la altura al 50% de la altura de la ventana */
-  font-size: 28px;
+  font-size: 25px;
   --border-radius: 15px;
 }
+
+.custom-label-select-tags{
+  width: 40%;
+  max-width: 40%;
+  flex-basis: 40%;
+}
+
+.custom-select-tags{
+  width: 60%;
+  max-width: 60%;
+  flex-basis: 60%;
+}
+
 
 
