@@ -32,7 +32,7 @@ export class HttpClientService {
 
   // GET CON JWS
   get(endpoint: string, params: string='', useNgrok = false): Observable<any> {
-    let operator = JSON.parse(localStorage.getItem('operator') || "");
+    // let operator = JSON.parse(localStorage.getItem('operator') || "");
     let headers = new HttpHeaders({});
       // if(useNgrok){
       //   headers = new HttpHeaders({
@@ -43,9 +43,10 @@ export class HttpClientService {
       //       'ri-id-instancia': localStorage.getItem('deviceId') || ""
       //       });
       // }else{
+        // 'Authorization': "Bearer "+operator.token,
+
         headers = new HttpHeaders({
           'accept': '*/*',
-          'Authorization': "Bearer "+operator.token,
           'ri-app-version':  Versiones.VERSION_CORTA,
           'ri-id-instancia': localStorage.getItem('deviceId') || ""
         });
@@ -69,7 +70,7 @@ export class HttpClientService {
   post(endpoint: string, data: any, component = "", useNgrok = false): Observable<any> {
     // console.log(JSON.stringify(data));
     
-    let operator = JSON.parse(localStorage.getItem('operator') || "");
+    // let operator = JSON.parse(localStorage.getItem('operator') || "");
     let headers = new HttpHeaders({});
       // if(useNgrok){
       //   headers = new HttpHeaders({
@@ -80,9 +81,10 @@ export class HttpClientService {
       //       'ri-id-instancia': localStorage.getItem('deviceId') || ""
       //       });
       // }else{
+        // 'Authorization': "Bearer "+operator.token,
+
         headers = new HttpHeaders({
           'accept': '*/*',
-          'Authorization': "Bearer "+operator.token,
           'ri-app-version':  Versiones.VERSION_CORTA,
           'ri-id-instancia': localStorage.getItem('deviceId') || ""
         });
