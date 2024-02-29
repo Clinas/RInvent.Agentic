@@ -397,7 +397,8 @@ export class ScanReportsPage implements OnInit {
 
   checkSyncStatus(){
       // Habilito el checbox para filtrar sucess o errores si tengo escaneos para el filtro seleccionado
-      if(this.totalScansError  + this.totalScansSuccess > 0){
+      // if(this.totalScansError  + this.totalScansSuccess > 0){
+        if(this.totalScansError > 0){
         this.syncDisabled = false;
       }else{
         this.syncDisabled = true;

@@ -39,6 +39,7 @@ export class LocalStorageService {
     }
     localStorage.setItem(object, JSON.stringify(obj));
     // console.log(JSON.parse(JSON.stringify(localStorage.getItem(object))));
+    // alert(JSON.parse(JSON.stringify(localStorage.getItem(object))));
   }
 
   // Traigo los datos del objeto

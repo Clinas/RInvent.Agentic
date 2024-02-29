@@ -61,8 +61,9 @@ export class BarcodeScanningPage implements OnInit {
     // TODO: definir path de retorno dependiendo de que parametros recibs (si es vacio deberia volver al home y no al scanner)
     if(this.activatedRoute.snapshot.paramMap.get('scanDate')){
       this.scanDate = this.activatedRoute.snapshot.paramMap.get('scanDate') || "";
-      this.scanDateUnformatted = this.activatedRoute.snapshot.paramMap.get('scanDateUnformatted') || "";
       this.selectedCId = this.activatedRoute.snapshot.paramMap.get('selectedCId') || "";
+
+      this.scanDateUnformatted = this.activatedRoute.snapshot.paramMap.get('scanDateUnformatted') || "";
       this.selectedCDenom = this.activatedRoute.snapshot.paramMap.get('selectedCDenom') || "";
       this.offlineMode = this.activatedRoute.snapshot.paramMap.get('offlineMode') || false;
       this.scansList = this.activatedRoute.snapshot.paramMap.get('scansList') || false;

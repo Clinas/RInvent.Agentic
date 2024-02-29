@@ -73,7 +73,8 @@
       </ion-list>
 
       <ion-list id="listScansSuccess" *ngIf="!filterError">
-        <ion-item *ngFor="let detalle of detailSuccess"  [color]="detalle.art_denom == '' ? 'warning' : 'success'">
+        <ion-item *ngFor="let detalle of detailSuccess"  color="success">
+          <!-- <ion-item *ngFor="let detalle of detailSuccess"  [color]="detalle.art_denom == '' ? 'warning' : 'success'"> -->
           <ion-grid>
             <ion-row size="12">
               <ion-col size="4">

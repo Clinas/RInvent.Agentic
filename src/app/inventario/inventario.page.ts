@@ -55,6 +55,7 @@ export class InventarioPage implements OnInit {
   actualProcessTag: string = "";
   scannedArtDenom : string = "S/D" ;
   scannedArtCodigo : string = "";
+  scannedArtResult : string = "";
   scannedProNumber: number = 0;
   scannedProItem: number = 0;
   scannedProKilos: number = 0;
@@ -122,17 +123,27 @@ export class InventarioPage implements OnInit {
       this.menuCtrl.enable(true, 'start'); 
       
       // Seteo la fecha al dia de hoy por defecto
-      this.scanDate =  new Date(new Date().setDate(new Date().getDate())).toISOString(); 
-      this.setScanDate();
+      if(!this.activatedRoute.snapshot.paramMap.get('scanDate')){
+        this.scanDate =  new Date(new Date().setDate(new Date().getDate())).toISOString(); 
+        this.setScanDate();
+      }
+     
       this.refreshModel();
     }, 250);
 
     if(this.activatedRoute.snapshot.paramMap.get('scannedCode')){
       this.codeText = this.activatedRoute.snapshot.paramMap.get('scannedCode');
+      this.scanDate = this.activatedRoute.snapshot.paramMap.get('scanDate')
+      this.selectedCId = parseInt(this.activatedRoute.snapshot.paramMap.get('selectedCId')||'');
+      setTimeout(()=>{
+        this.refreshModel();
+      }, 250)
       this.getCodeData();
     }
 
+    // TEST-SACAR
     // this.localStorageService.clearObjectData(this.storageObj);
+    ////
 
     this.actualProcess = localStorage.getItem("actualProcess") || "";
     this.actualProcessTag = localStorage.getItem("actualProcessTag") || "";
@@ -170,12 +181,12 @@ export class InventarioPage implements OnInit {
   }
 
   // Metodo para ir a la pantalla del scanner usando el router
-  goToScanner() {
-    this.router.navigate(['/scanner', this.scanDate, this.formattedDate, this.selectedCId, this.selectedCDenom, this.offlineMode]);
-  }
+  // goToScanner() {
+  //   this.router.navigate(['/scanner', this.scanDate, this.formattedDate, this.selectedCId, this.selectedCDenom, this.offlineMode]);
+  // }
 
   goToCameraScanner(){
-      this.router.navigate(['/barcode-scanning']);
+      this.router.navigate(['/barcode-scanning/',this.scanDate,this.selectedCId]);
   }
 
   // Metodo para ir a la pantalla de reporte del scanner usando el router
@@ -214,6 +225,8 @@ export class InventarioPage implements OnInit {
   //   this.alertService.presentGenericAlert('Ha ocurrido un error al obtener los parametros iniciales de configuración, la aplicación puede dejar de funcionar.');
   //   }
   // }
+
+  
 
   isNumber(string: string): boolean {
     // Usa una expresión regular para verificar que la cadena contenga solo dígitos
@@ -254,7 +267,7 @@ export class InventarioPage implements OnInit {
       this.scannedResult = this.codeText;
       this.codeInfo.art_denom = "Producto agregado al listado a sincronizar";
       this.prodExiste = true;
-    this.resolvingScan = false;
+      this.resolvingScan = false;
 
 
       let inventarioData = {
@@ -304,6 +317,8 @@ export class InventarioPage implements OnInit {
     this.resolvingScan = false;
     if(res.pro_numero != ""){
 
+      // alert(JSON.stringify(res));
+
         this.codeInfo = res;
         this.prodExiste = true;
 
@@ -311,6 +326,7 @@ export class InventarioPage implements OnInit {
         // Genero datos para el post a inventario
         this.scannedArtDenom = res.art_denom;
         this.scannedArtCodigo = this.scannedResult; // Para mostrarlo en la tarjeta de resultado
+        // this.scannedArtResult = this.scannedResult; // Para mostrarlo en la tarjeta de resultado
         this.scannedProKilos= res.pro_kilos;
         this.scannedProNumber = res.pro_numero;
         this.scannedProItem = res.pro_item;
@@ -347,6 +363,7 @@ export class InventarioPage implements OnInit {
     // alert(JSON.stringify(error));
     this.scannedResult = this.codeText;
     this.codeInfo.art_denom = "El producto no fue encontrado";
+    this.scannedArtResult = "";
 
       // Este caso solamente aplica para un error 404, el resto de los errores el servicio HTTP pone el 
       // offlineMode en true y lo resuelve antes de hacer el get
@@ -386,7 +403,7 @@ export class InventarioPage implements OnInit {
       }
     };
 
-    console.log(JSON.stringify(postData));
+    // console.log(JSON.stringify(postData));
     this.httpC.post(Uris.URI_INVENTARIO, postData)
     .pipe(
       finalize(() => {
@@ -394,10 +411,14 @@ export class InventarioPage implements OnInit {
       })
     )
     .subscribe( res => {
+      this.scannedArtResult = "";
       if(res.ok === false){
         // console.log(res.alertas[0]);
-      this.codeInfo.art_denom += "( "+ res.alertas[0] +" )";
+      // this.codeInfo.art_denom += "( "+ res.alertas[0] +" )";
+      this.scannedArtResult = res.alertas[0];
       }
+      this.scannedArtResult = res.resultado;
+
         this.resolvingScan = false;
 
       // TODO:manejo de respuestas (ok, error), en producto duplicados en postman veo bien la respuesta, aca el post no devuelve nada
@@ -470,9 +491,11 @@ export class InventarioPage implements OnInit {
     this.selectedCId = parseInt(event.target.value);
     this.selectedCDenom = this.listadoCamaras.find((camara: { cam_codigo: any; }) => camara.cam_codigo === this.selectedCId);
     this.selectedCDenom =this.selectedCDenom.cam_denom;
-    setTimeout(()=>{
-      this.scanManualSearch.setFocus();
-    }, 500);
+    if(this.lectorMode){
+      setTimeout(()=>{
+        this.scanManualSearch.setFocus();
+      }, 500);
+    }
   }
 
   // Obtengo fecha del calendario para enviarlo a la pantalla de escaneo como parametro y llamo funcion custom de formateo

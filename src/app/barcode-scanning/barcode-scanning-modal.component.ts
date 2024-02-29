@@ -8,7 +8,7 @@ import {
   OnInit,
   ViewChild,
 } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { DialogService } from '@app/core';
 import {
   Barcode,
@@ -97,6 +97,8 @@ export class BarcodeScanningModalComponent
     private readonly ngZone: NgZone,
     private router: Router,
     private navParams: NavParams,
+    private activatedRoute: ActivatedRoute,
+
 
   ) {}
 
@@ -109,8 +111,9 @@ export class BarcodeScanningModalComponent
   public ngAfterViewInit(): void {
 
     this.scanDate =this.navParams.get('scanDate');
-    this.scanDateUnformatted = this.navParams.get('scanDateUnformatted');
     this.selectedCId = this.navParams.get('selectedCId');
+
+    this.scanDateUnformatted = this.navParams.get('scanDateUnformatted');
     this.selectedCDenom = this.navParams.get('selectedCDenom');
     this.offlineMode = this.navParams.get('offlineMode');
     this.scansList = this.navParams.get('scansList');
@@ -214,8 +217,10 @@ export class BarcodeScanningModalComponent
     // if(!this.fromHome){
       // alert("RETURN FROM BARCODE SCANNER TO "+this.returnTo);
       // alert(JSON.stringify(this.scansList));
-      // this.router.navigate([this.returnTo , this.scanDate, this.scanDateUnformatted, this.selectedCId, this.offlineMode, this.scannedCode]);
-      this.router.navigate([this.returnTo ,this.scannedCode]);
+      // this.router.navigate([this.returnTo , this.scanDate, this.scanDateUnformatted, this.selectedCId, this.scannedCode]);
+      // alert("return to :"+this.returnTo+" - Date: "+this.scanDate+"- Camara: "+this.selectedCId)
+      this.router.navigate([this.returnTo ,this.scannedCode, this.scanDate, this.selectedCId]);
+      // this.router.navigate([this.returnTo]);
     // }
     // else{
     //   this.router.navigate([this.returnTo , this.scannedCode]);
