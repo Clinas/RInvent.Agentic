@@ -3,7 +3,7 @@
   <base-config>
     <trust-anchors>
         <certificates src="system"/>
-        <certificates src="@raw/my_ca"/>
+        <certificates src="@raw/ri_ca"/>
     </trust-anchors>
   </base-config>
 </network-security-config>

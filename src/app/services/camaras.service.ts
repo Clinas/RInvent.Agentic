@@ -31,12 +31,11 @@ export class CamarasService {
       localStorage.setItem('localStorageCamaras', JSON.stringify(res));
       return this.generateCamarasList(res);
     } catch (error: any) {
-      // alert('Error al obtener el listado de cámaras desde API, obtengo camaras de local storage');
-      alert(JSON.stringify(error));
-      console.error('Error al obtener el listado de cámaras desde API, obtengo camaras de local storage');
-      this.localStorageCamaras = localStorage.getItem('localStorageCamaras');
-      let localStorageCamaras = JSON.parse(this.localStorageCamaras);
-      return this.generateCamarasList(localStorageCamaras);
+      alert('Error al obtener el listado de cámaras, contacte a un administrador. ERROR: '+ JSON.stringify(error));
+      // console.error('Error al obtener el listado de cámaras desde API, obtengo camaras de local storage');
+      // this.localStorageCamaras = localStorage.getItem('localStorageCamaras');
+      // let localStorageCamaras = JSON.parse(this.localStorageCamaras);
+      // return this.generateCamarasList(localStorageCamaras);
     } 
   }
 

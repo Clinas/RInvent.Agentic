@@ -104,10 +104,10 @@ export class InventarioPage implements OnInit {
 
     // Se ejecuta una vez que termino de inicalizar la pagina, sirve para cuando me voy y vuelvo a la pagina
     async ngAfterViewInit() {
-      if(this.lectorMode) {
-        this.scanManualSearch.setFocus();
-      }
-      this.refreshModel();
+      // if(this.lectorMode) {
+      //   this.scanManualSearch.setFocus();
+      // }
+      // this.refreshModel();
     }
  
     // Para poner el foco en el campo de busqueda al iniciar la app y termina de iniciallizar, no es lo mismo que el ngOnInit()
