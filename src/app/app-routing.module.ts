@@ -75,7 +75,16 @@ const routes: Routes = [
   {
     path: 'inventario/:scannedCode/:scanDate/:selectedCId',
     loadChildren: () => import('./inventario/inventario.module').then( m => m.InventarioPageModule)
+  },
+  {
+    path: 'cambio-camara',
+    loadChildren: () => import('./cambio-camara/cambio-camara.module').then( m => m.CambioCamaraPageModule)
+  },
+  {
+    path: 'cambio-camara/:scannedCode/:selectedCId',
+    loadChildren: () => import('./cambio-camara/cambio-camara.module').then( m => m.CambioCamaraPageModule)
   }
+
 
 
 ];

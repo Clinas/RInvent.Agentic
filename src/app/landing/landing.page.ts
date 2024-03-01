@@ -48,6 +48,13 @@ export class LandingPage implements OnInit {
     this.router.navigate(['/inventario']);
   }
 
+  goToCambioCamara() {
+    localStorage.setItem('actualProcess', 'cambio-camara'); 
+    localStorage.setItem('actualProcessTag',this.utilesService.getTimeStamp().toString());
+    localStorage.setItem('actualProcessDateTime',this.utilesService.getFormattedDate("dd/MM/yyyyTHH:mm")); 
+    this.router.navigate(['/cambio-camara']);
+  }
+
     // Metodo para ir a la pantalla de settings usando el router
     goToSettings() {
       this.menuCtrl.close();

@@ -6,7 +6,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { formatDate } from '@angular/common';
 import { PopoverController } from '@ionic/angular';
 import { AlertService } from '../services/alert.service';
-import { Vibration } from '@awesome-cordova-plugins/vibration/ngx';
+// import { Vibration } from '@awesome-cordova-plugins/vibration/ngx';
 import { finalize } from 'rxjs';
 import { HttpClientService } from '@app/services/htttp-client.service';
 import { Uris } from '@app/utils/uris-app';
@@ -72,7 +72,7 @@ export class InventarioPage implements OnInit {
     private popoverController: PopoverController,
     private cdRef:ChangeDetectorRef,
     private alertService: AlertService,
-    private vibration: Vibration,
+    // private vibration: Vibration,
     private inventarioService: InventarioService,
     private localStorageService: LocalStorageService,
     private utilesService: UtilesService,
@@ -236,13 +236,13 @@ export class InventarioPage implements OnInit {
 
 
     if(this.codeText != ""){
-      this.vibration.vibrate([1001]);
+      // this.vibration.vibrate([1001]);
       this.scannedResult = this.codeText;
     }
     if(!this.isNumber(this.scannedResult)){
       this.resolvingScan = false;
       this.codeInfo.art_denom = "Formato inválido";
-      this.vibration.vibrate([1001,300,1001,300,1001]);
+      // this.vibration.vibrate([1001,300,1001,300,1001]);
       if(this.lectorMode) {
         this.scanManualSearch.setFocus();
       }

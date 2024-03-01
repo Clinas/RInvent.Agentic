@@ -35,12 +35,12 @@
   <ion-grid >
     <ion-row class="ion-align-items-center ion-justify-content-center">
       <ion-col size="12">
-        <ion-button class="landing-button" color="success"  (click)="goToInventario()">Inventario</ion-button>
+        <ion-button class="landing-button" color="success"  (click)="goToInventario()" disabled>Inventario</ion-button>
       </ion-col>
       </ion-row>
       <ion-row>
       <ion-col size="12">
-        <ion-button class="landing-button" class="landing-button" color="light" disabled>Cambio de  cámara</ion-button>
+        <ion-button class="landing-button" class="landing-button" color="light" (click)="goToCambioCamara()">Cambio de  cámara</ion-button>
       </ion-col>
     </ion-row>
     <ion-row class="ion-align-items-center ion-justify-content-center">
