@@ -4,7 +4,6 @@
     <trust-anchors>
         <certificates src="system"/>
         <certificates src="@raw/ri_ca"/>
-        <certificates src="@raw/winnet_ca"/>
     </trust-anchors>
   </base-config>
 </network-security-config>

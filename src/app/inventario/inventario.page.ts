@@ -84,24 +84,11 @@ export class InventarioPage implements OnInit {
 
       // Inicializo el storage
       await this.storage.create();
-      
-      // Obtengo configuraciones desde el local storage 
-      // TODO: analizar si lo necesito
-      // this.getLocalStorageConfig();
-
-      // Limpio los scans de sesion
-      localStorage.removeItem('sessionScans');
-
-      // Guardo configuraciones locales
-      // this.setConfigLocalStorage();
     }
 
        // Acciones a tomar cuando cierro la app
   ngOnDestroy(): void {
   }
-
-
-
 
     // Se ejecuta una vez que termino de inicalizar la pagina, sirve para cuando me voy y vuelvo a la pagina
     async ngAfterViewInit() {
@@ -113,38 +100,7 @@ export class InventarioPage implements OnInit {
  
     // Para poner el foco en el campo de busqueda al iniciar la app y termina de iniciallizar, no es lo mismo que el ngOnInit()
    async ionViewDidEnter() {
-
-    setTimeout(()=>{
-      if(this.lectorMode) {
-        this.scanManualSearch.setFocus();
-      }
-      this.maxCalendarDate =  new Date(new Date().setDate(new Date().getDate())).toISOString();
-      this.minCalendarDate =  new Date(new Date().setMonth(new Date().getMonth()-1)).toISOString();
-      this.menuCtrl.enable(true, 'start'); 
-      
-      // Seteo la fecha al dia de hoy por defecto
-      if(!this.activatedRoute.snapshot.paramMap.get('scanDate')){
-        this.scanDate =  new Date(new Date().setDate(new Date().getDate())).toISOString(); 
-        this.setScanDate();
-      }
-     
-      this.refreshModel();
-    }, 250);
-
-    if(this.activatedRoute.snapshot.paramMap.get('scannedCode')){
-      this.codeText = this.activatedRoute.snapshot.paramMap.get('scannedCode');
-      this.scanDate = this.activatedRoute.snapshot.paramMap.get('scanDate')
-      this.selectedCId = parseInt(this.activatedRoute.snapshot.paramMap.get('selectedCId')||'');
-      setTimeout(()=>{
-        this.refreshModel();
-      }, 250)
-      this.getCodeData();
-    }
-
-    // TEST-SACAR
-    // this.localStorageService.clearObjectData(this.storageObj);
-    ////
-
+    this.listadoCamaras = await this.camarasService.getCamaras();
     this.actualProcess = localStorage.getItem("actualProcess") || "";
     this.actualProcessTag = localStorage.getItem("actualProcessTag") || "";
     this.actualProcessDateTime = localStorage.getItem("actualProcessDateTime") || "";
@@ -152,10 +108,45 @@ export class InventarioPage implements OnInit {
     this.colectoraMode = await this.storage.get('colectoraMode')? true : false;
     this.lectorMode = await this.storage.get('lectorMode')? true : false ;
     this.errorsToday =  this.localStorageService.getScansQttyByObjStatusDate(this.storageObj);
+
+    setTimeout(()=>{
+      this.maxCalendarDate =  new Date(new Date().setDate(new Date().getDate())).toISOString();
+      this.minCalendarDate =  new Date(new Date().setMonth(new Date().getMonth()-1)).toISOString();
+      this.scanDate =  new Date(new Date().setDate(new Date().getDate())).toISOString(); 
+
+      // Seteo la fecha al dia de hoy por defecto
+      if(this.activatedRoute.snapshot.paramMap.get('scanDate')){
+        this.scanDate = this.activatedRoute.snapshot.paramMap.get('scanDate');
+      }
+
+      this.setScanDate();
+      this.refreshModel();
+    }, 250);
+
+    if(this.activatedRoute.snapshot.paramMap.get('scannedCode')){
+      this.codeText = this.activatedRoute.snapshot.paramMap.get('scannedCode');
+      this.selectedCId = parseInt(this.activatedRoute.snapshot.paramMap.get('selectedCId')||'');
+
+      // Cuando vuelve de la camara tengo que darle un delay
+      setTimeout(()=>{
+        this.getCodeData();
+        this.refreshModel();
+      }, 250)
+    }
+
+    // TEST-SACAR
+    // this.localStorageService.clearObjectData(this.storageObj);
+    ////
+
+
     // alert(this.errorsToday);
-    this.listadoCamaras = await this.camarasService.getCamaras();
     // alert(JSON.stringify(this.listadoCamaras));
     // this.listadoCamaras = JSON.parse('[{"cam_codigo":3,"cam_denom":"Cámara  3"},{"cam_codigo":0,"cam_denom":"Camara 0 Consumo"},{"cam_codigo":11,"cam_denom":"Cámara 11"},{"cam_codigo":12,"cam_denom":"Cámara 12"},{"cam_codigo":13,"cam_denom":"Cámara 13"},{"cam_codigo":14,"cam_denom":"Cámara 14"},{"cam_codigo":15,"cam_denom":"Cámara 15"},{"cam_codigo":16,"cam_denom":"Cámara 16"},{"cam_codigo":17,"cam_denom":"Cámara 17"},{"cam_codigo":18,"cam_denom":"Cámara 18"},{"cam_codigo":19,"cam_denom":"Cámara 19"},{"cam_codigo":20,"cam_denom":"Cámara 20"},{"cam_codigo":21,"cam_denom":"Cámara 21"},{"cam_codigo":22,"cam_denom":"Cámara 22"},{"cam_codigo":4,"cam_denom":"Cámara 4"},{"cam_codigo":5,"cam_denom":"Cámara 5"},{"cam_codigo":6,"cam_denom":"Cámara 6"},{"cam_codigo":7,"cam_denom":"Cámara 7 "},{"cam_codigo":9,"cam_denom":"Cámara 9"}]');
+    setTimeout(()=>{
+      if(this.lectorMode) {
+        this.scanManualSearch.setFocus();
+      }
+    }, 250);
 
   }
 
@@ -238,7 +229,6 @@ export class InventarioPage implements OnInit {
   async getCodeData(){
     // alert(await this.storage.get("offlineMode"));
 
-   
 
     this.codeInfo.art_denom = "S/D";
     this.prodExiste = false;
@@ -381,8 +371,11 @@ export class InventarioPage implements OnInit {
       //   }
       // };
 
+
       setTimeout(()=>{
-        this.scanManualSearch.setFocus();
+        if(this.lectorMode){
+          this.scanManualSearch.setFocus();
+        }
       },250);
 
       // this.inventarioService.addStorageData(this.actualProcessTag,this.actualProcessDateTime,inventarioData);
@@ -435,56 +428,6 @@ export class InventarioPage implements OnInit {
     if(this.lectorMode) this.scanManualSearch.setFocus();
     this.refreshModel();
 }
-
-
-
-  // Metodo para calcular los escaneos hechos fuera de linea
-  // calcOutOfSync(){
-    
-  //   // Obtengo los escaneos del local storage para la sesion activa
-  //   this.sessionScans =  JSON.parse(localStorage.getItem("sessionScansObj") || '[]');
-  //   this.sessionScans.forEach((code: any) => {
-  //   });
-
-  //   // Almaceno los scans de la sesion con los scan generales
-  //   this.allScans =  JSON.parse(localStorage.getItem("allScans") || '[]');
-  //   this.sessionScans.forEach((code: any) => {
-  //     this.allScans.push(code);
-  //   });
-  //   localStorage.setItem("allScans",JSON.stringify(this.allScans));
-  //   localStorage.removeItem("sessionScansObj");
-
-  //   // Valido cantidad de escaneos pendientes para el color del badge
-  //   this.outOfSyncProducts = this.getErrorScansQtty();
-  //   this.syncedProducts = this.getSyncedScansQtty();
-  //   if(this.outOfSyncProducts >0){
-  //     this.outOfSyncBadgeColor = "danger";
-  //   }else{
-  //     this.outOfSyncBadgeColor = "success";
-  //   }
-  // }
-
-
-  // // REHACER ESTOS METODOS EN BASE AL OBJETO NUEVO "inventarioObj" que maneja bandera "processed"
-  // getErrorScansQtty(){
-  //   let qtty = 0;
-  //   this.allScans.forEach((element: any) => {
-  //     if(element.status == "danger"){
-  //       qtty ++;
-  //     }
-  //   });
-  //   return qtty;
-  // }
-
-  // getSyncedScansQtty(){
-  //   let qtty = 0;
-  //   this.allScans.forEach((element: any) => {
-  //     if(element.status == "success"){
-  //       qtty ++;
-  //     }
-  //   });
-  //   return qtty;
-  // }
 
   // Obtengo denominacion de la camara para enviarlo a la pantalla de escaneo como parametro
   setCamaraSelected(event: any) {

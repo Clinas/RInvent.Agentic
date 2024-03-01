@@ -86,7 +86,7 @@ export class ScanReportsPage implements OnInit {
 
   generateSuccessErrorBadges(){
 
-      // Cuento los errores
+    // Cuento los errores
       this.filteredObjError.forEach((obj: { total: number; detalles: any }) => {
         obj.detalles.forEach((element: any) => {
           let fecha = element.detalle.inv_fecha.split("T")

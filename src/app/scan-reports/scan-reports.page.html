@@ -42,10 +42,10 @@
       
       <ion-grid>
         <ion-row size="12">
-          <ion-col size="4">
+          <ion-col size="5">
            FECHA INV.
           </ion-col>
-          <ion-col size="5">
+          <ion-col size="4">
             CÓDIGO
           </ion-col>
           <ion-col size="3">
@@ -58,10 +58,10 @@
             <ion-item *ngFor="let detalle of detailError" color="danger">
             <ion-grid>
             <ion-row size="12">
-              <ion-col size="4">
+              <ion-col size="5">
                 {{ detalle.inv_fecha }}
               </ion-col>
-              <ion-col size="6">
+              <ion-col size="5">
                 {{ detalle.numeroScanner}}
               </ion-col>
               <ion-col size="2">
@@ -77,10 +77,10 @@
           <!-- <ion-item *ngFor="let detalle of detailSuccess"  [color]="detalle.art_denom == '' ? 'warning' : 'success'"> -->
           <ion-grid>
             <ion-row size="12">
-              <ion-col size="4">
+              <ion-col size="5">
                 {{ detalle.inv_fecha }}
               </ion-col>
-              <ion-col size="6">
+              <ion-col size="5">
                 {{ detalle.numeroScanner}}
               </ion-col>
               <ion-col size="2">
