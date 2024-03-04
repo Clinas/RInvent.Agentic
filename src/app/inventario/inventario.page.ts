@@ -194,41 +194,13 @@ export class InventarioPage implements OnInit {
       navigator.app.exitApp();
     }
 
-  // Inicializo configuraciones del local storage
-  // async setConfigLocalStorage (){
-  //   try {
-  //   this.storage.set("useWifi", true);
-  //   this.storage.set("useMobile", true);
-  //   } catch (error) {
-  //   this.alertService.presentGenericAlert('Ha ocurrido un error al almacenar los parametros iniciales de configuración, la aplicación puede dejar de funcionar.');
-  //   }
-  // }
-
-  // Obtengo configuraciones del local storage
-  // TODO: metodos para manejar configuraciones en el local storage
-  // async getLocalStorageConfig (){
-  //   try {
-  //     this.colectoraMode = await this.storage.get('colectoraMode')? true : false;
-  //     this.lectorMode = await this.storage.get('lectorMode')? true : false ;
-  //     this.offlineMode = await this.storage.get('offlineMode')? true : false;
-
-  //   } catch (error) {
-  //   this.alertService.presentGenericAlert('Ha ocurrido un error al obtener los parametros iniciales de configuración, la aplicación puede dejar de funcionar.');
-  //   }
-  // }
-
-  
-
   isNumber(string: string): boolean {
     // Usa una expresión regular para verificar que la cadena contenga solo dígitos
     const regex = /^[0-9]+$/;
     return regex.test(string);
   }
 
-  // 90602628000
   async getCodeData(){
-    // alert(await this.storage.get("offlineMode"));
-
 
     this.codeInfo.art_denom = "S/D";
     this.prodExiste = false;
@@ -312,7 +284,6 @@ export class InventarioPage implements OnInit {
         this.codeInfo = res;
         this.prodExiste = true;
 
-
         // Genero datos para el post a inventario
         this.scannedArtDenom = res.art_denom;
         this.scannedArtCodigo = this.scannedResult; // Para mostrarlo en la tarjeta de resultado
@@ -320,8 +291,6 @@ export class InventarioPage implements OnInit {
         this.scannedProKilos= res.pro_kilos;
         this.scannedProNumber = res.pro_numero;
         this.scannedProItem = res.pro_item;
-
-
         let inventarioData = {
           "procesado": true,
           "resultado": "",
@@ -349,8 +318,6 @@ export class InventarioPage implements OnInit {
     (error: HttpErrorResponse) => {
 
     this.resolvingScan = false;
-    // alert("ERROR GET");
-    // alert(JSON.stringify(error));
     this.scannedResult = this.codeText;
     this.codeInfo.art_denom = "El producto no fue encontrado";
     this.scannedArtResult = "";
@@ -370,15 +337,11 @@ export class InventarioPage implements OnInit {
       //     "pro_item": 0
       //   }
       // };
-
-
       setTimeout(()=>{
         if(this.lectorMode){
           this.scanManualSearch.setFocus();
         }
       },250);
-
-      // this.inventarioService.addStorageData(this.actualProcessTag,this.actualProcessDateTime,inventarioData);
     });
   }
 
@@ -395,8 +358,6 @@ export class InventarioPage implements OnInit {
         "pro_kilos": this.scannedProKilos
       }
     };
-
-    // console.log(JSON.stringify(postData));
     this.httpC.post(Uris.URI_INVENTARIO, postData)
     .pipe(
       finalize(() => {
@@ -406,13 +367,10 @@ export class InventarioPage implements OnInit {
     .subscribe( res => {
       this.scannedArtResult = "";
       if(res.ok === false){
-        // console.log(res.alertas[0]);
-      // this.codeInfo.art_denom += "( "+ res.alertas[0] +" )";
-      this.scannedArtResult = res.alertas[0];
+        this.scannedArtResult = res.alertas[0];
       }
       this.scannedArtResult = res.resultado;
-
-        this.resolvingScan = false;
+      this.resolvingScan = false;
 
       // TODO:manejo de respuestas (ok, error), en producto duplicados en postman veo bien la respuesta, aca el post no devuelve nada
     },

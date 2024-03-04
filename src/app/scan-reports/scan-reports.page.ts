@@ -63,15 +63,11 @@ export class ScanReportsPage implements OnInit {
     // Traigo las URI para la api
     this.uriGETEscaneos = localStorage.getItem('uriGETEscaneos') || ""; 
     this.uriPOSTInventariosInsertar = localStorage.getItem('uriPOSTInventariosInsertar') || ""; 
-
-    // alert(localStorage.getItem("allScans"));
   }
 
   ionViewWillEnter(){
     this.storageObj = this.activatedRoute.snapshot.paramMap.get('storageObj') || "";
-    // this.datesAndTags = this.localStorageService.getObjectTagAndDates(this.storageObj);
     this.datesAndTags = this.localStorageService.getObjectTagAndDateTime(this.storageObj);
-
   }
 
   async ionViewDidEnter(){
@@ -120,11 +116,6 @@ export class ScanReportsPage implements OnInit {
         });
       this.totalScansSuccess +=  obj.total;
     });
-
-    // console.log(this.detailSuccess);
-
-    // console.log(this.detailSuccess);
-
     if(this.totalScansError == 0){
       this.filterError = false;
     }else{
@@ -182,7 +173,6 @@ export class ScanReportsPage implements OnInit {
               this.syncTags();
             }else if(this.actualProcess == 'cambio-camara') {
               this.actualURI = Uris.URI_MASIVO_CAMARA;
-
               this.syncTagsPut();
             }
           }
@@ -195,10 +185,6 @@ export class ScanReportsPage implements OnInit {
 
   // FIN POPUPS
   
-  viewErrorDetail(){
-    //this.presentAlertTest();
-  }
-
   goToOrigin() {
     switch (this.storageObj) {
       case 'camaraObj':
@@ -227,7 +213,6 @@ export class ScanReportsPage implements OnInit {
     (error: HttpErrorResponse) => {
 
       // TODO: Borro si falla tambien (Ver si queda de esta forma o si se hacec un log de errores)
-      // this.removeProdFromNotSync(postData);
       if(error.status !=500){
 
       }else{
@@ -239,9 +224,6 @@ export class ScanReportsPage implements OnInit {
   }
 
   async syncTags(){
-
-    // console.log(JSON.stringify(this.allScansByTag[0])); return;
-
     this.httpC.post(this.actualURI, this.allScansByTag[0])
     .pipe(
       finalize(() => {
@@ -274,17 +256,11 @@ export class ScanReportsPage implements OnInit {
     this.totalScansSuccess = 0;
     this.filteredObjError = [];
     this.filteredObjSuccess = [];
-    // this.filteredObjError = this.localStorageService.filterObjectByProcessedByDate(this.storageObj,false, this.selectedDateAndTag);
-    // this.filteredObjSuccess = this.localStorageService.filterObjectByProcessedByDate(this.storageObj, true,this.selectedDateAndTag);
     this.filteredObjError = this.localStorageService.filterObjectByProcessedByDateTime(this.storageObj,false, this.selectedDateAndTag);
     this.filteredObjSuccess = this.localStorageService.filterObjectByProcessedByDateTime(this.storageObj, true,this.selectedDateAndTag);
     this.generateSuccessErrorBadges();
     this.checkSyncStatus();
-
-
     this.refreshModel();
-    
-    // alert(this.selectedDateAndTag);
   }
 
   checkSyncStatus(){
@@ -295,23 +271,7 @@ export class ScanReportsPage implements OnInit {
       }else{
         this.syncDisabled = true;
       }
-
   }
-
-  // removeProdFromNotSync(prod: any){
-  //   for (let i = 0; i < this.allScans.length; i++) {
-  //     // alert(JSON.stringify(prod));
-  //     // alert(JSON.stringify(this.allScans));
-  //     if(this.allScans[i].scannedResult == prod.scannedResult && this.allScans[i].scanDate == prod.selectedDate 
-  //                                                                                             && this.allScans[i].selectedCId == prod.inv_camara){
-  //       this.allScans.splice(i, 1);
-  //     }
-  //   }
-  //   localStorage.setItem("allScans",JSON.stringify(this.allScans));
-  //   this.syncDisabled = true;
-  //   // this.generateList();
-  //   this.refreshModel();
-  // }
 
   filterScans(checkStatus: any){
     this.filterError = checkStatus.detail.checked;
