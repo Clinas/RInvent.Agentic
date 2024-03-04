@@ -1,3 +1,5 @@
+import { Storage } from '@ionic/storage-angular';
+
 import {
   AfterViewInit,
   Component,
@@ -67,6 +69,7 @@ import { NavParams } from '@ionic/angular';
     `,
   ],
 })
+
 export class BarcodeScanningModalComponent
   implements OnInit, AfterViewInit, OnDestroy
 {
@@ -82,7 +85,7 @@ export class BarcodeScanningModalComponent
 
   // Seteo codigo escaneado y a que pagina retorna ese codigo
   scannedCode : string = "";
-  returnTo: string = "/inventario/";
+  returnTo: string = "";
   selectedCId: any;
   selectedCDenom: any;
   scanDate: any;
@@ -98,8 +101,7 @@ export class BarcodeScanningModalComponent
     private router: Router,
     private navParams: NavParams,
     private activatedRoute: ActivatedRoute,
-
-
+    private storage: Storage,
   ) {}
 
   public ngOnInit(): void {
@@ -113,14 +115,16 @@ export class BarcodeScanningModalComponent
     this.scanDate =this.navParams.get('scanDate');
     this.selectedCId = this.navParams.get('selectedCId');
 
-    this.scanDateUnformatted = this.navParams.get('scanDateUnformatted');
-    this.selectedCDenom = this.navParams.get('selectedCDenom');
-    this.offlineMode = this.navParams.get('offlineMode');
-    this.scansList = this.navParams.get('scansList');
-    this.scansListObj = this.navParams.get('scansListObj');
-    this.fromHome = this.navParams.get('fromHome');
+    // this.scanDateUnformatted = this.navParams.get('scanDateUnformatted');
+    // this.selectedCDenom = this.navParams.get('selectedCDenom');
+    // this.offlineMode = this.navParams.get('offlineMode');
+    // this.scansList = this.navParams.get('scansList');
+    // this.scansListObj = this.navParams.get('scansListObj');
+    // this.fromHome = this.navParams.get('fromHome');
 
-    if(this.fromHome) this.returnTo = '/inventario/'
+    // if(this.fromHome) this.returnTo = '/inventario/'
+
+
 
     setTimeout(() => {
       this.startScan();
@@ -214,18 +218,13 @@ export class BarcodeScanningModalComponent
     document.querySelector('body')?.classList.remove('barcode-scanning-active');
 
     await BarcodeScanner.stopScan();
-    // if(!this.fromHome){
-      // alert("RETURN FROM BARCODE SCANNER TO "+this.returnTo);
-      // alert(JSON.stringify(this.scansList));
-      // this.router.navigate([this.returnTo , this.scanDate, this.scanDateUnformatted, this.selectedCId, this.scannedCode]);
-      // alert("return to :"+this.returnTo+" - Date: "+this.scanDate+"- Camara: "+this.selectedCId)
-      this.router.navigate([this.returnTo ,this.scannedCode, this.scanDate, this.selectedCId]);
-      // this.router.navigate([this.returnTo]);
-    // }
-    // else{
-    //   this.router.navigate([this.returnTo , this.scannedCode]);
-    //   // this.router.navigate([this.returnTo]);
-    // }
-
+      let returnTo = await localStorage.getItem('actualProcess') || ""; 
+      switch (returnTo) {
+        case "cambio-camara":
+          this.router.navigate(["cambio-camara/" ,this.scannedCode, this.selectedCId]);
+          break;
+        default:
+          break;
+      }
   }
 }
