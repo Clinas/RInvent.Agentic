@@ -7,7 +7,7 @@ import { formatDate } from '@angular/common';
 import { PopoverController } from '@ionic/angular';
 import { AlertService } from '../services/alert.service';
 import { Vibration } from '@awesome-cordova-plugins/vibration/ngx';
-import { finalize } from 'rxjs';
+import { finalize, scan } from 'rxjs';
 import { HttpClientService } from '@app/services/htttp-client.service';
 import { Uris } from '@app/utils/uris-app';
 import { CamarasService } from '@app/services/camaras.service';
@@ -269,7 +269,7 @@ export class AsignacionMarcaPage implements OnInit {
           "pro_kilos": 0,
           "pro_numero": 0,
           "pro_item": 0,
-          "marca": this.marca
+          "pro_marca": this.marca
         }
       };
 
@@ -332,7 +332,7 @@ export class AsignacionMarcaPage implements OnInit {
             "pro_kilos": this.scannedProKilos,
             "pro_numero": this.scannedProNumber,
             "pro_item": this.scannedProItem,
-            "marca": this.marca
+            "pro_marca": this.marca
           }
         };
         this.marcaService.addStorageData(this.actualProcessTag,this.actualProcessDateTime,inventarioData);
@@ -384,7 +384,7 @@ export class AsignacionMarcaPage implements OnInit {
 
   insertarMarca(){
 
-    let postData = {
+    let putData = {
       "procesado": false,
       "resultado": "",
       "detalle": {
@@ -393,12 +393,12 @@ export class AsignacionMarcaPage implements OnInit {
         "inv_camara": this.selectedCId,
         "art_denom": this.scannedArtDenom,
         "pro_kilos": this.scannedProKilos,
-        "marca": this.marca
+        "pro_marca": this.marca
       }
     };
 
-    // console.log(JSON.stringify(postData));
-    this.httpC.post(Uris.URI_MARCA, postData)
+    // console.log(JSON.stringify(putData));
+    this.httpC.put(Uris.URI_MARCA, putData)
     .pipe(
       finalize(() => {
 

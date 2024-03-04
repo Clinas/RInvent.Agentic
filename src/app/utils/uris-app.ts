@@ -10,4 +10,5 @@ export class Uris {
     public static readonly URI_INVENTARIO_CONSULTAR: string  = "inventarios/consulta";
     public static readonly URI_MARCA: string  = "productos/marca";
     public static readonly URI_MASIVO_MARCA: string  = "productos/masivoMarca";
+    public static readonly URI_MASIVO_CAMARA: string  = "productos/masivoCamara";
 }
