@@ -92,6 +92,7 @@ export class ScanReportsPage implements OnInit {
 
     // Cuento los errores
       this.filteredObjError.forEach((obj: { total: number; detalles: any }) => {
+  
         obj.detalles.forEach((element: any) => {
 
           // La fecha existe solo para inventario y cambio de camara
@@ -200,8 +201,8 @@ export class ScanReportsPage implements OnInit {
 
   goToOrigin() {
     switch (this.storageObj) {
-      case 'marcaObj':
-        this.router.navigate(['/asignacion-marca/']);
+      case 'camaraObj':
+        this.router.navigate(['/cambio-camara/']);
         break;
       default:
         break;
