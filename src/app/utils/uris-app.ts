@@ -8,4 +8,6 @@ export class Uris {
     public static readonly URI_INVENTARIO_INSERTAR_MASIVO: string  = "inventarios/insertar-masivo";
     public static readonly URI_INVENTARIO_INSERTAR_MASIVO_LOTES: string  = "inventarios/insertar-masivo-lotes";
     public static readonly URI_INVENTARIO_CONSULTAR: string  = "inventarios/consulta";
+    public static readonly URI_MARCA: string  = "productos/marca";
+    public static readonly URI_MASIVO_MARCA: string  = "productos/masivoMarca";
 }

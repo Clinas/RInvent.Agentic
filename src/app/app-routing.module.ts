@@ -65,6 +65,10 @@ const routes: Routes = [
     loadChildren: () => import('./barcode-scanning/barcode-scanning.module').then(m => m.BarcodeScanningModule)
   },
   {
+    path: 'barcode-scanning/:marca',
+    loadChildren: () => import('./barcode-scanning/barcode-scanning.module').then(m => m.BarcodeScanningModule)
+  },
+  {
     path: 'landing',
     loadChildren: () => import('./landing/landing.module').then( m => m.LandingPageModule)
   },
@@ -75,7 +79,16 @@ const routes: Routes = [
   {
     path: 'inventario/:scannedCode/:scanDate/:selectedCId',
     loadChildren: () => import('./inventario/inventario.module').then( m => m.InventarioPageModule)
+  },
+  {
+    path: 'asignacion-marca',
+    loadChildren: () => import('./asignacion-marca/asignacion-marca.module').then( m => m.AsignacionMarcaPageModule)
+  },
+  {
+    path: 'asignacion-marca/:scannedCode/:marca',
+    loadChildren: () => import('./asignacion-marca/asignacion-marca.module').then( m => m.AsignacionMarcaPageModule)
   }
+
 
 
 ];
