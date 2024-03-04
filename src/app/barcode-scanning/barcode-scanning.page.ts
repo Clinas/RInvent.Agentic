@@ -137,41 +137,4 @@ export class BarcodeScanningPage implements OnInit {
     });
   }
 
-  // public async readBarcodeFromImage(): Promise<void> {
-  //   const { files } = await FilePicker.pickImages({ multiple: false });
-  //   const path = files[0]?.path;
-  //   if (!path) {
-  //     return;
-  //   }
-  //   const formats = this.formGroup.get('formats')?.value || [];
-  //   const { barcodes } = await BarcodeScanner.readBarcodesFromImage({
-  //     path,
-  //     formats,
-  //   });
-  //   this.barcodes = barcodes;
-  // }
-
-  // public async scan(): Promise<void> {
-  //   const formats = this.formGroup.get('formats')?.value || [];
-  //   const { barcodes } = await BarcodeScanner.scan({
-  //     formats,
-  //   });
-  //   this.barcodes = barcodes;
-  // }
-
-  // public async openSettings(): Promise<void> {
-  //   await BarcodeScanner.openSettings();
-  // }
-
-  // public async installGoogleBarcodeScannerModule(): Promise<void> {
-  //   await BarcodeScanner.installGoogleBarcodeScannerModule();
-  // }
-
-  // public async requestPermissions(): Promise<void> {
-  //   await BarcodeScanner.requestPermissions();
-  // }
-
-  // public openOnGithub(): void {
-  //   window.open(this.GH_URL, '_blank');
-  // }
 }
