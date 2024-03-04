@@ -35,7 +35,7 @@
   <ion-grid >
     <ion-row class="ion-align-items-center ion-justify-content-center">
       <ion-col size="12">
-        <ion-button class="landing-button" color="success"  (click)="goToInventario()">Inventario</ion-button>
+        <ion-button class="landing-button" color="success"  disabled>Inventario</ion-button>
       </ion-col>
       </ion-row>
       <ion-row>
@@ -45,7 +45,7 @@
     </ion-row>
     <ion-row class="ion-align-items-center ion-justify-content-center">
       <ion-col size="12">
-        <ion-button class="landing-button" class="landing-button" color="dark" disabled>Asignación de marca</ion-button>
+        <ion-button class="landing-button" class="landing-button" (click)="goToAsignacionMarca()"  color="dark">Asignación de marca</ion-button>
       </ion-col>
       </ion-row>
       <ion-row>

@@ -22,6 +22,7 @@ export class BarcodeScanningPage implements OnInit {
   public readonly barcodeFormat = BarcodeFormat;
   public readonly lensFacing = LensFacing;
   selectedCId: any;
+  marca: string = "";
   selectedCDenom: any;
   scanDate: any;
   scanDateUnformatted: any;
@@ -63,14 +64,15 @@ export class BarcodeScanningPage implements OnInit {
       this.scanDate = this.activatedRoute.snapshot.paramMap.get('scanDate') || "";
       this.selectedCId = this.activatedRoute.snapshot.paramMap.get('selectedCId') || "";
 
-      this.scanDateUnformatted = this.activatedRoute.snapshot.paramMap.get('scanDateUnformatted') || "";
-      this.selectedCDenom = this.activatedRoute.snapshot.paramMap.get('selectedCDenom') || "";
-      this.offlineMode = this.activatedRoute.snapshot.paramMap.get('offlineMode') || false;
-      this.scansList = this.activatedRoute.snapshot.paramMap.get('scansList') || false;
-      this.scansListObj = this.activatedRoute.snapshot.paramMap.get('scansListObj') || false;
-      this.fromHome = false;
-    }else{
-      this.fromHome = true;
+      // this.scanDateUnformatted = this.activatedRoute.snapshot.paramMap.get('scanDateUnformatted') || "";
+      // this.selectedCDenom = this.activatedRoute.snapshot.paramMap.get('selectedCDenom') || "";
+      // this.offlineMode = this.activatedRoute.snapshot.paramMap.get('offlineMode') || false;
+      // this.scansList = this.activatedRoute.snapshot.paramMap.get('scansList') || false;
+      // this.scansListObj = this.activatedRoute.snapshot.paramMap.get('scansListObj') || false;
+    }
+
+    if(this.activatedRoute.snapshot.paramMap.get('marca')){
+      this.marca = this.activatedRoute.snapshot.paramMap.get('marca') || "";
     }
 
     setTimeout(() => {
@@ -118,6 +120,7 @@ export class BarcodeScanningPage implements OnInit {
         lensFacing: lensFacing,
         scanDate: this.scanDate,
         scanDateUnformatted: this.scanDateUnformatted,
+        marca: this.marca,
         selectedCId: this.selectedCId,
         selectedCDenom: this.selectedCDenom,
         offlineMode: this.offlineMode,

@@ -35,6 +35,7 @@ export class ScanReportsPage implements OnInit {
   datesAndTags: any;
   selectedDateAndTag: any;
   allScansByTag: any;
+  actualProcess: any;
 
   constructor(
     private router: Router,
@@ -74,6 +75,8 @@ export class ScanReportsPage implements OnInit {
 
   async ionViewDidEnter(){
     this.offlineMode = await this.storage.get("offlineMode");
+    this.actualProcess = localStorage.getItem("actualProcess") || "";
+
     this.selectedDateAndTag = "";
     this.detailError = [];
     this.detailSuccess = [];
@@ -96,7 +99,6 @@ export class ScanReportsPage implements OnInit {
         });
       this.totalScansError +=  obj.total;
     });
-
     // Cuento los success
     this.filteredObjSuccess.forEach((obj: { total: number; detalles: any }) => {
         obj.detalles.forEach((element: any) => {
@@ -223,8 +225,14 @@ export class ScanReportsPage implements OnInit {
     //this.presentAlertTest();
   }
 
-  goToInventario() {
-    this.router.navigate(['/inventario']);
+  goToOrigin() {
+    switch (this.storageObj) {
+      case 'marcaObj':
+        this.router.navigate(['/asignacion-marca/']);
+        break;
+      default:
+        break;
+    }
   }
 
   confirmSyncTags(){

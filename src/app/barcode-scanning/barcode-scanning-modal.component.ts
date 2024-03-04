@@ -82,7 +82,7 @@ export class BarcodeScanningModalComponent
 
   // Seteo codigo escaneado y a que pagina retorna ese codigo
   scannedCode : string = "";
-  returnTo: string = "/inventario/";
+  returnTo: string = "";
   selectedCId: any;
   selectedCDenom: any;
   scanDate: any;
@@ -91,6 +91,7 @@ export class BarcodeScanningModalComponent
   scansList: any;
   scansListObj: any;
   fromHome: boolean = false;
+  marca: string = "";
 
   constructor(
     private readonly dialogService: DialogService,
@@ -110,17 +111,9 @@ export class BarcodeScanningModalComponent
 
   public ngAfterViewInit(): void {
 
-    this.scanDate =this.navParams.get('scanDate');
-    this.selectedCId = this.navParams.get('selectedCId');
-
-    this.scanDateUnformatted = this.navParams.get('scanDateUnformatted');
-    this.selectedCDenom = this.navParams.get('selectedCDenom');
-    this.offlineMode = this.navParams.get('offlineMode');
-    this.scansList = this.navParams.get('scansList');
-    this.scansListObj = this.navParams.get('scansListObj');
-    this.fromHome = this.navParams.get('fromHome');
-
-    if(this.fromHome) this.returnTo = '/inventario/'
+    this.scanDate =this.navParams.get('scanDate') || "";
+    this.selectedCId = this.navParams.get('selectedCId') || "";
+    this.marca =  this.navParams.get('marca') || "";
 
     setTimeout(() => {
       this.startScan();
@@ -209,23 +202,21 @@ export class BarcodeScanningModalComponent
     await BarcodeScanner.startScan(options);
   }
 
+  
+
   private async stopScan(): Promise<void> {
     // Show everything behind the modal again
     document.querySelector('body')?.classList.remove('barcode-scanning-active');
 
     await BarcodeScanner.stopScan();
-    // if(!this.fromHome){
-      // alert("RETURN FROM BARCODE SCANNER TO "+this.returnTo);
-      // alert(JSON.stringify(this.scansList));
-      // this.router.navigate([this.returnTo , this.scanDate, this.scanDateUnformatted, this.selectedCId, this.scannedCode]);
-      // alert("return to :"+this.returnTo+" - Date: "+this.scanDate+"- Camara: "+this.selectedCId)
-      this.router.navigate([this.returnTo ,this.scannedCode, this.scanDate, this.selectedCId]);
-      // this.router.navigate([this.returnTo]);
-    // }
-    // else{
-    //   this.router.navigate([this.returnTo , this.scannedCode]);
-    //   // this.router.navigate([this.returnTo]);
-    // }
 
+    let returnTo = await localStorage.getItem('actualProcess') || ""; 
+    switch (returnTo) {
+      case "asignacion-marca":
+        this.router.navigate([returnTo ,this.scannedCode, this.marca]);
+        break;
+      default:
+        break;
+    }
   }
 }

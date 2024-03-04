@@ -89,8 +89,6 @@ const routes: Routes = [
     loadChildren: () => import('./asignacion-marca/asignacion-marca.module').then( m => m.AsignacionMarcaPageModule)
   }
 
-
-
 ];
 
 @NgModule({
