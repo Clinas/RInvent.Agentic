@@ -39,8 +39,8 @@
           </ion-select-option>
         </ion-select>
       </ion-item>
-      
-      <ion-grid>
+      <!-- INVENTARIO / CAMBIO DE CAMARA  -->
+      <ion-grid *ngIf="actualProcess == 'inventario' || actualProcess == 'cambio-camara'">
         <ion-row size="12">
           <ion-col size="5">
            FECHA INV.
@@ -54,7 +54,7 @@
         </ion-row>
         </ion-grid>
 
-      <ion-list id="listScansError">
+      <ion-list id="listScansError" *ngIf="actualProcess == 'inventario' || actualProcess == 'cambio-camara'">
             <ion-item *ngFor="let detalle of detailError" color="danger">
             <ion-grid>
             <ion-row size="12">
@@ -72,7 +72,7 @@
             </ion-item>
       </ion-list>
 
-      <ion-list id="listScansSuccess" *ngIf="!filterError">
+      <ion-list id="listScansSuccess" *ngIf="!filterError && ( actualProcess == 'inventario' || actualProcess == 'cambio-camara')">
         <ion-item *ngFor="let detalle of detailSuccess"  color="success">
           <!-- <ion-item *ngFor="let detalle of detailSuccess"  [color]="detalle.art_denom == '' ? 'warning' : 'success'"> -->
           <ion-grid>
@@ -94,6 +94,55 @@
             </ion-grid>
           </ion-item>
       </ion-list>
+      <!-- FIN INVENTARIO / CAMBIO DE MARCA -->
+
+      <!-- ASIGNACION DE MARCA -->
+      <ion-grid *ngIf="actualProcess == 'asignacion-marca'">
+        <ion-row size="12">
+          <ion-col size="5">
+            CÓDIGO
+          </ion-col>
+          <ion-col size="7">
+            MARCA
+          </ion-col>
+        </ion-row>
+        </ion-grid>
+
+      <ion-list id="listScansError" *ngIf="actualProcess == 'asignacion-marca'">
+            <ion-item *ngFor="let detalle of detailError" color="danger">
+            <ion-grid>
+            <ion-row size="12">
+              <ion-col size="5">
+                {{ detalle.numeroScanner}}
+              </ion-col>
+              <ion-col size="7">
+                {{ detalle.pro_marca }}
+              </ion-col>
+            </ion-row>
+            </ion-grid>
+            </ion-item>
+      </ion-list>
+
+      <ion-list id="listScansSuccess" *ngIf="!filterError && ( actualProcess == 'asignacion-marca')">
+        <ion-item *ngFor="let detalle of detailSuccess"  color="success">
+          <!-- <ion-item *ngFor="let detalle of detailSuccess"  [color]="detalle.art_denom == '' ? 'warning' : 'success'"> -->
+          <ion-grid>
+            <ion-row size="12">
+              <ion-col size="5">
+                {{ detalle.numeroScanner}}
+              </ion-col>
+              <ion-col size="7">
+                {{ detalle.pro_marca }}
+                <!-- <ion-item lines="none" class="transparent-item" *ngIf="detalle.art_denom == ''">
+                  <ion-icon color="danger"  slot="end" name="alert-circle-outline"></ion-icon>
+                </ion-item> -->
+                <!-- <ion-text color="danger" style="font-weight: bolder; margin: 5px; font-size: 20px !important;"  *ngIf="detalle.art_denom == ''"> !</ion-text> -->
+              </ion-col>
+            </ion-row>
+            </ion-grid>
+          </ion-item>
+      </ion-list>
+      <!-- FIN ASIGNACION DE MARCA -->
     </ion-card-content>
   </ion-card>
 </ion-content>
