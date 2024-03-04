@@ -214,18 +214,13 @@ export class BarcodeScanningModalComponent
     document.querySelector('body')?.classList.remove('barcode-scanning-active');
 
     await BarcodeScanner.stopScan();
-    // if(!this.fromHome){
-      // alert("RETURN FROM BARCODE SCANNER TO "+this.returnTo);
-      // alert(JSON.stringify(this.scansList));
-      // this.router.navigate([this.returnTo , this.scanDate, this.scanDateUnformatted, this.selectedCId, this.scannedCode]);
-      // alert("return to :"+this.returnTo+" - Date: "+this.scanDate+"- Camara: "+this.selectedCId)
-      this.router.navigate([this.returnTo ,this.scannedCode, this.scanDate, this.selectedCId]);
-      // this.router.navigate([this.returnTo]);
-    // }
-    // else{
-    //   this.router.navigate([this.returnTo , this.scannedCode]);
-    //   // this.router.navigate([this.returnTo]);
-    // }
-
+      let returnTo = await localStorage.getItem('actualProcess') || ""; 
+      switch (returnTo) {
+        case "inventario":
+          this.router.navigate([this.returnTo ,this.scannedCode, this.scanDate, this.selectedCId]);
+          break;
+        default:
+          break;
+      }
   }
 }

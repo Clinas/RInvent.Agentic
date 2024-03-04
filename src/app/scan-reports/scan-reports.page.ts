@@ -223,8 +223,14 @@ export class ScanReportsPage implements OnInit {
     //this.presentAlertTest();
   }
 
-  goToInventario() {
-    this.router.navigate(['/inventario']);
+  goToOrigin() {
+    switch (this.storageObj) {
+      case 'inventarioObj':
+        this.router.navigate(['/inventario/']);
+        break;
+      default:
+        break;
+    }
   }
 
   confirmSyncTags(){

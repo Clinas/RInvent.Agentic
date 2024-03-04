@@ -282,7 +282,7 @@ export class InventarioPage implements OnInit {
       this.errorsToday =  this.localStorageService.getScansQttyByObjStatusDate(this.storageObj);
 
       setTimeout(()=>{
-        this.scanManualSearch.setFocus();
+        if(this.lectorMode) this.scanManualSearch.setFocus();
       },250);
 
       // TODO: mostrar info del codigo que agregue offline (en amarillo?)
@@ -340,7 +340,9 @@ export class InventarioPage implements OnInit {
       }
       else{
         setTimeout(()=>{
-          this.scanManualSearch.setFocus();
+          if(this.lectorMode) {
+            this.scanManualSearch.setFocus();
+          }
         },250);
       }
 
@@ -436,7 +438,7 @@ export class InventarioPage implements OnInit {
     this.selectedCDenom =this.selectedCDenom.cam_denom;
     if(this.lectorMode){
       setTimeout(()=>{
-        this.scanManualSearch.setFocus();
+        if(this.lectorMode) this.scanManualSearch.setFocus();
       }, 500);
     }
   }
