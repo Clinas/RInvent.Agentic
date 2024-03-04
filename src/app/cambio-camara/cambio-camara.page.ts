@@ -6,7 +6,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { formatDate } from '@angular/common';
 import { PopoverController } from '@ionic/angular';
 import { AlertService } from '../services/alert.service';
-// import { Vibration } from '@awesome-cordova-plugins/vibration/ngx';
+import { Vibration } from '@awesome-cordova-plugins/vibration/ngx';
 import { finalize } from 'rxjs';
 import { HttpClientService } from '@app/services/htttp-client.service';
 import { Uris } from '@app/utils/uris-app';
@@ -69,7 +69,7 @@ export class CambioCamaraPage implements OnInit {
     private popoverController: PopoverController,
     private cdRef:ChangeDetectorRef,
     private alertService: AlertService,
-    // private vibration: Vibration,
+    private vibration: Vibration,
     private cambioCamaraService : CambioCamaraService,
     private localStorageService: LocalStorageService,
     private utilesService: UtilesService,
@@ -203,13 +203,13 @@ export class CambioCamaraPage implements OnInit {
 
 
     if(this.codeText != ""){
-      // this.vibration.vibrate([1001]);
+      this.vibration.vibrate([1001]);
       this.scannedResult = this.codeText;
     }
     if(!this.isNumber(this.scannedResult)){
       this.resolvingScan = false;
       this.codeInfo.art_denom = "Formato inválido";
-      // this.vibration.vibrate([1001,300,1001,300,1001]);
+      this.vibration.vibrate([1001,300,1001,300,1001]);
       if(this.lectorMode) {
         this.scanManualSearch.setFocus();
       }
@@ -249,7 +249,7 @@ export class CambioCamaraPage implements OnInit {
       this.errorsToday =  this.localStorageService.getScansQttyByObjStatusDate(this.storageObj);
 
       setTimeout(()=>{
-        this.scanManualSearch.setFocus();
+        if(this.lectorMode) this.scanManualSearch.setFocus();
       },250);
 
       // TODO: mostrar info del codigo que agregue offline (en amarillo?)
@@ -307,7 +307,7 @@ export class CambioCamaraPage implements OnInit {
       }
       else{
         setTimeout(()=>{
-          this.scanManualSearch.setFocus();
+          if(this.lectorMode) this.scanManualSearch.setFocus();
         },250);
       }
 
