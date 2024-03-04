@@ -35,6 +35,8 @@ export class ScanReportsPage implements OnInit {
   datesAndTags: any;
   selectedDateAndTag: any;
   allScansByTag: any;
+  actualProcess: any;
+  actualURI: any;
 
   constructor(
     private router: Router,
@@ -61,6 +63,8 @@ export class ScanReportsPage implements OnInit {
     // Traigo las URI para la api
     this.uriGETEscaneos = localStorage.getItem('uriGETEscaneos') || ""; 
     this.uriPOSTInventariosInsertar = localStorage.getItem('uriPOSTInventariosInsertar') || ""; 
+    this.actualProcess = localStorage.getItem('actualProcess') || ""; 
+
 
     // alert(localStorage.getItem("allScans"));
   }
@@ -163,8 +167,13 @@ export class ScanReportsPage implements OnInit {
         {
           text: 'Aceptar',
           handler: () => {
+
+
             this.allScansByTag = this.localStorageService.filterObjectByProcessedByDateTime(this.storageObj,'',this.selectedDateAndTag)
-            this.syncTags();
+            if(this.actualProcess == 'inventario'){
+              this.actualURI = Uris.URI_INVENTARIO_INSERTAR_MASIVO;
+              this.syncTags();
+            }
           }
         }
       ]
@@ -241,7 +250,7 @@ export class ScanReportsPage implements OnInit {
 
     // console.log(this.allScansByTag[0]); 
 
-    this.httpC.post(Uris.URI_INVENTARIO_INSERTAR_MASIVO, this.allScansByTag[0])
+    this.httpC.post(this.actualURI, this.allScansByTag[0])
     .pipe(
       finalize(() => {
         this.getScansByDate();
