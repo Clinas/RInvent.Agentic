@@ -11,8 +11,6 @@ import {
 import { BarcodeScanningModalComponent } from './barcode-scanning-modal.component';
 import { ActivatedRoute } from '@angular/router';
 
-
-
 @Component({
   selector: 'app-barcode-scanning',
   templateUrl: './barcode-scanning.page.html',
@@ -29,7 +27,6 @@ export class BarcodeScanningPage implements OnInit {
   scansList: any;
   scansListObj: any;
   fromHome = false;
-
 
   public formGroup = new UntypedFormGroup({
     formats: new UntypedFormControl([]),
@@ -90,7 +87,6 @@ export class BarcodeScanningPage implements OnInit {
         'googleBarcodeScannerModuleInstallProgress',
         (event) => {
           this.ngZone.run(() => {
-            // console.log('googleBarcodeScannerModuleInstallProgress', event);
             const { state, progress } = event;
             this.formGroup.patchValue({
               googleBarcodeScannerModuleInstallState: state,
@@ -100,8 +96,6 @@ export class BarcodeScanningPage implements OnInit {
         }
       );
     });
-
-    // this.startScan(); // TEST
   }
 
   public async startScan(): Promise<void> {
@@ -134,41 +128,4 @@ export class BarcodeScanningPage implements OnInit {
     });
   }
 
-  // public async readBarcodeFromImage(): Promise<void> {
-  //   const { files } = await FilePicker.pickImages({ multiple: false });
-  //   const path = files[0]?.path;
-  //   if (!path) {
-  //     return;
-  //   }
-  //   const formats = this.formGroup.get('formats')?.value || [];
-  //   const { barcodes } = await BarcodeScanner.readBarcodesFromImage({
-  //     path,
-  //     formats,
-  //   });
-  //   this.barcodes = barcodes;
-  // }
-
-  // public async scan(): Promise<void> {
-  //   const formats = this.formGroup.get('formats')?.value || [];
-  //   const { barcodes } = await BarcodeScanner.scan({
-  //     formats,
-  //   });
-  //   this.barcodes = barcodes;
-  // }
-
-  // public async openSettings(): Promise<void> {
-  //   await BarcodeScanner.openSettings();
-  // }
-
-  // public async installGoogleBarcodeScannerModule(): Promise<void> {
-  //   await BarcodeScanner.installGoogleBarcodeScannerModule();
-  // }
-
-  // public async requestPermissions(): Promise<void> {
-  //   await BarcodeScanner.requestPermissions();
-  // }
-
-  // public openOnGithub(): void {
-  //   window.open(this.GH_URL, '_blank');
-  // }
 }

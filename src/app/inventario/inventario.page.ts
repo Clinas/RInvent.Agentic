@@ -92,10 +92,6 @@ export class InventarioPage implements OnInit {
 
     // Se ejecuta una vez que termino de inicalizar la pagina, sirve para cuando me voy y vuelvo a la pagina
     async ngAfterViewInit() {
-      // if(this.lectorMode) {
-      //   this.scanManualSearch.setFocus();
-      // }
-      // this.refreshModel();
     }
  
     // Para poner el foco en el campo de busqueda al iniciar la app y termina de iniciallizar, no es lo mismo que el ngOnInit()
@@ -108,7 +104,6 @@ export class InventarioPage implements OnInit {
     this.colectoraMode = await this.storage.get('colectoraMode')? true : false;
     this.lectorMode = await this.storage.get('lectorMode')? true : false ;
     this.errorsToday =  this.localStorageService.getScansQttyByObjStatusDate(this.storageObj);
-
     setTimeout(()=>{
       this.maxCalendarDate =  new Date(new Date().setDate(new Date().getDate())).toISOString();
       this.minCalendarDate =  new Date(new Date().setMonth(new Date().getMonth()-1)).toISOString();
@@ -118,7 +113,6 @@ export class InventarioPage implements OnInit {
       if(this.activatedRoute.snapshot.paramMap.get('scanDate')){
         this.scanDate = this.activatedRoute.snapshot.paramMap.get('scanDate');
       }
-
       this.setScanDate();
       this.refreshModel();
     }, 250);
@@ -138,10 +132,6 @@ export class InventarioPage implements OnInit {
     // this.localStorageService.clearObjectData(this.storageObj);
     ////
 
-
-    // alert(this.errorsToday);
-    // alert(JSON.stringify(this.listadoCamaras));
-    // this.listadoCamaras = JSON.parse('[{"cam_codigo":3,"cam_denom":"Cámara  3"},{"cam_codigo":0,"cam_denom":"Camara 0 Consumo"},{"cam_codigo":11,"cam_denom":"Cámara 11"},{"cam_codigo":12,"cam_denom":"Cámara 12"},{"cam_codigo":13,"cam_denom":"Cámara 13"},{"cam_codigo":14,"cam_denom":"Cámara 14"},{"cam_codigo":15,"cam_denom":"Cámara 15"},{"cam_codigo":16,"cam_denom":"Cámara 16"},{"cam_codigo":17,"cam_denom":"Cámara 17"},{"cam_codigo":18,"cam_denom":"Cámara 18"},{"cam_codigo":19,"cam_denom":"Cámara 19"},{"cam_codigo":20,"cam_denom":"Cámara 20"},{"cam_codigo":21,"cam_denom":"Cámara 21"},{"cam_codigo":22,"cam_denom":"Cámara 22"},{"cam_codigo":4,"cam_denom":"Cámara 4"},{"cam_codigo":5,"cam_denom":"Cámara 5"},{"cam_codigo":6,"cam_denom":"Cámara 6"},{"cam_codigo":7,"cam_denom":"Cámara 7 "},{"cam_codigo":9,"cam_denom":"Cámara 9"}]');
     setTimeout(()=>{
       if(this.lectorMode) {
         this.scanManualSearch.setFocus();
@@ -153,10 +143,8 @@ export class InventarioPage implements OnInit {
     ionViewWillEnter(){
       this.prodExiste = true;
       this.storage.create();
-      // this.calcOutOfSync();
       this.scannedResult = '' ;
       this.codeInfo = {};
-      // this.getLocalStorageConfig();
       this.refreshModel();
     }
     
@@ -170,11 +158,6 @@ export class InventarioPage implements OnInit {
     this.menuCtrl.close();
     this.router.navigate(['/settings']);
   }
-
-  // Metodo para ir a la pantalla del scanner usando el router
-  // goToScanner() {
-  //   this.router.navigate(['/scanner', this.scanDate, this.formattedDate, this.selectedCId, this.selectedCDenom, this.offlineMode]);
-  // }
 
   goToCameraScanner(){
       this.router.navigate(['/barcode-scanning/',this.scanDate,this.selectedCId]);
@@ -194,47 +177,16 @@ export class InventarioPage implements OnInit {
       navigator.app.exitApp();
     }
 
-  // Inicializo configuraciones del local storage
-  // async setConfigLocalStorage (){
-  //   try {
-  //   this.storage.set("useWifi", true);
-  //   this.storage.set("useMobile", true);
-  //   } catch (error) {
-  //   this.alertService.presentGenericAlert('Ha ocurrido un error al almacenar los parametros iniciales de configuración, la aplicación puede dejar de funcionar.');
-  //   }
-  // }
-
-  // Obtengo configuraciones del local storage
-  // TODO: metodos para manejar configuraciones en el local storage
-  // async getLocalStorageConfig (){
-  //   try {
-  //     this.colectoraMode = await this.storage.get('colectoraMode')? true : false;
-  //     this.lectorMode = await this.storage.get('lectorMode')? true : false ;
-  //     this.offlineMode = await this.storage.get('offlineMode')? true : false;
-
-  //   } catch (error) {
-  //   this.alertService.presentGenericAlert('Ha ocurrido un error al obtener los parametros iniciales de configuración, la aplicación puede dejar de funcionar.');
-  //   }
-  // }
-
-  
-
   isNumber(string: string): boolean {
     // Usa una expresión regular para verificar que la cadena contenga solo dígitos
     const regex = /^[0-9]+$/;
     return regex.test(string);
   }
 
-  // 90602628000
   async getCodeData(){
-    // alert(await this.storage.get("offlineMode"));
-
-
     this.codeInfo.art_denom = "S/D";
     this.prodExiste = false;
     this.resolvingScan = true;
-
-
     if(this.codeText != ""){
       this.vibration.vibrate([1001]);
       this.scannedResult = this.codeText;
@@ -246,7 +198,6 @@ export class InventarioPage implements OnInit {
       if(this.lectorMode) {
         this.scanManualSearch.setFocus();
       }
-      // this.scanManualSearch.setFocus();
       this.codeText = "";
       this.refreshModel();
       return;
@@ -258,8 +209,6 @@ export class InventarioPage implements OnInit {
       this.codeInfo.art_denom = "Producto agregado al listado a sincronizar";
       this.prodExiste = true;
       this.resolvingScan = false;
-
-
       let inventarioData = {
         "procesado": false,
         "resultado": "",
@@ -273,12 +222,8 @@ export class InventarioPage implements OnInit {
           "pro_item": 0
         }
       };
-
-      // this.inventarioService.addDetailToTag(this.actualProcessDateTime,inventarioData);
       this.inventarioService.addStorageData(this.actualProcessTag,this.actualProcessDateTime,inventarioData);
       this.codeText = '';
-
-      // Recalculo los errores para refrescar el front
       this.errorsToday =  this.localStorageService.getScansQttyByObjStatusDate(this.storageObj);
 
       setTimeout(()=>{
@@ -306,12 +251,8 @@ export class InventarioPage implements OnInit {
     .subscribe( res => {
     this.resolvingScan = false;
     if(res.pro_numero != ""){
-
-      // alert(JSON.stringify(res));
-
         this.codeInfo = res;
         this.prodExiste = true;
-
 
         // Genero datos para el post a inventario
         this.scannedArtDenom = res.art_denom;
@@ -320,8 +261,6 @@ export class InventarioPage implements OnInit {
         this.scannedProKilos= res.pro_kilos;
         this.scannedProNumber = res.pro_numero;
         this.scannedProItem = res.pro_item;
-
-
         let inventarioData = {
           "procesado": true,
           "resultado": "",
@@ -345,47 +284,22 @@ export class InventarioPage implements OnInit {
           }
         },250);
       }
-
-
     },
     (error: HttpErrorResponse) => {
 
     this.resolvingScan = false;
-    // alert("ERROR GET");
-    // alert(JSON.stringify(error));
     this.scannedResult = this.codeText;
     this.codeInfo.art_denom = "El producto no fue encontrado";
     this.scannedArtResult = "";
-
-      // Este caso solamente aplica para un error 404, el resto de los errores el servicio HTTP pone el 
-      // offlineMode en true y lo resuelve antes de hacer el get
-      // let inventarioData = {
-      //   "procesado": false,
-      //   "resultado": "",
-      //   "detalle": {
-      //     "inv_fecha": this.scanDate,
-      //     "numeroScanner": this.scannedResult,
-      //     "inv_camara": this.selectedCId,
-      //     "art_denom": "" ,
-      //     "pro_kilos": 0,
-      //     "pro_numero": 0,
-      //     "pro_item": 0
-      //   }
-      // };
-
-
       setTimeout(()=>{
         if(this.lectorMode){
           this.scanManualSearch.setFocus();
         }
       },250);
-
-      // this.inventarioService.addStorageData(this.actualProcessTag,this.actualProcessDateTime,inventarioData);
     });
   }
 
   insertarInventario(){
-
     let postData = {
       "procesado": false,
       "resultado": "",
@@ -397,8 +311,6 @@ export class InventarioPage implements OnInit {
         "pro_kilos": this.scannedProKilos
       }
     };
-
-    // console.log(JSON.stringify(postData));
     this.httpC.post(Uris.URI_INVENTARIO, postData)
     .pipe(
       finalize(() => {
@@ -408,18 +320,13 @@ export class InventarioPage implements OnInit {
     .subscribe( res => {
       this.scannedArtResult = "";
       if(res.ok === false){
-        // console.log(res.alertas[0]);
-      // this.codeInfo.art_denom += "( "+ res.alertas[0] +" )";
       this.scannedArtResult = res.alertas[0];
       }
       this.scannedArtResult = res.resultado;
-
-        this.resolvingScan = false;
-
+      this.resolvingScan = false;
       // TODO:manejo de respuestas (ok, error), en producto duplicados en postman veo bien la respuesta, aca el post no devuelve nada
     },
     (error: HttpErrorResponse) => {
-
       this.resolvingScan = false;
       this.scannedResult = this.codeText;
       this.codeInfo.art_denom = "Error al insertar el producto";
