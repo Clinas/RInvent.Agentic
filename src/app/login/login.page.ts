@@ -105,6 +105,7 @@ export class LoginPage implements OnInit {
 
     if(this.activatedRoute.snapshot.paramMap.get('scannedCode')){
       this.scannedOperator = this.activatedRoute.snapshot.paramMap.get('scannedCode') || "";
+      this.doLogin();
     }
 
     this.resolvingReq = false;

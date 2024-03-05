@@ -220,7 +220,7 @@ export class BarcodeScanningModalComponent
           this.router.navigate([this.returnTo ,this.scannedCode, this.scanDate, this.selectedCId]);
           break;
         case "login":
-          this.router.navigate([this.returnTo ,this.scannedCode]);
+          this.router.navigate(["login", this.scannedCode]);
           break;        
         default:
           break;
