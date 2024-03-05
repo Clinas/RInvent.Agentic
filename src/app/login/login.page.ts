@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectorRef, Component, OnInit, ViewChild } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription, finalize } from 'rxjs';
 import { HttpClientService } from '@app/services/htttp-client.service';
 import { Storage } from '@ionic/storage-angular';
@@ -49,7 +49,8 @@ export class LoginPage implements OnInit {
     private debugService: DebugService,
     private platform: Platform,
     private alertService: AlertService,
-    private loginService: LoginService
+    private loginService: LoginService,
+    private activatedRoute: ActivatedRoute
   ) { }
 
   ngOnInit() {
@@ -100,6 +101,11 @@ export class LoginPage implements OnInit {
     this.colectoraMode = await this.storage.get('colectoraMode')? true : false;
     this.lectorMode = await this.storage.get('lectorMode')? true : false ;
 
+    localStorage.setItem('actualProcess', "login"); 
+
+    if(this.activatedRoute.snapshot.paramMap.get('scannedCode')){
+      this.scannedOperator = this.activatedRoute.snapshot.paramMap.get('scannedCode') || "";
+    }
 
     this.resolvingReq = false;
     // if(!await this.storage.get('localNet')){

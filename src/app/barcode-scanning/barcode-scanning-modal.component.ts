@@ -82,7 +82,7 @@ export class BarcodeScanningModalComponent
 
   // Seteo codigo escaneado y a que pagina retorna ese codigo
   scannedCode : string = "";
-  returnTo: string = "/inventario/";
+  returnTo: string = "";
   selectedCId: any;
   selectedCDenom: any;
   scanDate: any;
@@ -219,6 +219,9 @@ export class BarcodeScanningModalComponent
         case "inventario":
           this.router.navigate([this.returnTo ,this.scannedCode, this.scanDate, this.selectedCId]);
           break;
+        case "login":
+          this.router.navigate([this.returnTo ,this.scannedCode]);
+          break;        
         default:
           break;
       }
