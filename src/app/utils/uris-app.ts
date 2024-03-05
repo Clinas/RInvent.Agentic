@@ -1,4 +1,5 @@
 export class Uris {
+    public static readonly URI_LOGIN: string = "login/login";
     public static readonly URI_ESCANEOS: string = "escaneos";
     public static readonly URI_CAMARAS: string  = "camaras";
     public static readonly URI_FRIGORIFICOS: string  = "frigorificos";

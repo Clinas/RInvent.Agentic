@@ -25,6 +25,50 @@
   @import "@ionic/angular/css/text-transformation.css";
   @import "@ionic/angular/css/flex-utils.css";
 
+  :root {
+
+
+    // GENERAL
+    --appFontFamily: Arial, Helvetica, sans-serif;
+    --appHeaderBg:  #B7312C;
+    --appHeaderFontColor: white;
+    --appHeaderFontSize: 30px;
+    --inputFontSize: 32px;
+    --inputTitleFontSize: 18px;
+    --inputTitleColor: black;
+
+   // LOGIN
+    --bgLogin: #B7312C;
+    --bgHeader: #B7312C;
+    --titleColor: #B7312C;
+    --titleFontsize: 20px;
+
+    //HOME
+    --optionColor: black;
+    --optionFontSize: 12px;
+    --actionTitleColor: black;
+    --actionTitleFontSize: 19px;
+    --actionColor: black;
+    --actionFontSize: 17px;
+    --msgLeerCodigoColor: black;
+    --msgLeerCodigoFontSize: 20px;
+
+    // RECEPCION
+    --productDetailTitleColor: black;
+    --productDetailTitleFontSize: 16px;
+    --productDetailTextColor: black;
+    --productDetailTextFontSize: 18px;
+    --productDetailCajasTextColor: black;
+    --productDetailCajasFontSize: 40px;
+    --productDetailCajasLongFontSize: 20px;
+
+    // LISTADO
+    --gridTitleFontSize: 16px;
+    --gridElementFontSize: 17px;
+    --ion-color-bgpalletslist: #D8AA69;
+
+  }
+
   body.scanner-active {
     --background: transparent;
     --ion-background-color: transparent;
@@ -212,8 +256,8 @@ ion-button{
 }
 
 .landing-button {
-  width: 94vw; /* Establece el ancho al 50% del ancho de la ventana */
-  height: 21vh; /* Establece la altura al 50% de la altura de la ventana */
+  width: 94vw; /* Establece el ancho al % del ancho de la ventana */
+  height: 19vh; /* Establece la altura al % de la altura de la ventana */
   font-size: 25px;
   --border-radius: 15px;
 }
@@ -229,6 +273,79 @@ ion-button{
   max-width: 60%;
   flex-basis: 60%;
 }
+
+
+// LOGIN
+
+ion-item[itemLogin]{
+  --background: transparent;
+  --border-color: transparent;
+  background-color: var(--bgLogin);
+  height: 100%;
+}
+
+#gridBienvenida{
+  background-color:  white;
+  border: 1px solid rgb(92, 0, 0);
+  border-radius: 10px;
+  margin-top: 75%;
+}
+
+#rowBienvenida{
+  color: var(--bgLogin);
+  font-family: var(--appFontFamily);
+  font-size: 40px;
+  font-weight: bold;
+}
+
+#rowTxtBienvenida{
+  color: black;
+  font-size: 20px;
+  font-family: var(--appFontFamily);
+}
+
+#rowNombreApp{
+  color: var(--bgLogin);
+  font-family: var(--appFontFamily);
+  font-size: 40px;
+  font-weight: bold;
+}
+
+#rowVersionApp{
+  color: var(--bgLogin);
+  font-family: var(--appFontFamily);
+  font-size: 20px;
+  font-weight: bold;
+  padding: 0px;
+  margin-top: -12px;
+}
+
+#rowCodigo{
+  border: 1px solid black;
+  border-radius: 5px;
+  font-size: var(--inputFontSize);
+}
+
+  #inputUser{
+    color: black;
+    background-color: lightgray;
+    text-align: center;
+    font-family: var(--appFontFamily);
+    font-size: var(--inputFontSize);
+  }
+
+  .floating-icon-container {
+    position: absolute;
+    top: 30%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+  
+  .floating-icon {
+    display: inline-block;
+    font-size: 350px;
+    background-color:  var(--bgLogin);  
+  }
 
 
 

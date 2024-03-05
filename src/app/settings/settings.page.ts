@@ -19,6 +19,7 @@ export class SettingsPage implements OnInit {
   buttonAlertSave: any;
   backButton: any;
   scannerDelay: number = 2;
+  operator: any;
 
   constructor(
     private router: Router,
@@ -29,6 +30,8 @@ export class SettingsPage implements OnInit {
 
   ngOnInit() {
     this.getSettings();
+    this.operator = JSON.parse(localStorage.getItem('operator') || "");
+
   }
 
   ionViewDidEnter(){
@@ -48,8 +51,12 @@ export class SettingsPage implements OnInit {
 
     setTimeout(() => {
       alert.dismiss();
-      this.goToLanding();
-    }, 2000);
+      if(this.operator.token === false){
+        this.goToLogin();
+      }else{
+        this.goToLanding();
+      }
+    }, 1000);
   }
 
   async presentAlertSaveSettingsFail() {
@@ -88,6 +95,10 @@ export class SettingsPage implements OnInit {
 
   goToLanding() {
     this.router.navigate(['/landing']);
+  }
+
+  goToLogin(){
+    this.router.navigate(['/login']);
   }
 
   

@@ -1,0 +1,251 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { ChangeDetectorRef, Component, OnInit, ViewChild } from '@angular/core';
+import { Router } from '@angular/router';
+import { Subscription, finalize } from 'rxjs';
+import { HttpClientService } from '@app/services/htttp-client.service';
+import { Storage } from '@ionic/storage-angular';
+import { DebugService } from '../services/debug.service'; 
+// import { Version } from '../utils/app-version';
+import { Uris } from '../utils/uris-app';
+import { Platform } from '@ionic/angular';
+import { AlertService } from '../services/alert.service';
+import { LoginService } from '@app/services/login.service';
+
+// Servicios para verificar conexiones a internet
+// Pegando a la API
+// import { VerificarConexionService } from '../services/verificar-conexion.service';
+// Usando modulo de capacitor, hace la validacion local, sin pegarle a la API
+import { NetworkService } from '../services/network.service';
+import { App } from '@capacitor/app';
+
+@Component({
+  selector: 'app-login',
+  templateUrl: './login.page.html',
+  styleUrls: ['./login.page.scss'],
+})
+export class LoginPage implements OnInit {
+  @ViewChild('inputUser') inputUser: any;
+  offlineMode = false;
+  colectoraMode = false;
+  lectorMode = false;
+  scannedOperator: string = "";
+  operatorData: any;
+  errorScans: boolean = false;
+  errorMsg: string = "";
+  resolvingReq: boolean = false;
+  debugMode: boolean = false;
+  networkSubscriptionAPI: Subscription | undefined;
+  networkSubscriptionLocal: Subscription | undefined;
+  // appVersion: string = Version.APP_VERSION;
+  appName: string =  "App Name";
+  testOperator: string = '';
+
+  constructor(
+    private router: Router,
+    private cdRef:ChangeDetectorRef,
+    private httpClientService: HttpClientService,
+    private networkService: NetworkService,
+    private storage: Storage,
+    private debugService: DebugService,
+    private platform: Platform,
+    private alertService: AlertService,
+    private loginService: LoginService
+  ) { }
+
+  ngOnInit() {
+    if(!localStorage.getItem('urlAPI') || localStorage.getItem('urlAPI') == ""){
+      this.goToSplashConfig();
+    }
+    
+    this.storage.create();
+    this.platform.ready().then(() => {
+      this.getAppName();
+    });
+  }
+
+  getAppName() {
+    if (this.platform.is('android')) {
+
+      // Traigo el nombre de la aplicación de strings.xml
+      App.getInfo().then(obj => {
+        this.appName = obj.name;
+      }).catch(error => {
+        console.error('Error al obtener el nombre de la aplicación', error);
+      });
+    } else {
+      // Lógica para otras plataformas
+    }
+  }
+
+  ngOnDestroy(){
+    
+    // Desuscribirse cuando el componente se destruye para evitar fugas de memoria
+    if (this.networkSubscriptionAPI) {
+      this.networkSubscriptionAPI.unsubscribe();
+    }
+    if (this.networkSubscriptionLocal) {
+      this.networkSubscriptionLocal.unsubscribe();
+    }
+  }
+
+  async ionViewWillEnter(){
+  }
+
+  async ionViewDidEnter() {
+    this.errorMsg = "";
+    this.errorScans = false;
+    this.errorMsg = "";
+    this.resetLogin();
+    this.debugMode = await this.storage.get('debugMode');
+    this.colectoraMode = await this.storage.get('colectoraMode')? true : false;
+    this.lectorMode = await this.storage.get('lectorMode')? true : false ;
+
+
+    this.resolvingReq = false;
+    // if(!await this.storage.get('localNet')){
+    //   this.verificarConexionLocal();
+    // }
+
+    this.refreshModel();
+  }
+
+  async disableDebug(){
+    this.debugMode = await this.storage.set('debugMode' ,false);
+  }
+
+
+  // CELULAR OK - WEB no informa desconexiones
+  async verificarConexionLocal(){
+    this.networkSubscriptionLocal = this.networkService.checkConnection().subscribe((isConnected) => {
+      this.offlineMode = !isConnected;
+      if (!this.offlineMode) {
+        this.inputUser.setFocus();
+      } 
+    });
+  }
+
+  resetLogin(){
+    this.scannedOperator = "";
+    setTimeout(()=>{
+    this.inputUser.setFocus();
+    },1000);
+    this.resetOperator();
+    this.refreshModel();
+  }
+
+  resetOperator(){
+    this.operatorData = {
+      fullName: '',
+      token: false,
+      code: '',
+      menuInventario: false,
+      menuCambioCamara: false,
+      menuMarcas: false,
+      menuColectada: false
+    }
+    localStorage.setItem('operator',JSON.stringify(this.operatorData));
+  }
+
+  goToSplashConfig() {
+    this.router.navigate(['/splash-config']);
+  }
+
+  // Metodo para ir a la pantalla de settings usando el router
+  goToSettings() {
+    // this.menuCtrl.close();
+    this.router.navigate(['/settings']);
+  }
+  
+  goToCameraScanner(){
+    this.router.navigate(['/barcode-scanning/']);
+}
+
+  // /KaSoQwTcGv5+hVYtkJla3BFwe7Cx3SO+xTa+VQxhLDplPVlVcmg/ZTQDKoZtFIXs
+  goToHome() {
+    this.doLogin();
+  }
+    
+
+  // PERMISOS MENUES
+  // INSERT INTO procesos(proc_codigo, proc_denom)  VALUES (710700, 'Cambio camara - ReInvent' );
+  //   INSERT INTO procesos(proc_codigo, proc_denom)  VALUES (710701, 'Cambio marca - ReInvent' );
+  //   INSERT INTO procesos(proc_codigo, proc_denom)  VALUES (710702, 'Nuevo inventario - ReInvent' );
+  //   INSERT INTO procesos(proc_codigo, proc_denom)  VALUES (710703, 'Colectada - ReInvent' );
+
+  doLogin(){
+    let postData = {
+      "codigo": this.scannedOperator,
+    };
+    this.errorScans = false;
+    this.resolvingReq = true; 
+    try {
+      this.httpClientService.post(Uris.URI_LOGIN, postData) 
+      .pipe(
+        finalize(() => {
+          setTimeout(()=>{
+            this.resolvingReq = false;
+          }, 250);
+        })
+      )
+      .subscribe(res => {
+        // if(res.ope_codigo){
+          // this.alertService.vibrateSuccess();
+          this.operatorData = {
+            fullName: res.opeDenom.toUpperCase(),
+            token: res.token,
+            code: res.opeCodigo,
+            menuInventario: this.loginService.getPropById(710702,res.procesos),
+            menuCambioCamara: this.loginService.getPropById(710700,res.procesos),
+            menuMarcas: this.loginService.getPropById(710701,res.procesos),
+            menuColectada: this.loginService.getPropById(710703,res.procesos)
+          }
+          // this.debugService.ifDebugMode(Mensajes.DEBUG_GET_EXITOSO+"login: "+JSON.stringify(this.operatorData), "INFO");
+          localStorage.setItem('operator',JSON.stringify(this.operatorData));
+
+          // El delay es para darle tiempo que limpie el modelo, sino si vuelvo al login tengo variables sucias
+          setTimeout(() => {
+            this.router.navigate(['/landing']);
+          }, 50);
+        // }else{
+        //   // this.alertService.vibrateError();
+        //   this.errorScans = true;
+        //   this.errorMsg = "Datos de usuario incorrectos.";
+        //   // this.debugService.ifDebugMode(Mensajes.DEBUG_GET_FALLIDO+"login: "+JSON.stringify(res), "INFO");
+        //   this.scannedOperator = "";
+        //   this.resetLogin();
+        // }
+      },
+        (error: HttpErrorResponse) => {
+          // this.alertService.vibrateError();
+          this.resetLogin();
+          this.resolvingReq = false;
+          // this.debugService.ifDebugMode(Mensajes.DEBUG_HTTP_ERROR+"login: "+JSON.stringify(error));
+          this.errorScans = true;
+          this.errorMsg = error.error;
+
+          // this.errorMsg =Mensajes.MENSAJE_HTTP_ERROR;
+        });
+    } catch (error) {
+      // this.alertService.vibrateError();
+      this.resetLogin();
+      alert(error);
+      this.resolvingReq = false;
+      // this.debugService.ifDebugMode(Mensajes.DEBUG_API_ERROR+"login: "+JSON.stringify(error));
+      this.errorScans = true;
+      this.errorMsg = JSON.stringify(error);
+
+      // this.errorMsg = Mensajes.MENSAJE_API_ERROR;
+    }
+  }
+
+  onScannedOperatorChange() {
+    setTimeout(() =>{
+      this.doLogin();
+    },50);
+  }
+
+  refreshModel(){
+    this.cdRef.detectChanges();
+  }
+
+}

@@ -120,7 +120,7 @@ export class HttpClientService {
 
       // Sesion expirada
       console.log("Sesion expirada, redirigiendo al login");
-      this.router.navigate(['/landing/']);
+      this.router.navigate(['/login/']);
       // this.router.navigate(['/landing/'+"expired"]);
     }
     else if(error.status === 400){ // BAD REQUEST

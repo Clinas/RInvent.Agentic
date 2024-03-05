@@ -15,6 +15,7 @@ declare var navigator: any;
 })
 export class LandingPage implements OnInit {
   versionLarga: string = "";
+  operator: any;
 
     constructor
     (private router: Router, 
@@ -24,6 +25,8 @@ export class LandingPage implements OnInit {
     { }
 
   ngOnInit() {
+    this.operator = JSON.parse(localStorage.getItem('operator') || "");
+    if(this.operator.token === false) this.goToLogin();
   }
 
   async ionViewDidEnter() {
@@ -39,6 +42,10 @@ export class LandingPage implements OnInit {
 
   goToHome() {
     this.router.navigate(['/home']);
+  }
+
+  goToLogin() {
+    this.router.navigate(['/login']);
   }
 
   goToInventario() {

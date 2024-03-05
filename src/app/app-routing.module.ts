@@ -5,7 +5,8 @@ const routes: Routes = [
   
   {
     path: '',
-    redirectTo: 'landing',
+    // redirectTo: 'landing',
+    redirectTo: 'login',
     pathMatch: 'full'
   },
   {
@@ -75,6 +76,10 @@ const routes: Routes = [
   {
     path: 'inventario/:scannedCode/:scanDate/:selectedCId',
     loadChildren: () => import('./inventario/inventario.module').then( m => m.InventarioPageModule)
+  },
+  {
+    path: 'login',
+    loadChildren: () => import('./login/login.module').then( m => m.LoginPageModule)
   }
 
 

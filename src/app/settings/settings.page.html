@@ -61,7 +61,7 @@
     <ion-icon slot="start" name="save"> </ion-icon>
     Guardar y salir 
   </ion-button>
-      <ion-button (click)="goToLanding()" expand="block" class="ion-margin" color="light" 
+      <ion-button (click)="operator.token === false ? goToLogin() : goToLanding()" expand="block" class="ion-margin" color="light" 
   id="backButton">
     <ion-icon slot="start" name="backspace"> </ion-icon>
     Volver 
