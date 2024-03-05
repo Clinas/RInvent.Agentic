@@ -100,6 +100,7 @@ export class LoginPage implements OnInit {
     this.debugMode = await this.storage.get('debugMode');
     this.colectoraMode = await this.storage.get('colectoraMode')? true : false;
     this.lectorMode = await this.storage.get('lectorMode')? true : false ;
+    this.offlineMode = await this.storage.get('offlineMode')? true : false ;
 
     localStorage.setItem('actualProcess', "login"); 
 

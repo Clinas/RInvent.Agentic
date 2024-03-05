@@ -60,7 +60,7 @@ import { NavParams } from '@ionic/angular';
         transform: translate(-50%, -50%);
         border-radius: 16px;
         width: 70%;
-        height: 100px;
+        height: 150px;
         border: 6px solid white;
         box-shadow: 0 0 0 4000px rgba(0, 0, 0, 0.3);
       }

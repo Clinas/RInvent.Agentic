@@ -1,8 +1,8 @@
 <ion-content [fullscreen]="true" scroll-y="false">
   <ion-item itemLogin>
     <ion-icon name="settings-outline" style="position: absolute; top: 0; right: 0; margin: 10px; font-size: 40px;" (click)="goToSettings()"></ion-icon>
-    <!--<ion-icon name="cloud-offline-outline" style="position: absolute; top: 0; right: 60px; margin-top: 10px; font-size: 40px;" *ngIf="offlineMode"></ion-icon>
-    <ion-icon name="bug-outline" style="position: absolute; top: 0; left: -10px; margin-top: 10px; font-size: 40px;" *ngIf="debugMode"  (click)="disableDebug()"></ion-icon> -->
+    <ion-icon name="cloud-offline-outline" style="position: absolute; top: 0; right: 60px; margin-top: 10px; font-size: 40px;" *ngIf="offlineMode"></ion-icon>
+    <!-- <ion-icon name="bug-outline" style="position: absolute; top: 0; left: -10px; margin-top: 10px; font-size: 40px;" *ngIf="debugMode"  (click)="disableDebug()"></ion-icon> -->
   
     <ion-grid id="gridBienvenida">
       
@@ -29,8 +29,8 @@
               (ngModelChange)="onScannedOperatorChange()"></ion-input>
           </ion-col>
           <ion-col size="1" *ngIf = "!lectorMode" >
-            <ion-button (click) = "goToCameraScanner()">
-              <ion-icon slot="end" color="primary" name="barcode-outline"></ion-icon>
+            <ion-button (click) = "goToCameraScanner()" color="primary" [disabled]="offlineMode || resolvingReq">
+              <ion-icon slot="end" color="light" name="barcode-outline"></ion-icon>
             </ion-button>
           </ion-col>
       </ion-row>

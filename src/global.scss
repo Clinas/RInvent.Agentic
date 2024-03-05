@@ -74,6 +74,41 @@
     --ion-background-color: transparent;
   }
 
+  
+  ion-item {
+    --highlight-height: 0 !important;
+    --highlight-color-focused: transparent !important;
+    --highlight-color-invalid: transparent !important;
+  }
+  
+  ion-input {
+    --border-color: #ccc !important; /* Change the border color when not focused */
+    --placeholder-color: #999 !important; /* Change the placeholder color */
+  }
+
+  ion-input:focus {
+    --border-color: #ff0000 !important; /* Change the border color when focused */
+  }
+  ion-content {
+    --background: #f8f8f8; /* Replace #f8f8f8 with your desired background color */
+  }
+
+  ion-col[align-center]{
+    text-align: center;
+  }
+  
+  ion-col[align-left]{
+    text-align: left;
+  }
+  
+  ion-col[align-right]{
+    text-align: right;
+  }
+  
+  ion-col[justified]{
+    text-align: justify;
+  }
+
   /*Color toolbar*/
   ion-toolbar {
     //--background: #4d997d;
@@ -257,7 +292,7 @@ ion-button{
 
 .landing-button {
   width: 94vw; /* Establece el ancho al % del ancho de la ventana */
-  height: 19vh; /* Establece la altura al % de la altura de la ventana */
+  height: 18vh; /* Establece la altura al % de la altura de la ventana */
   font-size: 25px;
   --border-radius: 15px;
 }
