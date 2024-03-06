@@ -38,6 +38,36 @@ export class LandingPage implements OnInit {
       this.goToSettings();
     }
 
+    // Si vengo del login redirecciono
+    let actualProcess = localStorage.getItem("actualProcess") || "";
+    if(actualProcess == "login" ){
+
+      // Filtro los procesos habilitados para decidir si redirigo directamente cuando tiene uno solo habilitado
+      const procesosHabilitados = Object.entries(this.operator)
+      .filter(([key, value]) => value === true)
+      .map(([key, value]) => key);
+
+      setTimeout(() => {
+        if(procesosHabilitados.length == 1){
+          switch (procesosHabilitados[0]) {
+            case "menuInventario":
+                this.goToInventario();
+              break;
+              // case "menuCambioCamara":
+              //   this.goToCambioCamara();
+              // break;
+              // case "menuMarcas":
+              //   this.goToMarcas();
+              // break;
+              // case "menuColectada":
+              //   this.goToColectada();
+              // break;
+            default:
+              break;
+          }
+        }
+      }, 50);
+    }
   }
 
   goToHome() {
@@ -53,6 +83,27 @@ export class LandingPage implements OnInit {
     localStorage.setItem('actualProcessTag',this.utilesService.getTimeStamp().toString());
     localStorage.setItem('actualProcessDateTime',this.utilesService.getFormattedDate("dd/MM/yyyyTHH:mm")); 
     this.router.navigate(['/inventario']);
+  }
+
+  goToCambioCamara() {
+    localStorage.setItem('actualProcess', 'camara'); 
+    localStorage.setItem('actualProcessTag',this.utilesService.getTimeStamp().toString());
+    localStorage.setItem('actualProcessDateTime',this.utilesService.getFormattedDate("dd/MM/yyyyTHH:mm")); 
+    this.router.navigate(['/cambio-camara']);
+  }
+
+  goToMarcas() {
+    localStorage.setItem('actualProcess', 'marcas'); 
+    localStorage.setItem('actualProcessTag',this.utilesService.getTimeStamp().toString());
+    localStorage.setItem('actualProcessDateTime',this.utilesService.getFormattedDate("dd/MM/yyyyTHH:mm")); 
+    this.router.navigate(['/marcas']);
+  }
+
+  goToColectada() {
+    localStorage.setItem('actualProcess', 'colectada'); 
+    localStorage.setItem('actualProcessTag',this.utilesService.getTimeStamp().toString());
+    localStorage.setItem('actualProcessDateTime',this.utilesService.getFormattedDate("dd/MM/yyyyTHH:mm")); 
+    this.router.navigate(['/colectada']);
   }
 
     // Metodo para ir a la pantalla de settings usando el router

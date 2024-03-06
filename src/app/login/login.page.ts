@@ -182,6 +182,7 @@ export class LoginPage implements OnInit {
 
   doLogin(){
     let postData = {
+      "mod_codigo": 11,
       "codigo": this.scannedOperator,
     };
     this.errorScans = false;
@@ -196,6 +197,7 @@ export class LoginPage implements OnInit {
         })
       )
       .subscribe(res => {
+        this.resetOperator();
         // if(res.ope_codigo){
           // this.alertService.vibrateSuccess();
           this.operatorData = {
@@ -217,30 +219,12 @@ export class LoginPage implements OnInit {
           // El delay es para darle tiempo que limpie el modelo, sino si vuelvo al login tengo variables sucias
           // Si tengo un solo proceso habilitado voy directamente a ese proceso
           setTimeout(() => {
-            if(procesosHabilitados.length > 1){
-              this.router.navigate(['/landing']);
-            }else if(procesosHabilitados.length == 1){
-              alert(procesosHabilitados[0]);
-              switch (procesosHabilitados[0]) {
-                case "menuInventario":
-                    this.router.navigate(['/inventario']);
-                  break;
-                  case "menuCambioCamara":
-                    this.router.navigate(['/cambio-camara']);
-                  break;
-                  case "menuMarcas":
-                    this.router.navigate(['/marcas']);
-                  break;
-                  case "menuColectada":
-                    this.router.navigate(['/colectada']);
-                  break;
-                default:
-                  break;
-              }
-            }else{
+           if(procesosHabilitados.length == 0){
               this.errorScans = true;
               this.resetLogin();
               this.errorMsg = "El usuario no tiene procesos habilitados";
+            } else {
+              this.router.navigate(['/landing']);
             }
           }, 50);
         // }else{
@@ -253,13 +237,19 @@ export class LoginPage implements OnInit {
         // }
       },
         (error: HttpErrorResponse) => {
+          if(error.status == 500){
+            this.offlineMode = true;
+          }else{
+            this.offlineMode = false;
+          }
+
           // this.alertService.vibrateError();
           this.resetLogin();
           this.resolvingReq = false;
           // this.debugService.ifDebugMode(Mensajes.DEBUG_HTTP_ERROR+"login: "+JSON.stringify(error));
           this.errorScans = true;
           this.errorMsg = error.error;
-
+          
           // this.errorMsg =Mensajes.MENSAJE_HTTP_ERROR;
         });
     } catch (error) {
