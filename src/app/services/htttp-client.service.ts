@@ -88,11 +88,12 @@ export class HttpClientService {
 
    // POST CON JWS
    put(endpoint: string, data: any, component = "", useNgrok = false): Observable<any> {
-
+    this.operator = JSON.parse(localStorage.getItem('operator') || "");
     let headers = new HttpHeaders({});
         // 'Authorization': "Bearer "+operator.token,
         headers = new HttpHeaders({
           'accept': '*/*',
+        'Authorization': "Bearer "+this.operator.token,
           'ri-app-version':  Versiones.VERSION_CORTA,
           'ri-id-instancia': localStorage.getItem('deviceId') || ""
         });
