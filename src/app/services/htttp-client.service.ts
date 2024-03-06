@@ -12,6 +12,7 @@ import { Storage } from '@ionic/storage-angular';
 export class HttpClientService {
   reqTimeout: number = 0;
   baseUrl: string = "";
+  operator: any;
 
   constructor(
     private http: HttpClient,
@@ -30,28 +31,16 @@ export class HttpClientService {
 // Client error responses (400 – 499)
 // Server error responses (500 – 599)
 
-  // GET CON JWS
-  get(endpoint: string, params: string='', useNgrok = false): Observable<any> {
-    // let operator = JSON.parse(localStorage.getItem('operator') || "");
+   // GET CON JWS
+   get(endpoint: string, params: string=''): Observable<any> {
+    this.operator = JSON.parse(localStorage.getItem('operator') || "");
     let headers = new HttpHeaders({});
-      // if(useNgrok){
-      //   headers = new HttpHeaders({
-      //       'accep': '*/*',
-      //       'ngrok-skip-browser-warning':'skip-browser-warning',
-      //       'Authorization': "Bearer "+operator.token,
-      //       'ri-app-version':  Versiones.VERSION_CORTA,
-      //       'ri-id-instancia': localStorage.getItem('deviceId') || ""
-      //       });
-      // }else{
-        // 'Authorization': "Bearer "+operator.token,
-
         headers = new HttpHeaders({
           'accept': '*/*',
+          'Authorization': "Bearer "+this.operator.token,
           'ri-app-version':  Versiones.VERSION_CORTA,
           'ri-id-instancia': localStorage.getItem('deviceId') || ""
         });
-      // }
-      
     const url = `${this.baseUrl}/${endpoint}/${params}`;
     return this.http.get(url, { headers }).pipe(timeout(this.reqTimeout),
       tap(response => {
@@ -67,44 +56,29 @@ export class HttpClientService {
   }
 
   // POST CON JWS
-  post(endpoint: string, data: any, component = "", useNgrok = false): Observable<any> {
-    // console.log(JSON.stringify(data));
-    
-    // let operator = JSON.parse(localStorage.getItem('operator') || "");
+  // post(endpoint: string, data: any, component = ""): Observable<any> {
+    post(endpoint: string, data: any): Observable<any> {
+    this.operator = JSON.parse(localStorage.getItem('operator') || "");
     let headers = new HttpHeaders({});
-      // if(useNgrok){
-      //   headers = new HttpHeaders({
-      //       'accep': '*/*',
-      //       'ngrok-skip-browser-warning':'skip-browser-warning',
-      //       'Authorization': "Bearer "+operator.token,
-      //       'ri-app-version':  Versiones.VERSION_CORTA,
-      //       'ri-id-instancia': localStorage.getItem('deviceId') || ""
-      //       });
-      // }else{
-        // 'Authorization': "Bearer "+operator.token,
-
         headers = new HttpHeaders({
           'accept': '*/*',
+          'Authorization': "Bearer "+this.operator.token,
           'ri-app-version':  Versiones.VERSION_CORTA,
           'ri-id-instancia': localStorage.getItem('deviceId') || ""
         });
-      // }
     const url = `${this.baseUrl}/${endpoint}`;
-    // console.log("POST: ", url);
-
     return this.http.post(url, data, {headers}).pipe(timeout(this.reqTimeout),
       tap(response => {
-        if(component != ""){
-          // this.storage.set('offlineMode',false);
-          // alert(JSON.stringify(response));
-        }
-        // console.log(JSON.stringify(response));
-        // console.log('Respuesta:', response);
+        // if(component != ""){
+        //   // this.storage.set('offlineMode',false);
+        //   // alert(JSON.stringify(response));
+        // }
+
       }),
       catchError(error => {
-        if(component != ""){
-          alert(JSON.stringify(error));
-        }
+        // if(component != ""){
+        //   alert(JSON.stringify(error));
+        // }
         this.manageError(error);
         // Retornar un observable de error para que el flujo continúe
         return throwError(error);
