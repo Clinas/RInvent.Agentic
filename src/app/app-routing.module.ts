@@ -96,6 +96,14 @@ const routes: Routes = [
   {
     path: 'login/:scannedCode',
     loadChildren: () => import('./login/login.module').then( m => m.LoginPageModule)
+  },
+  {
+    path: 'cambio-camara',
+    loadChildren: () => import('./cambio-camara/cambio-camara.module').then( m => m.CambioCamaraPageModule)
+  },
+  {
+    path: 'cambio-camara/:scannedCode/:selectedCId',
+    loadChildren: () => import('./cambio-camara/cambio-camara.module').then( m => m.CambioCamaraPageModule)
   }
 
 ];

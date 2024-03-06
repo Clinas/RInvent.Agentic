@@ -53,16 +53,17 @@ export class LandingPage implements OnInit {
             case "menuInventario":
                 this.goToInventario();
               break;
-              // case "menuCambioCamara":
-              //   this.goToCambioCamara();
-              // break;
-              // case "menuMarcas":
-              //   this.goToMarcas();
-              // break;
-              // case "menuColectada":
-              //   this.goToColectada();
-              // break;
-            default:
+              case "menuCambioCamara":
+                this.goToCambioCamara();
+              break;
+              case "menuMarcas":
+                this.goToAsignacionMarca();
+              break;
+              case "menuColectada":
+                this.goToColectada();
+              break;
+              default:
+                this.goToLogin();
               break;
           }
         }
@@ -86,7 +87,7 @@ export class LandingPage implements OnInit {
   }
 
   goToCambioCamara() {
-    localStorage.setItem('actualProcess', 'camara'); 
+    localStorage.setItem('actualProcess', 'cambio-camara'); 
     localStorage.setItem('actualProcessTag',this.utilesService.getTimeStamp().toString());
     localStorage.setItem('actualProcessDateTime',this.utilesService.getFormattedDate("dd/MM/yyyyTHH:mm")); 
     this.router.navigate(['/cambio-camara']);

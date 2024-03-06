@@ -106,7 +106,7 @@ export class HttpClientService {
     const url = `${this.baseUrl}/${endpoint}`;
     return this.http.put(url, data, {headers}).pipe(timeout(this.reqTimeout),
       tap(response => {
-        alert(JSON.stringify(response));
+        // alert(JSON.stringify(response));
       }),
       catchError(error => {
         if(component != ""){
