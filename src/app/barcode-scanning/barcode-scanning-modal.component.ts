@@ -94,6 +94,7 @@ export class BarcodeScanningModalComponent
   scansList: any;
   scansListObj: any;
   fromHome: boolean = false;
+  marca: string = "";
 
   constructor(
     private readonly dialogService: DialogService,
@@ -112,19 +113,9 @@ export class BarcodeScanningModalComponent
 
   public ngAfterViewInit(): void {
 
-    this.scanDate =this.navParams.get('scanDate');
-    this.selectedCId = this.navParams.get('selectedCId');
-
-    // this.scanDateUnformatted = this.navParams.get('scanDateUnformatted');
-    // this.selectedCDenom = this.navParams.get('selectedCDenom');
-    // this.offlineMode = this.navParams.get('offlineMode');
-    // this.scansList = this.navParams.get('scansList');
-    // this.scansListObj = this.navParams.get('scansListObj');
-    // this.fromHome = this.navParams.get('fromHome');
-
-    // if(this.fromHome) this.returnTo = '/inventario/'
-
-
+    this.scanDate =this.navParams.get('scanDate') || "";
+    this.selectedCId = this.navParams.get('selectedCId') || "";
+    this.marca =  this.navParams.get('marca') || "";
 
     setTimeout(() => {
       this.startScan();
@@ -213,6 +204,8 @@ export class BarcodeScanningModalComponent
     await BarcodeScanner.startScan(options);
   }
 
+  
+
   private async stopScan(): Promise<void> {
     // Show everything behind the modal again
     document.querySelector('body')?.classList.remove('barcode-scanning-active');
@@ -229,8 +222,11 @@ export class BarcodeScanningModalComponent
         case "login":
           this.router.navigate(["login", this.scannedCode]);
           break;        
-        default:
-          break;
-      }
+        case "asignacion-marca":
+        this.router.navigate(["asignacion-marca" ,this.scannedCode, this.marca]);
+        break;
+      default:
+        break;
+    }
   }
 }

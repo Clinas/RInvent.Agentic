@@ -90,8 +90,8 @@ export class HttpClientService {
       })
     );
   }
-
-  // PUT CON JWS
+  
+   // PUT CON JWS
   put(endpoint: string, data: any, component = "", useNgrok = false): Observable<any> {
     this.operator = JSON.parse(localStorage.getItem('operator') || "");
     let headers = new HttpHeaders({});

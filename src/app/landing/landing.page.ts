@@ -104,6 +104,12 @@ export class LandingPage implements OnInit {
     localStorage.setItem('actualProcessTag',this.utilesService.getTimeStamp().toString());
     localStorage.setItem('actualProcessDateTime',this.utilesService.getFormattedDate("dd/MM/yyyyTHH:mm")); 
     this.router.navigate(['/colectada']);
+    
+  goToAsignacionMarca() {
+    localStorage.setItem('actualProcess', 'asignacion-marca'); 
+    localStorage.setItem('actualProcessTag',this.utilesService.getTimeStamp().toString());
+    localStorage.setItem('actualProcessDateTime',this.utilesService.getFormattedDate("dd/MM/yyyyTHH:mm")); 
+    this.router.navigate(['/asignacion-marca']);
   }
 
     // Metodo para ir a la pantalla de settings usando el router

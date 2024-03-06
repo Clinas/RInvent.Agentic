@@ -291,6 +291,7 @@ export class InventarioPage implements OnInit {
     this.scannedResult = this.codeText;
     this.codeInfo.art_denom = "El producto no fue encontrado";
     this.scannedArtResult = "";
+
       setTimeout(()=>{
         if(this.lectorMode){
           this.scanManualSearch.setFocus();

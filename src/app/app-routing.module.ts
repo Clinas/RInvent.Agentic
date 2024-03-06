@@ -66,6 +66,10 @@ const routes: Routes = [
     loadChildren: () => import('./barcode-scanning/barcode-scanning.module').then(m => m.BarcodeScanningModule)
   },
   {
+    path: 'barcode-scanning/:marca',
+    loadChildren: () => import('./barcode-scanning/barcode-scanning.module').then(m => m.BarcodeScanningModule)
+  },
+  {
     path: 'landing',
     loadChildren: () => import('./landing/landing.module').then( m => m.LandingPageModule)
   },
@@ -78,21 +82,13 @@ const routes: Routes = [
     loadChildren: () => import('./inventario/inventario.module').then( m => m.InventarioPageModule)
   },
   {
-    path: 'login',
-    loadChildren: () => import('./login/login.module').then( m => m.LoginPageModule)
+    path: 'asignacion-marca',
+    loadChildren: () => import('./asignacion-marca/asignacion-marca.module').then( m => m.AsignacionMarcaPageModule)
   },
   {
-    path: 'login/:scannedCode',
-    loadChildren: () => import('./login/login.module').then( m => m.LoginPageModule)
-    path: 'cambio-camara',
-    loadChildren: () => import('./cambio-camara/cambio-camara.module').then( m => m.CambioCamaraPageModule)
-  },
-  {
-    path: 'cambio-camara/:scannedCode/:selectedCId',
-    loadChildren: () => import('./cambio-camara/cambio-camara.module').then( m => m.CambioCamaraPageModule)
+    path: 'asignacion-marca/:scannedCode/:marca',
+    loadChildren: () => import('./asignacion-marca/asignacion-marca.module').then( m => m.AsignacionMarcaPageModule)
   }
-
-
 
 ];
 

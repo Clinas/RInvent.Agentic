@@ -63,7 +63,6 @@ export class ScanReportsPage implements OnInit {
     // Traigo las URI para la api
     this.uriGETEscaneos = localStorage.getItem('uriGETEscaneos') || ""; 
     this.uriPOSTInventariosInsertar = localStorage.getItem('uriPOSTInventariosInsertar') || ""; 
-
   }
 
   ionViewWillEnter(){
@@ -167,14 +166,15 @@ export class ScanReportsPage implements OnInit {
         {
           text: 'Aceptar',
           handler: () => {
-
-
             this.allScansByTag = this.localStorageService.filterObjectByProcessedByDateTime(this.storageObj,'',this.selectedDateAndTag)
             if(this.actualProcess == 'inventario'){
               this.actualURI = Uris.URI_INVENTARIO_INSERTAR_MASIVO;
               this.syncTags();
             }else if(this.actualProcess == 'cambio-camara') {
               this.actualURI = Uris.URI_MASIVO_CAMARA;
+              this.syncTagsPut();
+            }else if(this.actualProcess == 'asignacion-marca'){
+              this.actualURI = Uris.URI_MASIVO_MARCA;
               this.syncTagsPut();
             }
           }
@@ -192,6 +192,8 @@ export class ScanReportsPage implements OnInit {
         this.router.navigate(['/cambio-camara/']);
       case 'inventarioObj':
         this.router.navigate(['/inventario/']);
+      case 'marcaObj':
+        this.router.navigate(['/asignacion-marca/']);
         break;
       default:
         break;
@@ -202,8 +204,8 @@ export class ScanReportsPage implements OnInit {
     this.presentAlertConfirmSync();
   }
 
-  async syncTags(){
-    this.httpC.post(this.actualURI, this.allScansByTag[0])
+  async syncTagsPut(){
+    this.httpC.put(this.actualURI, this.allScansByTag[0])
     .pipe(
       finalize(() => {
         this.getScansByDate();
@@ -211,14 +213,12 @@ export class ScanReportsPage implements OnInit {
       })
     )
     .subscribe( res => {
-
-      // TODO: reemplazar el OBJ con este tag modificado, mejorar esto para 
-      // que solucione los reemplazos en allScansByTag el metodo
       this.localStorageService.replaceTag(this.storageObj, this.allScansByTag, res);
     },
     (error: HttpErrorResponse) => {
 
       // TODO: Borro si falla tambien (Ver si queda de esta forma o si se hacec un log de errores)
+      // this.removeProdFromNotSync(postData);
       if(error.status !=500){
 
       }else{
@@ -243,7 +243,6 @@ export class ScanReportsPage implements OnInit {
     (error: HttpErrorResponse) => {
 
       // TODO: Borro si falla tambien (Ver si queda de esta forma o si se hacec un log de errores)
-      // this.removeProdFromNotSync(postData);
       if(error.status !=500){
 
       }else{
