@@ -127,5 +127,4 @@ export class BarcodeScanningPage implements OnInit {
       }
     });
   }
-
 }

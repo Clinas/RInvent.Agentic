@@ -63,18 +63,18 @@ export class ScanReportsPage implements OnInit {
     // Traigo las URI para la api
     this.uriGETEscaneos = localStorage.getItem('uriGETEscaneos') || ""; 
     this.uriPOSTInventariosInsertar = localStorage.getItem('uriPOSTInventariosInsertar') || ""; 
-    this.actualProcess = localStorage.getItem('actualProcess') || ""; 
+
   }
 
   ionViewWillEnter(){
     this.storageObj = this.activatedRoute.snapshot.paramMap.get('storageObj') || "";
-    // this.datesAndTags = this.localStorageService.getObjectTagAndDates(this.storageObj);
     this.datesAndTags = this.localStorageService.getObjectTagAndDateTime(this.storageObj);
-
   }
 
   async ionViewDidEnter(){
     this.offlineMode = await this.storage.get("offlineMode");
+    this.actualProcess = localStorage.getItem("actualProcess") || "";
+
     this.selectedDateAndTag = "";
     this.detailError = [];
     this.detailSuccess = [];
@@ -89,20 +89,29 @@ export class ScanReportsPage implements OnInit {
 
     // Cuento los errores
       this.filteredObjError.forEach((obj: { total: number; detalles: any }) => {
+  
         obj.detalles.forEach((element: any) => {
-          let fecha = element.detalle.inv_fecha.split("T")
-          element.detalle.inv_fecha = fecha[0];
+
+          // La fecha existe solo para inventario y cambio de camara
+          // TODO: ver que dice YACO de devolver la fecha asi no meto condicional en esto
+          if(element.detalle.inv_fecha){
+            let fecha = element.detalle.inv_fecha.split("T")
+            element.detalle.inv_fecha = fecha[0];
+          }
           element.detalle.resultado = element.resultado;
           this.detailError.push(element.detalle);
         });
       this.totalScansError +=  obj.total;
     });
-
     // Cuento los success
     this.filteredObjSuccess.forEach((obj: { total: number; detalles: any }) => {
         obj.detalles.forEach((element: any) => {
-        let fecha = element.detalle.inv_fecha.split("T")
-          element.detalle.inv_fecha = fecha[0];
+
+          // La fecha existe solo para inventario y cambio de camara
+          if(element.detalle.inv_fecha){
+            let fecha = element.detalle.inv_fecha.split("T")
+            element.detalle.inv_fecha = fecha[0];
+          }
           element.detalle.resultado = element.resultado;
           this.detailSuccess.push(element.detalle);
         });
@@ -164,6 +173,9 @@ export class ScanReportsPage implements OnInit {
             if(this.actualProcess == 'inventario'){
               this.actualURI = Uris.URI_INVENTARIO_INSERTAR_MASIVO;
               this.syncTags();
+            }else if(this.actualProcess == 'cambio-camara') {
+              this.actualURI = Uris.URI_MASIVO_CAMARA;
+              this.syncTagsPut();
             }
           }
         }
@@ -172,8 +184,12 @@ export class ScanReportsPage implements OnInit {
     await alert.present();
   }
 
+  // FIN POPUPS
+  
   goToOrigin() {
     switch (this.storageObj) {
+      case 'camaraObj':
+        this.router.navigate(['/cambio-camara/']);
       case 'inventarioObj':
         this.router.navigate(['/inventario/']);
         break;
@@ -199,7 +215,6 @@ export class ScanReportsPage implements OnInit {
       // TODO: reemplazar el OBJ con este tag modificado, mejorar esto para 
       // que solucione los reemplazos en allScansByTag el metodo
       this.localStorageService.replaceTag(this.storageObj, this.allScansByTag, res);
-
     },
     (error: HttpErrorResponse) => {
 
@@ -212,9 +227,33 @@ export class ScanReportsPage implements OnInit {
       this.refreshModel();
     });
     this.refreshModel();
-    
   }
 
+  async syncTags(){
+    this.httpC.post(this.actualURI, this.allScansByTag[0])
+    .pipe(
+      finalize(() => {
+        this.getScansByDate();
+        this.refreshModel();
+      })
+    )
+    .subscribe( res => {
+      this.localStorageService.replaceTag(this.storageObj, this.allScansByTag, res);
+    },
+    (error: HttpErrorResponse) => {
+
+      // TODO: Borro si falla tambien (Ver si queda de esta forma o si se hacec un log de errores)
+      // this.removeProdFromNotSync(postData);
+      if(error.status !=500){
+
+      }else{
+        alert(JSON.stringify("No se pudo procesar la solicitud, verifique la conexion a la red."));
+      }
+      this.refreshModel();
+    });
+    this.refreshModel();
+    
+  }
   getScansByDate(){
     this.detailError = [];
     this.detailSuccess = [];

@@ -1,3 +1,5 @@
+import { Storage } from '@ionic/storage-angular';
+
 import {
   AfterViewInit,
   Component,
@@ -67,6 +69,7 @@ import { NavParams } from '@ionic/angular';
     `,
   ],
 })
+
 export class BarcodeScanningModalComponent
   implements OnInit, AfterViewInit, OnDestroy
 {
@@ -98,8 +101,7 @@ export class BarcodeScanningModalComponent
     private router: Router,
     private navParams: NavParams,
     private activatedRoute: ActivatedRoute,
-
-
+    private storage: Storage,
   ) {}
 
   public ngOnInit(): void {
@@ -113,14 +115,16 @@ export class BarcodeScanningModalComponent
     this.scanDate =this.navParams.get('scanDate');
     this.selectedCId = this.navParams.get('selectedCId');
 
-    this.scanDateUnformatted = this.navParams.get('scanDateUnformatted');
-    this.selectedCDenom = this.navParams.get('selectedCDenom');
-    this.offlineMode = this.navParams.get('offlineMode');
-    this.scansList = this.navParams.get('scansList');
-    this.scansListObj = this.navParams.get('scansListObj');
-    this.fromHome = this.navParams.get('fromHome');
+    // this.scanDateUnformatted = this.navParams.get('scanDateUnformatted');
+    // this.selectedCDenom = this.navParams.get('selectedCDenom');
+    // this.offlineMode = this.navParams.get('offlineMode');
+    // this.scansList = this.navParams.get('scansList');
+    // this.scansListObj = this.navParams.get('scansListObj');
+    // this.fromHome = this.navParams.get('fromHome');
 
-    if(this.fromHome) this.returnTo = '/inventario/'
+    // if(this.fromHome) this.returnTo = '/inventario/'
+
+
 
     setTimeout(() => {
       this.startScan();
@@ -216,6 +220,9 @@ export class BarcodeScanningModalComponent
     await BarcodeScanner.stopScan();
       let returnTo = await localStorage.getItem('actualProcess') || ""; 
       switch (returnTo) {
+        case "cambio-camara":
+          this.router.navigate(["cambio-camara/" ,this.scannedCode, this.selectedCId]);
+          break;
         case "inventario":
           this.router.navigate(["inventario" ,this.scannedCode, this.scanDate, this.selectedCId]);
           break;
