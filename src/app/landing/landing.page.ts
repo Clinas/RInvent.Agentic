@@ -92,18 +92,12 @@ export class LandingPage implements OnInit {
     this.router.navigate(['/cambio-camara']);
   }
 
-  goToMarcas() {
-    localStorage.setItem('actualProcess', 'marcas'); 
-    localStorage.setItem('actualProcessTag',this.utilesService.getTimeStamp().toString());
-    localStorage.setItem('actualProcessDateTime',this.utilesService.getFormattedDate("dd/MM/yyyyTHH:mm")); 
-    this.router.navigate(['/marcas']);
-  }
-
   goToColectada() {
     localStorage.setItem('actualProcess', 'colectada'); 
     localStorage.setItem('actualProcessTag',this.utilesService.getTimeStamp().toString());
     localStorage.setItem('actualProcessDateTime',this.utilesService.getFormattedDate("dd/MM/yyyyTHH:mm")); 
     this.router.navigate(['/colectada']);
+  }
     
   goToAsignacionMarca() {
     localStorage.setItem('actualProcess', 'asignacion-marca'); 

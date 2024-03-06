@@ -190,8 +190,10 @@ export class ScanReportsPage implements OnInit {
     switch (this.storageObj) {
       case 'camaraObj':
         this.router.navigate(['/cambio-camara/']);
+        break;
       case 'inventarioObj':
         this.router.navigate(['/inventario/']);
+        break;
       case 'marcaObj':
         this.router.navigate(['/asignacion-marca/']);
         break;
