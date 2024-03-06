@@ -91,6 +91,34 @@ export class HttpClientService {
     );
   }
 
+  // PUT CON JWS
+  put(endpoint: string, data: any, component = "", useNgrok = false): Observable<any> {
+    this.operator = JSON.parse(localStorage.getItem('operator') || "");
+    let headers = new HttpHeaders({});
+        // 'Authorization': "Bearer "+operator.token,
+        headers = new HttpHeaders({
+          'accept': '*/*',
+        'Authorization': "Bearer "+this.operator.token,
+          'ri-app-version':  Versiones.VERSION_CORTA,
+          'ri-id-instancia': localStorage.getItem('deviceId') || ""
+        });
+      // }
+    const url = `${this.baseUrl}/${endpoint}`;
+    return this.http.put(url, data, {headers}).pipe(timeout(this.reqTimeout),
+      tap(response => {
+        alert(JSON.stringify(response));
+      }),
+      catchError(error => {
+        if(component != ""){
+          alert(JSON.stringify(error));
+        }
+        this.manageError(error);
+        // Retornar un observable de error para que el flujo continúe
+        return throwError(error);
+      })
+    );
+  }
+
   manageError(error: any){
     if (error.name === 'TimeoutError') {
       this.storage.set('offlineMode',true);
