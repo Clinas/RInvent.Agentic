@@ -207,12 +207,41 @@ export class LoginPage implements OnInit {
             menuMarcas: this.loginService.getPropById(710701,res.procesos),
             menuColectada: this.loginService.getPropById(710703,res.procesos)
           }
-          // this.debugService.ifDebugMode(Mensajes.DEBUG_GET_EXITOSO+"login: "+JSON.stringify(this.operatorData), "INFO");
+
+          // Filtro los procesos habilitados para decidir si redirigo directamente cuando tiene uno solo habilitado
+          const procesosHabilitados = Object.entries(this.operatorData)
+            .filter(([key, value]) => value === true)
+            .map(([key, value]) => key);
           localStorage.setItem('operator',JSON.stringify(this.operatorData));
 
           // El delay es para darle tiempo que limpie el modelo, sino si vuelvo al login tengo variables sucias
+          // Si tengo un solo proceso habilitado voy directamente a ese proceso
           setTimeout(() => {
-            this.router.navigate(['/landing']);
+            if(procesosHabilitados.length > 1){
+              this.router.navigate(['/landing']);
+            }else if(procesosHabilitados.length == 1){
+              alert(procesosHabilitados[0]);
+              switch (procesosHabilitados[0]) {
+                case "menuInventario":
+                    this.router.navigate(['/inventario']);
+                  break;
+                  case "menuCambioCamara":
+                    this.router.navigate(['/cambio-camara']);
+                  break;
+                  case "menuMarcas":
+                    this.router.navigate(['/marcas']);
+                  break;
+                  case "menuColectada":
+                    this.router.navigate(['/colectada']);
+                  break;
+                default:
+                  break;
+              }
+            }else{
+              this.errorScans = true;
+              this.resetLogin();
+              this.errorMsg = "El usuario no tiene procesos habilitados";
+            }
           }, 50);
         // }else{
         //   // this.alertService.vibrateError();

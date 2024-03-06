@@ -217,7 +217,7 @@ export class BarcodeScanningModalComponent
       let returnTo = await localStorage.getItem('actualProcess') || ""; 
       switch (returnTo) {
         case "inventario":
-          this.router.navigate([this.returnTo ,this.scannedCode, this.scanDate, this.selectedCId]);
+          this.router.navigate(["inventario" ,this.scannedCode, this.scanDate, this.selectedCId]);
           break;
         case "login":
           this.router.navigate(["login", this.scannedCode]);
