@@ -44,17 +44,25 @@
       <ion-row>
       <ion-col size="12">
         <ion-button class="landing-button" class="landing-button" 
-        [color]="operator.menuCambioCamara == true ? 'success' : 'danger'" 
+        [color]="operator.menuCambioCamara == true ? 'success' : 'danger'"  (click)="goToCambioCamara()" 
         disabled = "{{!operator.menuCambioCamara}}">Cambio de  cámara</ion-button>
       </ion-col>
     </ion-row>
     <ion-row class="ion-align-items-center ion-justify-content-center">
       <ion-col size="12">
-        <ion-button class="landing-button" class="landing-button" (click)="goToAsignacionMarca()"  color="dark">Asignación de marca</ion-button>
+        <ion-button class="landing-button" class="landing-button" 
+        [color]="operator.menuAsignacionMarca == true ? 'success' : 'danger'"  (click)="goToAsignacionMarca()" 
+        disabled = "{{!operator.menuAsignacionMarca}}">
+          Asignación de marca</ion-button>
       </ion-col>
       </ion-row>
       <ion-row>
       <ion-col size="12">
+        <ion-button class="landing-button" class="landing-button" 
+        [color]="operator.menuColectada == true ? 'success' : 'danger'"  (click)="goToColectada()" 
+        disabled = "{{!operator.menuColectada}}">
+        Colectada</ion-button>
+
       </ion-col>
     </ion-row>
   </ion-grid>
