@@ -60,7 +60,7 @@ export class LandingPage implements OnInit {
                 this.goToAsignacionMarca();
               break;
               case "menuColectada":
-                this.goToColectada();
+                this.goToLandingColectada();
               break;
               default:
                 this.goToLogin();
@@ -98,6 +98,13 @@ export class LandingPage implements OnInit {
     localStorage.setItem('actualProcessTag',this.utilesService.getTimeStamp().toString());
     localStorage.setItem('actualProcessDateTime',this.utilesService.getFormattedDate("dd/MM/yyyyTHH:mm")); 
     this.router.navigate(['/colectada']);
+  }
+
+  goToLandingColectada() {
+    localStorage.setItem('actualProcess', 'colectada'); 
+    localStorage.setItem('actualProcessTag',this.utilesService.getTimeStamp().toString());
+    localStorage.setItem('actualProcessDateTime',this.utilesService.getFormattedDate("dd/MM/yyyyTHH:mm")); 
+    this.router.navigate(['/landing-colectada']);
   }
     
   goToAsignacionMarca() {

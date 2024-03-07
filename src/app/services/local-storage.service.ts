@@ -291,9 +291,10 @@ export class LocalStorageService {
       localStorage.setItem(object, JSON.stringify(obj));
     }
     console.log(JSON.stringify(obj));
+  }
 
-
-
+  savePedidosFromApi(object: any, data: any){
+    localStorage.setItem(object, JSON.stringify(data));
   }
   
 }

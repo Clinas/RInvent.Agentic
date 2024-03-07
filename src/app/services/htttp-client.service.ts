@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
 import { catchError, tap, timeout } from 'rxjs/operators';
 import { Versiones } from '@app/utils/versiones';
@@ -37,7 +37,7 @@ export class HttpClientService {
 // Server error responses (500 – 599)
 
   // GET CON JWS
-  get(endpoint: string, params: string=''): Observable<any> {
+  get(endpoint: string, params: any = ""): Observable<any> {
     this.operator = JSON.parse(localStorage.getItem('operator') || "");
     let headers = new HttpHeaders({});
         headers = new HttpHeaders({
@@ -46,18 +46,41 @@ export class HttpClientService {
           'ri-app-version':  Versiones.VERSION_CORTA,
           'ri-id-instancia': localStorage.getItem('deviceId') || ""
         });
-    const url = `${this.baseUrl}/${endpoint}/${params}`;
-    return this.http.get(url, { headers }).pipe(timeout(this.reqTimeout),
-      tap(response => {
-        // this.storage.set('offlineMode',false);
-      }),
-      catchError(error => {
 
-        this.manageError(error);
-        // Retornar un observable de error para que el flujo continúe
-        return throwError(error);
-      })
-    );
+
+        let url = `${this.baseUrl}/${endpoint}`;
+
+        // Verifica si los parámetros son un objeto
+        if (typeof params === 'object' && params !== null) {
+          // Construye los parámetros de la URL si son un objeto
+          let queryParams = new HttpParams();
+          for (let key in params) {
+            if (params.hasOwnProperty(key)) {
+              queryParams = queryParams.set(key, params[key]);
+            }
+          }
+          
+          // Agrega los parámetros a la URL
+          url += '?' + queryParams.toString();
+        } else {
+          // Si los parámetros son un string, los agregamos directamente a la URL
+          url += `/${params}`;
+        }
+    
+        return this.http.get(url, { headers }).pipe(timeout(this.reqTimeout),
+        tap(response => {
+          // this.storage.set('offlineMode',false);
+        }),
+        catchError(error => {
+
+          this.manageError(error);
+          // Retornar un observable de error para que el flujo continúe
+          return throwError(error);
+        })
+      );
+    
+    
+
   }
 
   // POST CON JWS
