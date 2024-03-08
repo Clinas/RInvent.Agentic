@@ -104,8 +104,13 @@ const routes: Routes = [
   {
     path: 'cambio-camara/:scannedCode/:selectedCId',
     loadChildren: () => import('./cambio-camara/cambio-camara.module').then( m => m.CambioCamaraPageModule)
-  },  {
+  },
+  {
     path: 'colectada',
+    loadChildren: () => import('./colectada/colectada.module').then( m => m.ColectadaPageModule)
+  },
+  {
+    path: 'colectada/:pedido',
     loadChildren: () => import('./colectada/colectada.module').then( m => m.ColectadaPageModule)
   },
   {

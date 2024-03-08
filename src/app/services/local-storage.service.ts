@@ -293,9 +293,40 @@ export class LocalStorageService {
     console.log(JSON.stringify(obj));
   }
 
+
+  // COLECTADA
+
+  // Agrego detalles - TODO: por id de pedidos
+  addDataToObjectColectada(object: string, tag:string, processDate: string, dato: any) {
+    const datos = localStorage.getItem(object);
+    let obj = datos ? JSON.parse(datos) : [];
+    let existe = obj.find((elemento: { tag: string; }) => elemento.tag === tag) !== undefined;
+
+    // Verificar si el índice ya existe
+    if (existe === false) {
+      obj.push({ "tag": tag, "process_date":processDate,"detalles": [dato] });
+    }else{
+      let objetoExistente = obj.find((elemento: { tag: string; }) => elemento.tag === tag);
+      objetoExistente.detalles.push(dato);
+    }
+    localStorage.setItem(object, JSON.stringify(obj));
+    // console.log(JSON.parse(JSON.stringify(localStorage.getItem(object))));
+    // alert(JSON.parse(JSON.stringify(localStorage.getItem(object))));
+  }
+
+  getPedidoById(object: string, pedido: any){
+    const datos = localStorage.getItem(object);
+    let obj = datos ? JSON.parse(datos) : [];
+    let pedidoFiltrado = obj.find((elemento: { ped_numero: any; }) => elemento.ped_numero == pedido);
+    return pedidoFiltrado;
+  }
+
   savePedidosFromApi(object: any, data: any){
     localStorage.setItem(object, JSON.stringify(data));
   }
+
+
+
   
 }
 

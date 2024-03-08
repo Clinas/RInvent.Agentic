@@ -39,11 +39,10 @@
               <ng-template>   
                 <ion-datetime 
                 presentation="dateFrom"
-                min="{{minCalendarDate}}" 
-                max="{{maxCalendarDate}}" 
+                max="{{maxCalendarDateFrom}}" 
                 displayFormat="DD/MM/YYYY"
                 [(ngModel)]="scanDateFrom"
-                (ionChange) = "setScanDateFrom(); closeDateTimePicker();"
+                (ionChange) = "setScanDateFrom(); closeDateTimePicker(); recalcDates()"
                 placeholder="Fecha Desde"
                 ></ion-datetime>
               </ng-template>
@@ -59,13 +58,15 @@
               <ng-template>   
                 <ion-datetime 
                 presentation="date"
-                min="{{minCalendarDate}}" 
-                max="{{maxCalendarDate}}" 
+                min="{{minCalendarDateTo}}" 
+                max="{{maxCalendarDateTo}}" 
                 displayFormat="DD/MM/YYYY"
                 [(ngModel)]="scanDateTo"
                 (ionChange) = "setScanDateTo(); closeDateTimePicker();"
                 placeholder="Fecha Hasta"
                 ></ion-datetime>
+                <!-- [disabled] = "dateToDisabled" -->
+
               </ng-template>
             </ion-popover>
           </ion-col>
@@ -88,14 +89,24 @@
               <ion-card *ngFor="let pedido of listPedidos" [color]="offlineMode? 'warning' : 'medium'" (click)="setPedido(pedido)">
                 <ion-card-content>
                   <ion-row>
-                    <ion-col size="6">
+                    <ion-col size="4">
                       {{ pedido.ped_numero }}
                     </ion-col>
+                    <ion-col size="6">
+                      {{ pedido.ped_fecha }}
+                    </ion-col>
+                    <ion-col size="1">
+                      <ion-badge color="dark">{{ pedido.cantidadItemsPedido }}</ion-badge>
+                    </ion-col>
+                    <ion-col size="1">
+                      <ion-badge color="success">{{ pedido.cantidadItemsColectado }}</ion-badge>
+                    </ion-col>
                   </ion-row>
+                  
 
                   <ion-row>
-                    <ion-col>
-                      {{ pedido.ped_observ }}
+                    <ion-col size="12">
+                      {{ pedido.cue_denom }}
                     </ion-col>
                   </ion-row>
               </ion-card-content>

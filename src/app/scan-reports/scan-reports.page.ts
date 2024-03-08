@@ -197,6 +197,9 @@ export class ScanReportsPage implements OnInit {
       case 'marcaObj':
         this.router.navigate(['/asignacion-marca/']);
         break;
+    case 'colectadaObj':
+      this.router.navigate(['/colectada/']);
+      break;
       default:
         break;
     }

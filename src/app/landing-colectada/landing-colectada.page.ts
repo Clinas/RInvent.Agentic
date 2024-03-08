@@ -34,8 +34,10 @@ export class LandingColectadaPage implements OnInit {
   scanDateTo: any;
   formattedDateFrom: any;
   formattedDateTo: any;
-  maxCalendarDate: any; // Parametrizables desde API?
-  minCalendarDate: any; // Parametrizables desde API?
+  maxCalendarDateFrom: any; // Parametrizables desde API?
+  minCalendarDateFrom: any; // Parametrizables desde API?
+  maxCalendarDateTo: any; // Parametrizables desde API?
+  minCalendarDateTo: any; // Parametrizables desde API?
   outOfSyncProducts: number = 0;
   syncedProducts: number = 0;
   outOfSyncBadgeColor: string = "success";
@@ -65,6 +67,7 @@ export class LandingColectadaPage implements OnInit {
 
   listPedidos: any = [];
   selectedPedido: any = "";
+  dateToDisabled: boolean = true;
 
   constructor(
     private httpC: HttpClientService,
@@ -102,6 +105,7 @@ export class LandingColectadaPage implements OnInit {
 
     this.listPedidos = [];
     this.selectedPedido = ""; 
+    this.dateToDisabled = true;
 
     this.actualProcess = localStorage.getItem("actualProcess") || "";
     this.actualProcessTag = localStorage.getItem("actualProcessTag") || "";
@@ -109,14 +113,18 @@ export class LandingColectadaPage implements OnInit {
     this.offlineMode = await this.storage.get("offlineMode");
 
     // Seteo fechas
-    this.maxCalendarDate =  new Date(new Date().setDate(new Date().getDate())).toISOString();
-    this.minCalendarDate =  new Date(new Date().setMonth(new Date().getMonth()-1)).toISOString();
-    this.scanDateFrom =  new Date(new Date().setDate(new Date().getDate())).toISOString(); 
+    this.maxCalendarDateFrom =  new Date(new Date().setDate(new Date().getDate())).toISOString();
+    this.minCalendarDateFrom =  new Date(new Date().setMonth(new Date().getMonth()-1)).toISOString();
+
+    this.maxCalendarDateTo =  new Date(new Date().setDate(new Date().getDate())).toISOString();
+    this.minCalendarDateTo =  new Date(new Date().setMonth(new Date().getMonth()-1)).toISOString();
+    
+    this.scanDateFrom =  new Date(new Date().setMonth(new Date().getMonth()-1)).toISOString(); 
     this.scanDateTo =  new Date(new Date().setDate(new Date().getDate())).toISOString(); 
 
     this.setScanDateFrom();
     this.setScanDateTo();
-
+    this.getPedidos();
     this.refreshModel();
 
   }
@@ -134,7 +142,7 @@ export class LandingColectadaPage implements OnInit {
   }
 
   goToColectada(){
-    this.router.navigate(['/colectada']);
+    this.router.navigate(['/colectada/'+this.selectedPedido.ped_numero]);
   }
 
   async getPedidos(){
@@ -153,6 +161,7 @@ export class LandingColectadaPage implements OnInit {
     )
     .subscribe( res => {
       this.listPedidos = res;
+      console.log(JSON.stringify(res));
 
       // Guardo los pedidos obtenidos de la API para trabajar offline
       this.localStorageService.savePedidosFromApi("pedidosObj",res);
@@ -172,10 +181,22 @@ export class LandingColectadaPage implements OnInit {
   // Obtengo fecha del calendario para enviarlo a la pantalla de escaneo como parametro y llamo funcion custom de formateo
   setScanDateFrom() {
     this.formattedDateFrom = this.formatCustomDate(this.scanDateFrom, "dd/MM/yyyy", 'en-US');
+    this.dateToDisabled = false
   }
 
   setScanDateTo() {
     this.formattedDateTo = this.formatCustomDate(this.scanDateTo, "dd/MM/yyyy", 'en-US');
+  }
+
+  recalcDates(){
+
+    // La nueva fecha minima del "hasta" deberia ser la fecha seleccionada y el maximo 30 dias mas
+    this.maxCalendarDateTo =  new Date(new Date(this.formattedDateFrom).setMonth(new Date(this.scanDateFrom).getMonth()+1)).toISOString();
+    this.minCalendarDateTo =  new Date(this.formattedDateFrom).toISOString();
+
+    this.scanDateTo= this.maxCalendarDateTo;
+    this.setScanDateTo();
+    // alert(this.minCalendarDateTo+" - "+this.maxCalendarDateTo);
   }
 
 
