@@ -95,6 +95,7 @@ export class BarcodeScanningModalComponent
   scansListObj: any;
   fromHome: boolean = false;
   marca: string = "";
+  pedido: string = "";
 
   constructor(
     private readonly dialogService: DialogService,
@@ -116,6 +117,7 @@ export class BarcodeScanningModalComponent
     this.scanDate =this.navParams.get('scanDate') || "";
     this.selectedCId = this.navParams.get('selectedCId') || "";
     this.marca =  this.navParams.get('marca') || "";
+    this.pedido =  this.navParams.get('pedido') || "";
 
     setTimeout(() => {
       this.startScan();
@@ -225,6 +227,9 @@ export class BarcodeScanningModalComponent
         case "asignacion-marca":
         this.router.navigate(["asignacion-marca" ,this.scannedCode, this.marca]);
         break;
+        case "colectada":
+          this.router.navigate(["colectada" ,this.scannedCode, this.pedido]);
+          break;
       default:
         break;
     }

@@ -68,6 +68,7 @@ export class LandingColectadaPage implements OnInit {
   listPedidos: any = [];
   selectedPedido: any = "";
   dateToDisabled: boolean = true;
+  qttyPedidos: number = 0;
 
   constructor(
     private httpC: HttpClientService,
@@ -106,6 +107,7 @@ export class LandingColectadaPage implements OnInit {
     this.listPedidos = [];
     this.selectedPedido = ""; 
     this.dateToDisabled = true;
+    this.qttyPedidos = 0;
 
     this.actualProcess = localStorage.getItem("actualProcess") || "";
     this.actualProcessTag = localStorage.getItem("actualProcessTag") || "";
@@ -119,12 +121,22 @@ export class LandingColectadaPage implements OnInit {
     this.maxCalendarDateTo =  new Date(new Date().setDate(new Date().getDate())).toISOString();
     this.minCalendarDateTo =  new Date(new Date().setMonth(new Date().getMonth()-1)).toISOString();
     
-    this.scanDateFrom =  new Date(new Date().setMonth(new Date().getMonth()-1)).toISOString(); 
+    this.scanDateFrom =  new Date(new Date().setDate(new Date().getDate()-7)).toISOString(); 
     this.scanDateTo =  new Date(new Date().setDate(new Date().getDate())).toISOString(); 
 
     this.setScanDateFrom();
     this.setScanDateTo();
-    this.getPedidos();
+
+    if(this.offlineMode == true){
+
+      // Cargo pedidos del local storage
+      // TODO: agregar filtros de fecha en la busqeuda del local storage
+      console.log(this.scanDateFrom," - ", this.scanDateTo);
+      this.listPedidos = this.localStorageService.getPedidosFromLocalStorage("pedidosObj", this.scanDateFrom, this.scanDateTo);
+      // return;
+    }else{
+      this.getPedidos();
+    }
     this.refreshModel();
 
   }
@@ -146,22 +158,22 @@ export class LandingColectadaPage implements OnInit {
   }
 
   async getPedidos(){
+    this.selectedPedido = "";
+    // console.log(this.scanDateFrom+" - "+this.scanDateTo);
 
     if(this.offlineMode == true){
-
-      // Cargo pedidos del local storage
-      this.listPedidos = JSON.parse(localStorage.getItem("pedidosObj") || "");
+      this.listPedidos = this.localStorageService.getPedidosFromLocalStorage("pedidosObj", this.scanDateFrom, this.scanDateTo)
       return;
     }
 
-    this.httpC.get(Uris.URI_GET_PEDIDOS_BY_DATE, {'fechaDesde': this.scanDateFrom, 'fechaHasta': this.scanDateTo})
+    this.httpC.get(Uris.URI_GET_PEDIDOS_BY_DATE, {'fechaDesde': this.scanDateFrom, 'fechaHasta': this.scanDateTo, 'colectada': true})
     .pipe(
       finalize(() => {
       })
     )
     .subscribe( res => {
       this.listPedidos = res;
-      console.log(JSON.stringify(res));
+      this.qttyPedidos = res.length;
 
       // Guardo los pedidos obtenidos de la API para trabajar offline
       this.localStorageService.savePedidosFromApi("pedidosObj",res);
@@ -181,13 +193,14 @@ export class LandingColectadaPage implements OnInit {
   // Obtengo fecha del calendario para enviarlo a la pantalla de escaneo como parametro y llamo funcion custom de formateo
   setScanDateFrom() {
     this.formattedDateFrom = this.formatCustomDate(this.scanDateFrom, "dd/MM/yyyy", 'en-US');
-    this.dateToDisabled = false
+    this.dateToDisabled = false;
   }
 
   setScanDateTo() {
     this.formattedDateTo = this.formatCustomDate(this.scanDateTo, "dd/MM/yyyy", 'en-US');
   }
 
+  // TODO: revisar por que se pincha despues de seleccionar un par de veces
   recalcDates(){
 
     // La nueva fecha minima del "hasta" deberia ser la fecha seleccionada y el maximo 30 dias mas

@@ -21,6 +21,7 @@ export class BarcodeScanningPage implements OnInit {
   public readonly lensFacing = LensFacing;
   selectedCId: any;
   marca: string = "";
+  pedido: string = "";
   selectedCDenom: any;
   scanDate: any;
   scanDateUnformatted: any;
@@ -68,10 +69,11 @@ export class BarcodeScanningPage implements OnInit {
       // this.scansListObj = this.activatedRoute.snapshot.paramMap.get('scansListObj') || false;
     }
 
+    // TODO: ver como separar cuando es un solo parametro
     if(this.activatedRoute.snapshot.paramMap.get('marca')){
       this.marca = this.activatedRoute.snapshot.paramMap.get('marca') || "";
+      this.pedido = this.activatedRoute.snapshot.paramMap.get('marca') || "";
     }
-
     setTimeout(() => {
       this.startScan();
     }, 250);
@@ -115,6 +117,7 @@ export class BarcodeScanningPage implements OnInit {
         scanDate: this.scanDate,
         scanDateUnformatted: this.scanDateUnformatted,
         marca: this.marca,
+        pedido: this.pedido,
         selectedCId: this.selectedCId,
         selectedCDenom: this.selectedCDenom,
         offlineMode: this.offlineMode,

@@ -286,17 +286,16 @@ export class LocalStorageService {
     if (objetoEncontrado) {
       objetoEncontrado.detalles = resObj.detalles;
       objetoEncontrado.procesado = resObj.procesado;
-    console.log(JSON.stringify(objetoEncontrado));
-
+    // console.log(JSON.stringify(objetoEncontrado));
       localStorage.setItem(object, JSON.stringify(obj));
     }
-    console.log(JSON.stringify(obj));
+    // console.log(JSON.stringify(obj));
   }
 
 
   // COLECTADA
 
-  // Agrego detalles - TODO: por id de pedidos
+  // Agrego detalles - TODO: por id de pedidos ( NO ESTA EN USO)
   addDataToObjectColectada(object: string, tag:string, processDate: string, dato: any) {
     const datos = localStorage.getItem(object);
     let obj = datos ? JSON.parse(datos) : [];
@@ -321,12 +320,53 @@ export class LocalStorageService {
     return pedidoFiltrado;
   }
 
+  // getProductoByScannedCode(object: string, code: any){
+  //   const datos = localStorage.getItem(object);
+  //   let obj = datos ? JSON.parse(datos) :[];
+  //   console.log(JSON.stringify(obj)); return;
+  //   let prodFiltrado = obj.detalleColectado.find((detalle: { numeroScanner: any; }) => detalle.numeroScanner === code);
+  //   return prodFiltrado;
+  // }
+
+  setPedidoById(object: string, pedido: any){
+    const datos = localStorage.getItem(object);
+    let obj = datos ? JSON.parse(datos) : [];
+    let pedidoFiltrado = obj.find((elemento: { ped_numero: any; }) => elemento.ped_numero == pedido.ped_numero);
+    pedidoFiltrado = pedido;
+    // console.log(JSON.stringify(obj));
+    localStorage.setItem(object, JSON.stringify(obj));
+  }
+
+  setColectadoByPedidoId(object: string, pedido: any, colectado: any){
+    const datos = localStorage.getItem(object);
+    let obj = datos ? JSON.parse(datos) : [];
+    let pedidoFiltrado = obj.find((elemento: { ped_numero: any; }) => elemento.ped_numero == pedido);
+    if(!pedidoFiltrado.detalleColectado){
+     pedidoFiltrado.detalleColectado = [];
+    }
+    pedidoFiltrado.detalleColectado.push(colectado);
+    localStorage.setItem(object, JSON.stringify(obj));
+  }
+
   savePedidosFromApi(object: any, data: any){
     localStorage.setItem(object, JSON.stringify(data));
   }
 
+  getPedidosFromLocalStorage(object: any, dateFrom: any, dateTo: any){
+    const datos = localStorage.getItem(object);
+    let obj = datos ? JSON.parse(datos) : [];
+    // console.log(JSON.stringify(obj));
+    dateFrom = new Date(dateFrom);
+    dateTo = new Date(dateTo);
 
+    // console.log(dateFrom+" - "+dateTo);
 
+    let objetosFiltrados = obj.filter((objeto: { ped_fecha: string | number | Date; }) => {
+      let fechaObjeto = new Date(objeto.ped_fecha);
+      return fechaObjeto >= dateFrom && fechaObjeto <= dateTo;
+    });
+   return objetosFiltrados;
+  }
   
 }
 

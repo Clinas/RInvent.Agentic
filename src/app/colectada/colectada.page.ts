@@ -59,7 +59,7 @@ export class ColectadaPage implements OnInit {
   scannedProItem: number = 0;
   scannedProKilos: number = 0;
   resolvingScan: boolean = false;
-  storageObj: string = "colectadaObj";
+  // storageObj: string = "colectadaObj";
   errorsToday: any = 0;
 
 
@@ -109,25 +109,29 @@ export class ColectadaPage implements OnInit {
     this.offlineMode = await this.storage.get("offlineMode");
     this.colectoraMode = await this.storage.get('colectoraMode')? true : false;
     this.lectorMode = await this.storage.get('lectorMode')? true : false ;
-    this.errorsToday =  this.localStorageService.getScansQttyByObjStatusDate(this.storageObj);
+    // this.errorsToday =  this.localStorageService.getScansQttyByObjStatusDate(this.storageObj);
     
+    // if(this.activatedRoute.snapshot.paramMap.get('scannedCode')){
+    //   alert(this.activatedRoute.snapshot.paramMap.get('scannedCode'));
+    // }
 
     if(this.activatedRoute.snapshot.paramMap.get('pedido')){
       this.pedido = this.activatedRoute.snapshot.paramMap.get('pedido') || "";
       this.pedidoInProcess =this.localStorageService.getPedidoById("pedidosObj", this.pedido);
 
+      // alert(JSON.stringify(this.pedidoInProcess));
+
       this.nroPedido = this.pedidoInProcess.ped_numero;
       this.clienteDenom = this.pedidoInProcess.cue_denom;
 
-      // Cuando vuelve de la camara tengo que darle un delay
-      // setTimeout(()=>{
-      //   Code();
-      //   this.refreshModel();
-      // }, 250)
+      if(this.activatedRoute.snapshot.paramMap.get('scannedCode')){
+        this.codeText = this.activatedRoute.snapshot.paramMap.get('scannedCode');
+        this.getCodeData();
+      }
     }
 
     // TEST-SACAR
-    // this.localStorageService.clearObjectData(this.storageObj);
+    // this.localStorageService.clearObjectData("pedidosObj");
     ////
 
     setTimeout(()=>{
@@ -158,12 +162,13 @@ export class ColectadaPage implements OnInit {
   }
 
   goToCameraScanner(){
-      this.router.navigate(['/barcode-scanning/',this.scanDate,this.selectedCId]);
+      this.router.navigate(['/barcode-scanning/',this.pedido]);
   }
 
   // Metodo para ir a la pantalla de reporte del scanner usando el router
   goToScanReports() {
-    this.router.navigate(['/scan-reports',  this.storageObj]);
+    // this.router.navigate(['/scan-reports',  this.storageObj]);
+    alert("DEFINIR QUE HAGO ACA");
   }
 
   goToLandingColectada() {
@@ -181,45 +186,7 @@ export class ColectadaPage implements OnInit {
     return regex.test(string);
   }
 
-//   {
-//     "ped_numero": 295666,
-//     "ped_fecha": "2024-01-18T00:00:00",
-//     "cole_camion": 0,
-//     "cole_marca": "",
-//     "cue_codigo": 30606,
-//     "cue_denom": "Restobeef S.A.S.",
-//     "csuc_numero": 0,
-//     "ped_observ": "RESTOBEEF",
-//     "detallePedido": [
-//         {
-//             "ped_numero": 295666,
-//             "pedd_item": 1,
-//             "usu_codigo": 8006,
-//             "pro_numero": null,
-//             "pro_item": null,
-//             "art_codigo": 5010,
-//             "art_denom": "MOLLEJA ENFRIADAS",
-//             "pedd_kilos": 10,
-//             "pedd_canuni": 0,
-//             "pedd_observ": "",
-//             "pedd_precio": 0
-//         }
-//     ],
-//     "detalleColectado": [
-//         {
-//             "numeroScanner": "",
-//             "valido": true,
-//             "mensaje": null,
-//             "pro_numero": 6426490,
-//             "pro_item": 0,
-//             "art_codigo": 5010,
-//             "art_denom": "MOLLEJA ENFRIADAS",
-//             "pro_kilos": 5.74
-//         }
-//     ]
-// }
-
-async getCodeData(){
+  async getCodeData(){
   this.codeInfo.art_denom = "S/D";
   this.prodExiste = false;
   this.resolvingScan = true;
@@ -239,34 +206,27 @@ async getCodeData(){
     return;
   }
 
+
+
    // Si estoy en modo offline agrego al listado sin pegarle a la API
    if(await this.storage.get("offlineMode") === true){
     this.scannedResult = this.codeText;
     this.codeInfo.art_denom = "Producto agregado al listado a sincronizar";
     this.prodExiste = true;
     this.resolvingScan = false;
-    let inventarioData = {
-      "procesado": false,
-      "resultado": "",
-      "detalle": {
-        "inv_fecha": this.scanDate,
-        "numeroScanner": this.scannedResult,
-        "inv_camara": this.selectedCId,
-        "art_denom": "",
-        "pro_kilos": 0,
-        "pro_numero": 0,
-        "pro_item": 0
-      }
+    let colectadoData = {
+          "numeroScanner": this.scannedResult,
+          "valido": true,
+          "procesado": false,
+          "mensaje": "",
     };
-    this.inventarioService.addStorageData(this.actualProcessTag,this.actualProcessDateTime,inventarioData);
-    this.codeText = '';
-    this.errorsToday =  this.localStorageService.getScansQttyByObjStatusDate(this.storageObj);
 
+    // Guardo el colectado en el array del pedido seleccionado 
+    this.localStorageService.setColectadoByPedidoId("pedidosObj",this.nroPedido,colectadoData);
+    this.codeText = '';
     setTimeout(()=>{
       if(this.lectorMode) this.scanManualSearch.setFocus();
     },250);
-
-    // TODO: mostrar info del codigo que agregue offline (en amarillo?)
     return;
   }
 
@@ -278,14 +238,16 @@ async getCodeData(){
         if(this.lectorMode) {
           this.scanManualSearch.setFocus();
         }
-        this.errorsToday =  this.localStorageService.getScansQttyByObjStatusDate(this.storageObj);
+        // this.errorsToday =  this.localStorageService.getScansQttyByObjStatusDate(this.storageObj);
         this.refreshModel();  
       },250);
 
     })
   )
   .subscribe( res => {
+    // console.log(JSON.stringify(res));
   this.resolvingScan = false;
+
   if(res.pro_numero != ""){
       this.codeInfo = res;
       this.prodExiste = true;
@@ -297,21 +259,18 @@ async getCodeData(){
       this.scannedProKilos= res.pro_kilos;
       this.scannedProNumber = res.pro_numero;
       this.scannedProItem = res.pro_item;
-      // let inventarioData = {
-      //   "procesado": true,
-      //   "resultado": "",
-      //   "detalle": {
-      //     "inv_fecha": this.scanDate,
-      //     "numeroScanner": this.scannedResult,
-      //     "inv_camara": this.selectedCId,
-      //     "art_denom": this.scannedArtDenom,
-      //     "pro_kilos": this.scannedProKilos,
-      //     "pro_numero": this.scannedProNumber,
-      //     "pro_item": this.scannedProItem
-      //   }
-      // };
-      // this.inventarioService.addStorageData(this.actualProcessTag,this.actualProcessDateTime,inventarioData);
-      // this.insertarInventario();
+
+      let colectadoData = {
+        "numeroScanner": this.scannedResult,
+        "valido": true,
+        "procesado": false,
+        "mensaje": "",
+      };
+
+      // console.log(colectadoData);
+
+      this.localStorageService.setColectadoByPedidoId("pedidosObj",this.nroPedido,colectadoData);
+      this.insertarPedido();
     }
     else{
       setTimeout(()=>{
@@ -336,56 +295,38 @@ async getCodeData(){
   });
 }
 
-//   insertarInventario(){
-//     let postData = {
-//       "procesado": false,
-//       "resultado": "",
-//       "detalle": {
-//         "inv_fecha": this.scanDate,
-//         "numeroScanner": this.scannedResult,
-//         "inv_camara": this.selectedCId,
-//         "art_denom": this.scannedArtDenom,
-//         "pro_kilos": this.scannedProKilos
-//       }
-//     };
-//     this.httpC.post(Uris.URI_INVENTARIO, postData)
-//     .pipe(
-//       finalize(() => {
+insertarPedido(){
+  this.pedidoInProcess =this.localStorageService.getPedidoById("pedidosObj", this.pedido);
+  // console.log(JSON.stringify(this.pedidoInProcess)); 
 
-//       })
-//     )
-//     .subscribe( res => {
-//       this.scannedArtResult = "";
-//       if(res.ok === false){
-//       this.scannedArtResult = res.alertas[0];
-//       }
-//       this.scannedArtResult = res.resultado;
-//       this.resolvingScan = false;
-//       // TODO:manejo de respuestas (ok, error), en producto duplicados en postman veo bien la respuesta, aca el post no devuelve nada
-//     },
-//     (error: HttpErrorResponse) => {
-//       this.resolvingScan = false;
-//       this.scannedResult = this.codeText;
-//       this.codeInfo.art_denom = "Error al insertar el producto";
-//       this.refreshModel();
-//     });
-
-//     // Foco sobre el input para pode volver a escanear con el lector
-//     if(this.lectorMode) this.scanManualSearch.setFocus();
-//     this.refreshModel();
-// }
-
-  // Obtengo denominacion de la camara para enviarlo a la pantalla de escaneo como parametro
-  // setCamaraSelected(event: any) {
-  //   this.selectedCId = parseInt(event.target.value);
-  //   this.selectedCDenom = this.listadoCamaras.find((camara: { cam_codigo: any; }) => camara.cam_codigo === this.selectedCId);
-  //   this.selectedCDenom =this.selectedCDenom.cam_denom;
-  //   if(this.lectorMode){
-  //     setTimeout(()=>{
-  //       if(this.lectorMode) this.scanManualSearch.setFocus();
-  //     }, 500);
-  //   }
+  // let postPedido ={"procesado": true,
+  // "resultado": "string",
+  // "detalle": this.pedidoInProcess
   // }
+
+  this.httpC.post(Uris.URI_PEDIDO, this.pedidoInProcess)
+  .pipe(
+    finalize(() => {
+
+    })
+  )
+  .subscribe( res => {
+    // console.log(JSON.stringify(res));
+    this.scannedArtResult = res.detalleColectado.pop().mensaje;
+    this.localStorageService.setPedidoById("pedidosObj", res);
+    this.resolvingScan = false;
+  },
+  (error: HttpErrorResponse) => {
+    this.resolvingScan = false;
+    this.scannedResult = this.codeText;
+    this.codeInfo.art_denom = "Error al agregar el producto al pedido";
+    this.refreshModel();
+  });
+
+  // Foco sobre el input para pode volver a escanear con el lector
+  if(this.lectorMode) this.scanManualSearch.setFocus();
+  this.refreshModel();
+}
 
   // Obtengo fecha del calendario para enviarlo a la pantalla de escaneo como parametro y llamo funcion custom de formateo
   setScanDate() {

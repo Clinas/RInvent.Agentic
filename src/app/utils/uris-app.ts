@@ -14,4 +14,5 @@ export class Uris {
     public static readonly URI_CAMBIO_CAMARA: string  = "productos/camara"
     public static readonly URI_MASIVO_CAMARA: string  = "productos/masivoCamara";
     public static readonly URI_GET_PEDIDOS_BY_DATE: string  = "pedido/consulta";
+    public static readonly URI_PEDIDO: string  = "pedido";
 }

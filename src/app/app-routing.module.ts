@@ -69,6 +69,10 @@ const routes: Routes = [
     path: 'barcode-scanning/:marca',
     loadChildren: () => import('./barcode-scanning/barcode-scanning.module').then(m => m.BarcodeScanningModule)
   },
+  // {
+  //   path: 'barcode-scanning/:pedido',
+  //   loadChildren: () => import('./barcode-scanning/barcode-scanning.module').then(m => m.BarcodeScanningModule)
+  // },
   {
     path: 'landing',
     loadChildren: () => import('./landing/landing.module').then( m => m.LandingPageModule)
@@ -111,6 +115,10 @@ const routes: Routes = [
   },
   {
     path: 'colectada/:pedido',
+    loadChildren: () => import('./colectada/colectada.module').then( m => m.ColectadaPageModule)
+  },
+  {
+    path: 'colectada/:scannedCode/:pedido',
     loadChildren: () => import('./colectada/colectada.module').then( m => m.ColectadaPageModule)
   },
   {
