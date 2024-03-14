@@ -28,10 +28,10 @@
       <ion-item>
         <ion-grid>
           <ion-row>
-            <ion-col>
+            <ion-col size="6">
               <!-- <ion-item><ion-icon slot="start" name="calendar"> </ion-icon></ion-item> -->
-              <ion-label>Desde:</ion-label>
-              <ion-input aria-label="Fecha Desde" placeholder="Fecha Desde" 
+              <!-- <ion-label>Desde:</ion-label> -->
+              <ion-input  label="Desde:"
               [(ngModel)]="formattedDateFrom" id="dateFrom" [readonly]="true" class="labelsOptionsScan"></ion-input>
         
               <ion-popover trigger="dateFrom">
@@ -48,10 +48,10 @@
               </ion-popover>
             </ion-col>
 
-            <ion-col>
+            <ion-col size="6">
               <!-- <ion-item><ion-icon slot="start" name="calendar"> </ion-icon></ion-item> -->
-              <ion-label>Hasta:</ion-label>
-              <ion-input aria-label="Fecha Hasta" placeholder="Fecha hasta" 
+              <!-- <ion-label>Hasta:</ion-label> -->
+              <ion-input label="Hasta:"
               [(ngModel)]="formattedDateTo" id="dateTo" [readonly]="true" class="labelsOptionsScan"></ion-input>
         
               <ion-popover trigger="dateTo">
@@ -73,13 +73,19 @@
           </ion-row>
 
           <!-- BUSQEUDA POR CLIENTE - SIN DEFINIR -->
-          <!-- <ion-row>
-            <ion-col><ion-input style="background-color: white; color: black" placeholder="Cliente"></ion-input></ion-col>
-          </ion-row> -->
+          <ion-row>
+            <ion-col size="10">
+              <ion-input style="background-color: white; color: black; height: 20px !important;"
+              placeholder="Filtrar por cliente"  [disabled]="listPedidos.length == 0"  [(ngModel)] = "clientFilter"></ion-input>
+            </ion-col>
+            <ion-col size="2">
+              <ion-icon name="search-circle" style="font-size: 55px;" (click) = "clientFilterLocal()"></ion-icon>
+            </ion-col>
+          </ion-row>
 
         </ion-grid>
       </ion-item>
-      <ion-button (click)="getPedidos()" expand="block" class="ion-margin" color="primary ">
+      <ion-button (click)="offlineMode? getPedidos() : presentAlertDeleteLocalData()" expand="block" class="ion-margin" color="primary " [disabled]="syncPendant == true">
       <ion-icon slot="start" name="search"> </ion-icon>
         BUSCAR PEDIDOS
       </ion-button>
@@ -88,7 +94,16 @@
 
   <ion-list id="listProcesos"  style="background-color: white;" *ngIf="listPedidos.length >0 ">
     <ion-card *ngIf="listPedidos.length > 0" style="text-align: right;">
-      <ion-card-content>{{ qttyPedidos }} Pedido/s</ion-card-content>
+      <ion-card-content>
+        <ion-row>
+          <ion-col size="8" style="text-align: left;">
+            <ion-text *ngIf="lastSearch != ''">Última búsqueda: </ion-text>{{ lastSearch }} 
+          </ion-col>
+          <ion-col size="4">
+            {{ qttyPedidos }} Pedido/s
+          </ion-col>
+        </ion-row>
+      </ion-card-content>
     </ion-card>
     <ion-card *ngFor="let pedido of listPedidos" [color]="offlineMode? 'warning' : 'medium'" (click)="setPedido(pedido)">
       <ion-card-content>
@@ -96,7 +111,7 @@
           <ion-col size="4">
             {{ pedido.ped_numero }}
           </ion-col>
-          <ion-col size="6">
+          <ion-col size="5">
             {{ pedido.ped_fecha }}
           </ion-col>
           <ion-col size="1">
@@ -104,6 +119,9 @@
           </ion-col>
           <ion-col size="1">
             <ion-badge color="success">{{ pedido.cantidadItemsColectado }}</ion-badge>
+          </ion-col>
+          <ion-col size="1">
+            <ion-badge color="danger">{{ pedido.itemRechazados }}</ion-badge>
           </ion-col>
         </ion-row>
         <ion-row>

@@ -3,10 +3,9 @@ import { Router } from '@angular/router';
 import { MenuController } from '@ionic/angular';
 import { Versiones } from '@app/utils/versiones';
 import { UtilesService } from '@app/services/utiles.service';
-
+import { Storage } from '@ionic/storage-angular';
 
 declare var navigator: any;
-
 
 @Component({
   selector: 'app-landing',
@@ -16,20 +15,27 @@ declare var navigator: any;
 export class LandingPage implements OnInit {
   versionLarga: string = "";
   operator: any;
+  offlineMode: boolean = false;
 
     constructor
     (private router: Router, 
       private menuCtrl: MenuController,
       private utilesService: UtilesService,
+    private storage: Storage
       ) 
     { }
 
-  ngOnInit() {
+  async ngOnInit() {
     this.operator = JSON.parse(localStorage.getItem('operator') || "");
     if(this.operator.token === false) this.goToLogin();
+
+    // Inicializo el storage
+    await this.storage.create();
   }
 
   async ionViewDidEnter() {
+    this.offlineMode = await this.storage.get("offlineMode");
+
     setTimeout(()=>{
       this.menuCtrl.enable(true, 'start'); 
     }, 250)

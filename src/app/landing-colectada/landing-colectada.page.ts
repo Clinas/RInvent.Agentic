@@ -1,7 +1,7 @@
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { HttpErrorResponse, } from '@angular/common/http';
 import { Storage } from '@ionic/storage-angular';
-import { MenuController } from '@ionic/angular';
+import { AlertController, MenuController } from '@ionic/angular';
 import { ActivatedRoute, Router } from '@angular/router';
 import { formatDate } from '@angular/common';
 import { PopoverController } from '@ionic/angular';
@@ -14,6 +14,7 @@ import { CamarasService } from '@app/services/camaras.service';
 import { InventarioService } from '@app/services/inventario.service';
 import { LocalStorageService } from '@app/services/local-storage.service';
 import { UtilesService } from '@app/services/utiles.service';
+import { ColectadaService } from '@app/services/colectada.service';
 
 @Component({
   selector: 'app-landing-colectada',
@@ -69,6 +70,10 @@ export class LandingColectadaPage implements OnInit {
   selectedPedido: any = "";
   dateToDisabled: boolean = true;
   qttyPedidos: number = 0;
+  syncPendant: any;
+  notSyncPedidos: any;
+  lastSearch: any;
+  clientFilter: string = "";
 
   constructor(
     private httpC: HttpClientService,
@@ -84,6 +89,9 @@ export class LandingColectadaPage implements OnInit {
     private localStorageService: LocalStorageService,
     private utilesService: UtilesService,
     private activatedRoute: ActivatedRoute,
+    private colectadaService: ColectadaService,
+    private alertController: AlertController
+
 
     ) {}
 
@@ -108,6 +116,9 @@ export class LandingColectadaPage implements OnInit {
     this.selectedPedido = ""; 
     this.dateToDisabled = true;
     this.qttyPedidos = 0;
+    this.syncPendant == false;
+    this.lastSearch = "";
+    this.clientFilter = "";
 
     this.actualProcess = localStorage.getItem("actualProcess") || "";
     this.actualProcessTag = localStorage.getItem("actualProcessTag") || "";
@@ -121,22 +132,58 @@ export class LandingColectadaPage implements OnInit {
     this.maxCalendarDateTo =  new Date(new Date().setDate(new Date().getDate())).toISOString();
     this.minCalendarDateTo =  new Date(new Date().setMonth(new Date().getMonth()-1)).toISOString();
     
-    this.scanDateFrom =  new Date(new Date().setDate(new Date().getDate()-7)).toISOString(); 
-    this.scanDateTo =  new Date(new Date().setDate(new Date().getDate())).toISOString(); 
+    if(localStorage.getItem("formattedDateFrom")){
+      this.scanDateFrom =  localStorage.getItem("formattedDateFrom"); 
+      this.scanDateTo =  localStorage.getItem("formattedDateTo"); 
+    }else{
+      this.scanDateFrom =  new Date(new Date().setDate(new Date().getDate()-7)).toISOString(); 
+      this.scanDateTo =  new Date(new Date().setDate(new Date().getDate())).toISOString(); 
+    }
+
 
     this.setScanDateFrom();
     this.setScanDateTo();
+    // console.log(this.scanDateFrom," - ", this.scanDateTo);
+
+
+
+    // Si tengo pendientes los sincronizo
+    // TODO: habilitar boton de busqueda una vez que sincronizo
+    // NO ESTA ACTUALIZANDO EL OBJETO DEL LOCAL STORAGE, sigue siendo false el sincromnizado, WTF!!!!?????
+    // if(this.syncPendant){
+    //   this.colectadaService.syncPedidos(this.notSyncPedidos);
+    // }
 
     if(this.offlineMode == true){
 
       // Cargo pedidos del local storage
       // TODO: agregar filtros de fecha en la busqeuda del local storage
-      console.log(this.scanDateFrom," - ", this.scanDateTo);
-      this.listPedidos = this.localStorageService.getPedidosFromLocalStorage("pedidosObj", this.scanDateFrom, this.scanDateTo);
-      // return;
+      this.listPedidos = this.localStorageService.getPedidosFromLocalStorage("colectadaObj", this.scanDateFrom, this.scanDateTo);
+      this.qttyPedidos = this.listPedidos.length;
+      this.syncPendant = false;
+      this.lastSearch = localStorage.getItem("lastSearch");
     }else{
-      this.getPedidos();
+
+      // Valido si hay pendientes de sincronizar, si hay no ajecuto la busqueda y bloqueo el boton
+      this.notSyncPedidos =this.colectadaService.getPedidosSyncByStatus();
+      this.syncPendant = this.notSyncPedidos.length > 0 ? true : false;
+      if(this.syncPendant == false){
+        // this.getPedidos();
+      this.listPedidos = this.localStorageService.getPedidosFromLocalStorage("colectadaObj", this.scanDateFrom, this.scanDateTo);
+
+      }else{
+
+        // TODO: habilitar boton si no quedaron pendientes de sincronizar
+        // el metodo deberia devolver un true o false dependiendo si quedaron pendientes de sincronizar o no
+        this.colectadaService.syncPedidos(this.notSyncPedidos);
+        this.syncPendant = false;
+        setTimeout(()=>{
+          this.listPedidos = this.localStorageService.getPedidosFromLocalStorage("colectadaObj", this.scanDateFrom, this.scanDateTo);
+        },1000)
+      }
     }
+
+    this.qttyPedidos = this.listPedidos.length;
     this.refreshModel();
 
   }
@@ -157,14 +204,50 @@ export class LandingColectadaPage implements OnInit {
     this.router.navigate(['/colectada/'+this.selectedPedido.ped_numero]);
   }
 
+  async presentAlertDeleteLocalData() {
+    const alert = await this.alertController.create({
+      message: 'Al realizar una nueva busqueda se perderan datos locales, como pedidos rechazados, etc. Desea continuar?',
+      cssClass​:'alertSuccess',
+      backdropDismiss: false,
+      buttons: [{
+          text: 'Continuar',
+          cssClass: "alertDanger",
+          handler: () => {
+            this.getPedidos();
+          }
+        },
+        {
+          text: 'Cancelar',
+          cssClass: 'alertSuccess', 
+          handler: () => {
+            alert.dismiss();
+          }
+        }
+    ],
+    });
+    await alert.present();
+   }
+
   async getPedidos(){
+
     this.selectedPedido = "";
     // console.log(this.scanDateFrom+" - "+this.scanDateTo);
 
     if(this.offlineMode == true){
-      this.listPedidos = this.localStorageService.getPedidosFromLocalStorage("pedidosObj", this.scanDateFrom, this.scanDateTo)
+      this.listPedidos = this.localStorageService.getPedidosFromLocalStorage("colectadaObj", this.scanDateFrom, this.scanDateTo)
+     
+      if(this.clientFilter !=''){
+        this.listPedidos = this.listPedidos.filter((detalle: any) => detalle.cue_denom.toUpperCase().includes(this.clientFilter.toUpperCase()));
+        console.log(JSON.stringify(this.listPedidos));
+        this.clientFilter = "";
+      }
+
+      this.qttyPedidos = this.listPedidos.length;
       return;
     }
+
+    const lastSearch = this.formatCustomDate(new Date().toISOString(), "dd/MM/yyyy hh:mm",  'en-US');
+    localStorage.setItem("lastSearch", lastSearch);
 
     this.httpC.get(Uris.URI_GET_PEDIDOS_BY_DATE, {'fechaDesde': this.scanDateFrom, 'fechaHasta': this.scanDateTo, 'colectada': true})
     .pipe(
@@ -173,12 +256,17 @@ export class LandingColectadaPage implements OnInit {
     )
     .subscribe( res => {
       this.listPedidos = res;
+      if(this.clientFilter !=''){
+        this.listPedidos = this.listPedidos.filter((detalle: any) => detalle.cue_denom.toUpperCase().includes(this.clientFilter.toUpperCase()));
+        // console.log(JSON.stringify(this.listPedidos));
+        this.clientFilter = "";
+      }
       this.qttyPedidos = res.length;
 
-      // Guardo los pedidos obtenidos de la API para trabajar offline
-      this.localStorageService.savePedidosFromApi("pedidosObj",res);
       // console.log(JSON.stringify(this.listPedidos));
-    
+
+      // Guardo los pedidos obtenidos de la API para trabajar offline
+      this.localStorageService.savePedidosFromApi("colectadaObj",res);
     },
     (error: HttpErrorResponse) => {
 
@@ -194,10 +282,13 @@ export class LandingColectadaPage implements OnInit {
   setScanDateFrom() {
     this.formattedDateFrom = this.formatCustomDate(this.scanDateFrom, "dd/MM/yyyy", 'en-US');
     this.dateToDisabled = false;
+    localStorage.setItem("formattedDateFrom", this.scanDateFrom);
+
   }
 
   setScanDateTo() {
     this.formattedDateTo = this.formatCustomDate(this.scanDateTo, "dd/MM/yyyy", 'en-US');
+    localStorage.setItem("formattedDateTo", this.scanDateTo);
   }
 
   // TODO: revisar por que se pincha despues de seleccionar un par de veces
@@ -221,6 +312,19 @@ export class LandingColectadaPage implements OnInit {
   // Ejecuta el dismiss de los popover
   async closeDateTimePicker(){
     await this.popoverController.dismiss();
+  }
+
+  clientFilterLocal(){
+    if(this.clientFilter != ""){
+      const pedidosTmp = this.listPedidos.filter((detalle: any) => detalle.cue_denom.toUpperCase().includes(this.clientFilter.toUpperCase()));
+      if(pedidosTmp.length > 0){
+          this.listPedidos = pedidosTmp
+      }
+      this.clientFilter = "";
+    }else{
+      this.listPedidos = this.localStorageService.getPedidosFromLocalStorage("colectadaObj", this.scanDateFrom, this.scanDateTo)
+    }
+
   }
 
 }

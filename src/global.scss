@@ -283,7 +283,7 @@
 }
 
 .scanButton{
-  height: 120px;
+  height: 90px;
 }
 
 ion-button{
@@ -307,6 +307,31 @@ ion-button{
   width: 60%;
   max-width: 60%;
   flex-basis: 60%;
+}
+
+.rowProdPedido{
+  height: 40px;
+  background-color: #999;
+}
+
+.colProdPedido {
+  display: flex;
+  align-items: center;
+  margin-left: 5px;
+  color: black;
+}
+
+.pedidoDetalle {
+  display: flex;
+  align-items: center;
+  color: black;
+}
+
+.pedidoMensaje {
+  color: black;
+  text-align: center;
+  font-size: 16px;
+  font-weight: bold;
 }
 
 

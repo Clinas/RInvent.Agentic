@@ -59,7 +59,7 @@ export class ColectadaPage implements OnInit {
   scannedProItem: number = 0;
   scannedProKilos: number = 0;
   resolvingScan: boolean = false;
-  // storageObj: string = "colectadaObj";
+  storageObj: string = "colectadaObj";
   errorsToday: any = 0;
 
 
@@ -69,6 +69,9 @@ export class ColectadaPage implements OnInit {
   pedidoInProcess: any;
   nroPedido: string = "";
   clienteDenom: string = "";
+  cantidadItemsPedidos: any;
+  cantidadItemsColectados: any;
+  cantidadItemsRechazados: any;
 
   constructor(
     private httpC: HttpClientService,
@@ -88,6 +91,8 @@ export class ColectadaPage implements OnInit {
     ) {}
 
     async ngOnInit() {
+      this.pedido = this.activatedRoute.snapshot.paramMap.get('pedido') || "";
+      this.pedidoInProcess =this.localStorageService.getPedidoById(this.storageObj, this.pedido);
 
       // Inicializo el storage
       await this.storage.create();
@@ -109,29 +114,25 @@ export class ColectadaPage implements OnInit {
     this.offlineMode = await this.storage.get("offlineMode");
     this.colectoraMode = await this.storage.get('colectoraMode')? true : false;
     this.lectorMode = await this.storage.get('lectorMode')? true : false ;
-    // this.errorsToday =  this.localStorageService.getScansQttyByObjStatusDate(this.storageObj);
-    
-    // if(this.activatedRoute.snapshot.paramMap.get('scannedCode')){
-    //   alert(this.activatedRoute.snapshot.paramMap.get('scannedCode'));
-    // }
 
-    if(this.activatedRoute.snapshot.paramMap.get('pedido')){
-      this.pedido = this.activatedRoute.snapshot.paramMap.get('pedido') || "";
-      this.pedidoInProcess =this.localStorageService.getPedidoById("pedidosObj", this.pedido);
+    // if(this.activatedRoute.snapshot.paramMap.get('pedido')){
+      this.pedidoInProcess =this.localStorageService.getPedidoById(this.storageObj, this.pedido);
 
-      // alert(JSON.stringify(this.pedidoInProcess));
 
       this.nroPedido = this.pedidoInProcess.ped_numero;
       this.clienteDenom = this.pedidoInProcess.cue_denom;
+      this.cantidadItemsPedidos = this.pedidoInProcess.cantidadItemsPedido;
+      this.cantidadItemsColectados = this.pedidoInProcess.cantidadItemsColectado;
+      this.cantidadItemsRechazados = this.pedidoInProcess.itemRechazados;
+    // }
 
-      if(this.activatedRoute.snapshot.paramMap.get('scannedCode')){
-        this.codeText = this.activatedRoute.snapshot.paramMap.get('scannedCode');
-        this.getCodeData();
-      }
+    if(this.activatedRoute.snapshot.paramMap.get('scannedCode')){
+      this.codeText = this.activatedRoute.snapshot.paramMap.get('scannedCode');
+      this.getCodeData();
     }
 
     // TEST-SACAR
-    // this.localStorageService.clearObjectData("pedidosObj");
+    // this.localStorageService.clearObjectData(this.storageObj);
     ////
 
     setTimeout(()=>{
@@ -163,6 +164,18 @@ export class ColectadaPage implements OnInit {
 
   goToCameraScanner(){
       this.router.navigate(['/barcode-scanning/',this.pedido]);
+  }
+
+  goToPedidoDetalles(){
+    this.router.navigate(['/pedido-detalles', this.pedido]);
+  }
+
+  goToPedidoColectados(){
+    this.router.navigate(['/pedido-colectados', this.pedido]);
+  }
+
+  goToPedidoRechazados(){
+    this.router.navigate(['/pedido-rechazados', this.pedido]);
   }
 
   // Metodo para ir a la pantalla de reporte del scanner usando el router
@@ -220,12 +233,17 @@ export class ColectadaPage implements OnInit {
           "procesado": false,
           "mensaje": "",
     };
-
+ 
     // Guardo el colectado en el array del pedido seleccionado 
-    this.localStorageService.setColectadoByPedidoId("pedidosObj",this.nroPedido,colectadoData);
+    this.localStorageService.setColectadoByPedidoId(this.storageObj,this.nroPedido,colectadoData, this.offlineMode);
+
+    // Actualizo el pedido para refrescar datos
+    this.pedidoInProcess =this.localStorageService.getPedidoById(this.storageObj, this.pedido);
+    // console.log(JSON.stringify(this.pedidoInProcess));
     this.codeText = '';
     setTimeout(()=>{
       if(this.lectorMode) this.scanManualSearch.setFocus();
+
     },250);
     return;
   }
@@ -269,7 +287,7 @@ export class ColectadaPage implements OnInit {
 
       // console.log(colectadoData);
 
-      this.localStorageService.setColectadoByPedidoId("pedidosObj",this.nroPedido,colectadoData);
+      this.localStorageService.setColectadoByPedidoId(this.storageObj,this.nroPedido,colectadoData, this.offlineMode);
       this.insertarPedido();
     }
     else{
@@ -296,14 +314,8 @@ export class ColectadaPage implements OnInit {
 }
 
 insertarPedido(){
-  this.pedidoInProcess =this.localStorageService.getPedidoById("pedidosObj", this.pedido);
-  // console.log(JSON.stringify(this.pedidoInProcess)); 
-
-  // let postPedido ={"procesado": true,
-  // "resultado": "string",
-  // "detalle": this.pedidoInProcess
-  // }
-
+  this.resolvingScan = true;
+  this.pedidoInProcess =this.localStorageService.getPedidoById(this.storageObj, this.pedido);
   this.httpC.post(Uris.URI_PEDIDO, this.pedidoInProcess)
   .pipe(
     finalize(() => {
@@ -311,10 +323,12 @@ insertarPedido(){
     })
   )
   .subscribe( res => {
-    // console.log(JSON.stringify(res));
     this.scannedArtResult = res.detalleColectado.pop().mensaje;
-    this.localStorageService.setPedidoById("pedidosObj", res);
+    this.localStorageService.setPedidoById(this.storageObj, res);
     this.resolvingScan = false;
+
+    // Actualizo el pedido para refrescar datos
+    this.pedidoInProcess =this.localStorageService.getPedidoById(this.storageObj, this.pedido);
   },
   (error: HttpErrorResponse) => {
     this.resolvingScan = false;

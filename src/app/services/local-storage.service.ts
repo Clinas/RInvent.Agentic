@@ -317,6 +317,9 @@ export class LocalStorageService {
     const datos = localStorage.getItem(object);
     let obj = datos ? JSON.parse(datos) : [];
     let pedidoFiltrado = obj.find((elemento: { ped_numero: any; }) => elemento.ped_numero == pedido);
+    
+    // console.log("GET PEDIDO BY ID:");
+    // console.log(JSON.stringify(pedidoFiltrado));
     return pedidoFiltrado;
   }
 
@@ -331,13 +334,16 @@ export class LocalStorageService {
   setPedidoById(object: string, pedido: any){
     const datos = localStorage.getItem(object);
     let obj = datos ? JSON.parse(datos) : [];
-    let pedidoFiltrado = obj.find((elemento: { ped_numero: any; }) => elemento.ped_numero == pedido.ped_numero);
-    pedidoFiltrado = pedido;
-    // console.log(JSON.stringify(obj));
+    const indexFiltrado = obj.findIndex((elemento: { ped_numero: any; }) => elemento.ped_numero === pedido.ped_numero);
+    obj[indexFiltrado] = pedido;
     localStorage.setItem(object, JSON.stringify(obj));
+    this.savePedidosFromApi("colectadaObj",obj);
+    // alert("setPedidoById guarda ok el objeto");
+    // console.log(obj.filter((elemento: { ped_numero: any; }) => elemento.ped_numero === pedido.ped_numero));
+    // console.log(JSON.stringify(localStorage.getItem(object)));
   }
 
-  setColectadoByPedidoId(object: string, pedido: any, colectado: any){
+  setColectadoByPedidoId(object: string, pedido: any, colectado: any, offlineMode: boolean = false){
     const datos = localStorage.getItem(object);
     let obj = datos ? JSON.parse(datos) : [];
     let pedidoFiltrado = obj.find((elemento: { ped_numero: any; }) => elemento.ped_numero == pedido);
@@ -345,6 +351,11 @@ export class LocalStorageService {
      pedidoFiltrado.detalleColectado = [];
     }
     pedidoFiltrado.detalleColectado.push(colectado);
+    
+    // Si estoy en modo offline marco el pedido como no sincronizado
+    if(offlineMode){
+      pedidoFiltrado.sincronizado = false;
+    }
     localStorage.setItem(object, JSON.stringify(obj));
   }
 
@@ -366,6 +377,17 @@ export class LocalStorageService {
       return fechaObjeto >= dateFrom && fechaObjeto <= dateTo;
     });
    return objetosFiltrados;
+  }
+
+  clearRechazadosFromPedido(object: any, pedido: any){
+    const datos = localStorage.getItem(object);
+    let obj = datos ? JSON.parse(datos) : [];
+    const indexFiltrado = obj.findIndex((elemento: { ped_numero: any; }) => elemento.ped_numero === pedido.ped_numero);
+    obj[indexFiltrado].detalleColectado = obj[indexFiltrado].detalleColectado.filter((item: any) => item.valido !== false || item.procesado !== true);
+    obj[indexFiltrado].itemRechazados = 0;
+    console.log(JSON.stringify(obj[indexFiltrado]));
+    localStorage.setItem(object, JSON.stringify(obj));
+    this.savePedidosFromApi("colectadaObj",obj);
   }
   
 }

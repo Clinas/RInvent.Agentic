@@ -97,17 +97,10 @@ export class HttpClientService {
     const url = `${this.baseUrl}/${endpoint}`;
     return this.http.post(url, data, {headers}).pipe(timeout(this.reqTimeout),
       tap(response => {
-        // if(component != ""){
-        //   // this.storage.set('offlineMode',false);
-        //   // alert(JSON.stringify(response));
-        // }
-
-      }),
+        }),
       catchError(error => {
-        // if(component != ""){
-        //   alert(JSON.stringify(error));
-        // }
         this.manageError(error);
+        
         // Retornar un observable de error para que el flujo continúe
         return throwError(error);
       })

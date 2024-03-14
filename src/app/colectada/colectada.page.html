@@ -5,15 +5,11 @@
       <ion-col size="6">
         <ion-item>
           <ion-title>COLECTADA</ion-title>
-          <!-- <ion-icon slot="end" name="cloud-offline-outline"></ion-icon> -->
         </ion-item>
       </ion-col>
       <ion-col size="6">
-
-        <ion-item (click)="goToScanReports()" >
+        <ion-item>
           <ion-icon slot="end" name="cloud-offline" *ngIf="offlineMode" color="danger"></ion-icon>
-          <ion-badge slot="end"  color="danger" style="font-size: 20px;">{{errorsToday}}</ion-badge>
-          <ion-icon slot="end" color="danger" name="sync-circle"></ion-icon> 
         </ion-item>
       </ion-col>
     </ion-row>
@@ -29,42 +25,44 @@
 <!--TODO: la fecha no puede ser mayor que hoy - deberia tener el limite menor?-->
 <ion-card>
   <ion-card-content>
-<ion-item>
-  <ion-icon name="receipt-sharp"></ion-icon>
-  {{ nroPedido }} 
-  </ion-item>
-  <ion-item>
-    <ion-icon name="storefront-sharp"></ion-icon>
-  {{ clienteDenom }}
-  
-<!-- <ion-icon slot="start" name="calendar"> </ion-icon>
-  <ion-input aria-label="Fecha De Carga" placeholder="Fecha De Carga" 
-   [(ngModel)]="formattedDate" id="date" [readonly]="true" class="labelsOptionsScan"></ion-input>
+    <ion-row size="12">
+      <ion-col size="5">
+        <ion-button color="dark" (click) = "goToPedidoDetalles()" expand="block">
+          <ion-icon name="receipt-sharp"></ion-icon>{{ nroPedido }} 
+       </ion-button>
+        <!-- <ion-item>
+          <ion-icon name="receipt-sharp"></ion-icon>
+          {{ nroPedido }} 
+        </ion-item> -->
+      </ion-col>
+      <!-- <ion-col size="2">
+        <ion-button color="dark" (click) = "goToPedidoDetalles()">
+           {{ cantidadItemsPedidos }}
+        </ion-button>
+      </ion-col> -->
+      <ion-col size="3">
+        <ion-button color="success" (click) = "goToPedidoColectados()"  
+        [disabled]="pedidoInProcess.cantidadItemsColectado == 0" expand="block">
+          <ion-icon name="albums"></ion-icon>{{ cantidadItemsColectados }}
+        </ion-button>
+      </ion-col>
+      <ion-col size="3">
+        <ion-button color="danger" (click) = "goToPedidoRechazados()" 
+        [disabled]="pedidoInProcess.itemRechazados == 0" expand="block">
+          <ion-icon name="alert-circle"></ion-icon>{{ cantidadItemsRechazados }}
+        </ion-button>
+      </ion-col>
+    </ion-row>
 
-  <ion-popover trigger="date">
-    <ng-template>   
-      <ion-datetime 
-      presentation="date"
-      min="{{minCalendarDate}}" 
-      max="{{maxCalendarDate}}" 
-      displayFormat="DD/MM/YYYY"
-      [(ngModel)]="scanDate"
-      (ionChange) = "setScanDate(); closeDateTimePicker();"
-      placeholder="Fecha De Carga"
-      ></ion-datetime>
-    </ng-template>
-  </ion-popover>
-</ion-item>
-<ion-item *ngIf ="!colectoraMode">
-  <ion-icon slot="start" name="snow"> </ion-icon>
-    <ion-select  placeholder="Cámara"
-     interface="popover" (ionChange)="setCamaraSelected($event)" class="labelsOptionsScan"  [(ngModel)]="selectedCId">
-      <ion-select-option   *ngFor="let camara of listadoCamaras" [value]="camara.cam_codigo">{{ camara.cam_denom }}</ion-select-option>
-    </ion-select> -->
-  </ion-item>
-
-  
-</ion-card-content>
+    <ion-row>
+      <ion-col>
+        <ion-item>
+          <ion-icon name="storefront-sharp"></ion-icon>
+            {{ clienteDenom }}
+        </ion-item>
+      </ion-col>
+    </ion-row>
+  </ion-card-content>
 </ion-card>
 <!-- {{selectedCId}} -->
 
@@ -86,11 +84,10 @@
         </ion-item>
 
           <ion-button (click)="getCodeData()" expand="block" class="ion-margin" color="primary "  *ngIf="lectorMode == false" 
-    [disabled]="!codeText">
+    [disabled]="!codeText || resolvingScan == true">
           <ion-icon slot="start" name="search"> </ion-icon>
             BUSCAR
          </ion-button>
-
           <ion-card [color]="prodExiste == true ? 'success' : 'danger'" *ngIf="scannedResult"  class="ion-margin">
             <ion-text  style="margin: 5px;"> 
               <h1 class="infoScanCode"> {{scannedResult}} </h1> 
@@ -100,6 +97,19 @@
           </ion-card>
     </ion-card-content>
   </ion-card>
+
+  <ion-card *ngFor="let pedido of pedidoInProcess.detalleColectado.slice(-5).reverse()">
+    <ion-row class="rowProdPedido" size="12">
+      <ion-col class="colProdPedido">
+        <ion-icon name="alert-circle-outline" color="danger" *ngIf="pedido.valido == false && pedido.procesado == true"></ion-icon>
+        {{ pedido.art_denom ? pedido.art_denom : pedido.numeroScanner }} ({{ pedido.pro_kilos ? pedido.pro_kilos : 0 }} Kg)
+      </ion-col>
+      <!-- <ion-col class="colProdPedido" size="5">
+        {{ pedido.pro_kilos !='' ? pedido.pro_kilos : 0 }} Kg
+      </ion-col> -->
+    </ion-row>
+  </ion-card>
+
 </ion-content>
 
 <ion-footer>

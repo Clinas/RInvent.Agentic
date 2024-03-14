@@ -124,7 +124,32 @@ const routes: Routes = [
   {
     path: 'landing-colectada',
     loadChildren: () => import('./landing-colectada/landing-colectada.module').then( m => m.LandingColectadaPageModule)
+  },
+  {
+    path: 'pedido-detalles',
+    loadChildren: () => import('./pedido-detalles/pedido-detalles.module').then( m => m.PedidoDetallesPageModule)
+  },
+  {
+    path: 'pedido-detalles/:pedido',
+    loadChildren: () => import('./pedido-detalles/pedido-detalles.module').then( m => m.PedidoDetallesPageModule)
+  },
+  {
+    path: 'pedido-colectados',
+    loadChildren: () => import('./pedido-colectados/pedido-colectados.module').then( m => m.PedidoColectadosPageModule)
+  },
+  {
+    path: 'pedido-colectados/:pedido',
+    loadChildren: () => import('./pedido-colectados/pedido-colectados.module').then( m => m.PedidoColectadosPageModule)
+  },
+  {
+    path: 'pedido-rechazados',
+    loadChildren: () => import('./pedido-rechazados/pedido-rechazados.module').then( m => m.PedidoRechazadosPageModule)
+  },
+  {
+    path: 'pedido-rechazados/:pedido',
+    loadChildren: () => import('./pedido-rechazados/pedido-rechazados.module').then( m => m.PedidoRechazadosPageModule)
   }
+
 
 
 ];
