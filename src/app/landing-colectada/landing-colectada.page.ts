@@ -327,14 +327,22 @@ export class LandingColectadaPage implements OnInit {
   clientFilterLocal(){
     if(this.clientFilter != ""){
       const pedidosTmp = this.listPedidos.filter((detalle: any) => detalle.cue_denom.toUpperCase().includes(this.clientFilter.toUpperCase()));
-      if(pedidosTmp.length > 0){
-          this.listPedidos = pedidosTmp
-      }
-      this.clientFilter = "";
+      this.listPedidos = pedidosTmp;
+      this.qttyPedidos = this.listPedidos.length;
+      // if(pedidosTmp.length > 0){
+      //     this.listPedidos = pedidosTmp
+      // }
+      // this.clientFilter = "";
     }else{
       this.listPedidos = this.localStorageService.getPedidosFromLocalStorage("colectadaObj", this.scanDateFrom, this.scanDateTo)
+      this.qttyPedidos = this.listPedidos.length;
     }
+  }
 
+  clearFilterLocal(){
+    this.clientFilter = "";
+    this.listPedidos = this.localStorageService.getPedidosFromLocalStorage("colectadaObj", this.scanDateFrom, this.scanDateTo)
+    this.qttyPedidos = this.listPedidos.length;
   }
 
 }

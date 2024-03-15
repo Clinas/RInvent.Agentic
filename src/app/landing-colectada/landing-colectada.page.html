@@ -31,7 +31,7 @@
             <ion-col size="6">
               <!-- <ion-item><ion-icon slot="start" name="calendar"> </ion-icon></ion-item> -->
               <!-- <ion-label>Desde:</ion-label> -->
-              <ion-input  label="Desde:"
+              <ion-input  label="Inicio:"
               [(ngModel)]="formattedDateFrom" id="dateFrom" [readonly]="true" class="labelsOptionsScan"></ion-input>
         
               <ion-popover trigger="dateFrom">
@@ -51,7 +51,7 @@
             <ion-col size="6">
               <!-- <ion-item><ion-icon slot="start" name="calendar"> </ion-icon></ion-item> -->
               <!-- <ion-label>Hasta:</ion-label> -->
-              <ion-input label="Hasta:"
+              <ion-input label="Fin:"
               [(ngModel)]="formattedDateTo" id="dateTo" [readonly]="true" class="labelsOptionsScan"></ion-input>
         
               <ion-popover trigger="dateTo">
@@ -74,18 +74,22 @@
 
           <!-- BUSQEUDA POR CLIENTE - SIN DEFINIR -->
           <ion-row>
-            <ion-col size="10">
-              <ion-input style="background-color: white; color: black; height: 20px !important;"
+            <ion-col size="8">
+              <ion-input style="background-color: white; color: red; height: 20px !important; padding-left: 10px;" [inputmode]="'text'"
               placeholder="Filtrar por cliente"  [disabled]="listPedidos.length == 0"  [(ngModel)] = "clientFilter"></ion-input>
             </ion-col>
             <ion-col size="2">
-              <ion-icon name="search-circle" style="font-size: 55px;" (click) = "clientFilterLocal()"></ion-icon>
+              <ion-icon name="search" style="font-size: 48px;" (click) = "clientFilterLocal()" color="primary"></ion-icon>
+            </ion-col>
+            <ion-col size="2">
+              <ion-icon name="close" style="font-size: 48px;" (click) = "clearFilterLocal()" color="danger"></ion-icon>
             </ion-col>
           </ion-row>
 
         </ion-grid>
       </ion-item>
-      <ion-button (click)="offlineMode? getPedidos() : presentAlertDeleteLocalData()" expand="block" class="ion-margin" color="primary " [disabled]="syncPendant == true">
+      <ion-button (click)="offlineMode? getPedidos() : presentAlertDeleteLocalData()" 
+      expand="block" class="ion-margin" color="primary " [disabled]="syncPendant == true">
       <ion-icon slot="start" name="search"> </ion-icon>
         BUSCAR PEDIDOS
       </ion-button>
