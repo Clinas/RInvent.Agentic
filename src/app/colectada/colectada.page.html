@@ -99,10 +99,14 @@
   </ion-card>
 
   <ion-card *ngFor="let pedido of pedidoInProcess.detalleColectado.slice(-5).reverse()">
-    <ion-row class="rowProdPedido" size="12">
-      <ion-col class="colProdPedido">
-        <ion-icon name="alert-circle-outline" color="danger" *ngIf="pedido.valido == false && pedido.procesado == true"></ion-icon>
+    <ion-row class="rowProdPedido">
+      <ion-col class="pedidoDetalle" size="10">
         {{ pedido.art_denom ? pedido.art_denom : pedido.numeroScanner }} ({{ pedido.pro_kilos ? pedido.pro_kilos : 0 }} Kg)
+      </ion-col>
+      <ion-col class="pedidoDetalle" size="2">
+        <ion-icon name="flash-off-outline" color="warning" *ngIf="pedido.valido == true && pedido.procesado == false"></ion-icon>
+        <ion-icon name="alert-circle-outline" color="danger" *ngIf="pedido.valido == false && pedido.procesado == true"></ion-icon>
+        <ion-icon name="checkmark-circle-outline" color="success" *ngIf="pedido.valido == true && pedido.procesado == true"></ion-icon>
       </ion-col>
       <!-- <ion-col class="colProdPedido" size="5">
         {{ pedido.pro_kilos !='' ? pedido.pro_kilos : 0 }} Kg
@@ -112,7 +116,7 @@
 
 </ion-content>
 
-<ion-footer>
+<ion-footer style="background-color: white;">
   <ion-button (click) = "goToCameraScanner()" expand="block" class="ion-margin scanButton" color="primary"
   *ngIf = "!lectorMode"  [disabled]="resolvingScan == true"> 
     <ion-icon name="barcode-outline" style="font-size: 100px;"></ion-icon>

@@ -5,7 +5,7 @@
 </ion-header>
 
 <ion-content>
-  <ion-card>
+  <!-- <ion-card>
     <ion-card-content>
       <ion-row>
         <ion-col>
@@ -24,19 +24,20 @@
         </ion-col>
       </ion-row>
     </ion-card-content>
-  </ion-card>
+  </ion-card> -->
 
   <ion-card>
     <ion-card-content>
       <ion-row >
-        <ion-col size="2">
+        <ion-col size="3">
           ART.
         </ion-col>
-        <ion-col size="8">
+        <ion-col size="7">
           DETALLE
         </ion-col>
-        <ion-col size="2">
-          PESO
+        <ion-col size="2" style="font-size: 13px;">
+          <!-- PESO -->
+          ESTADO
         </ion-col>
       </ion-row>
     </ion-card-content>
@@ -44,14 +45,17 @@
 
   <ion-card *ngFor="let pedido of detallePedido">
     <ion-row class="rowProdPedido">
-      <ion-col size="2" class="pedidoDetalle">
-        {{ pedido.art_codigo }}
+      <ion-col size="3" class="pedidoDetalle">
+        {{ pedido.art_codigo? pedido.art_codigo : pedido.numeroScanner }}
       </ion-col>
-      <ion-col size="8" class="pedidoDetalle">
-        {{ pedido.art_denom }}
+      <ion-col size="7" class="pedidoDetalle">
+        {{ pedido.art_denom? pedido.art_denom : "S/D"}}
       </ion-col>
       <ion-col size="2" class="pedidoDetalle">
-        {{ pedido.pro_kilos }} Kg
+        <!-- {{ pedido.pro_kilos? pedido.pro_kilos : 0 }} Kg -->
+        <ion-icon name="flash-off-outline" color="warning" *ngIf="pedido.valido == true && pedido.procesado == false"></ion-icon>
+        <ion-icon name="alert-circle-outline" color="danger" *ngIf="pedido.valido == false && pedido.procesado == true"></ion-icon>
+        <ion-icon name="checkmark-circle-outline" color="success" *ngIf="pedido.valido == true && pedido.procesado == true"></ion-icon>
       </ion-col>
     </ion-row>
   </ion-card>

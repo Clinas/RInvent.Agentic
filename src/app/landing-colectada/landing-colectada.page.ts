@@ -168,17 +168,27 @@ export class LandingColectadaPage implements OnInit {
       this.notSyncPedidos =this.colectadaService.getPedidosSyncByStatus();
       this.syncPendant = this.notSyncPedidos.length > 0 ? true : false;
       if(this.syncPendant == false){
-        // this.getPedidos();
-      this.listPedidos = this.localStorageService.getPedidosFromLocalStorage("colectadaObj", this.scanDateFrom, this.scanDateTo);
+          // this.getPedidos();
+        this.listPedidos = this.localStorageService.getPedidosFromLocalStorage("colectadaObj", this.scanDateFrom, this.scanDateTo);
 
       }else{
 
         // TODO: habilitar boton si no quedaron pendientes de sincronizar
         // el metodo deberia devolver un true o false dependiendo si quedaron pendientes de sincronizar o no
-        this.colectadaService.syncPedidos(this.notSyncPedidos);
+        // this.colectadaService.syncPedidos(this.notSyncPedidos);
+        this.colectadaService.syncPedidosFork(this.notSyncPedidos);
         this.syncPendant = false;
         setTimeout(()=>{
           this.listPedidos = this.localStorageService.getPedidosFromLocalStorage("colectadaObj", this.scanDateFrom, this.scanDateTo);
+          
+          // Vuelvo a controlar que no hayan quedado sin sincronizar, si qeudaron reenvio al landing
+          // TODO: analizar como resuelvo si no terminan de sincronizarse productos mas de una vez
+          // this.notSyncPedidos =this.colectadaService.getPedidosSyncByStatus();
+          // this.syncPendant = this.notSyncPedidos.length > 0 ? true : false;
+          // if(this.syncPendant == true){
+          //   alert("Ocurrio un error al sincronizar pedidos pendientes, redireccionando al inicio, si el problema persiste contacte a un administrador");
+          //   this.goToLanding();
+          // }
         },1000)
       }
     }
@@ -266,7 +276,7 @@ export class LandingColectadaPage implements OnInit {
       // console.log(JSON.stringify(this.listPedidos));
 
       // Guardo los pedidos obtenidos de la API para trabajar offline
-      this.localStorageService.savePedidosFromApi("colectadaObj",res);
+      this.localStorageService.savePedidos("colectadaObj",res);
     },
     (error: HttpErrorResponse) => {
 

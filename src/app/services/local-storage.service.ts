@@ -332,15 +332,18 @@ export class LocalStorageService {
   // }
 
   setPedidoById(object: string, pedido: any){
+    // console.log("PEDIDO RECIBIDO:");
+    // console.log(JSON.stringify(pedido));
+
     const datos = localStorage.getItem(object);
     let obj = datos ? JSON.parse(datos) : [];
     const indexFiltrado = obj.findIndex((elemento: { ped_numero: any; }) => elemento.ped_numero === pedido.ped_numero);
     obj[indexFiltrado] = pedido;
     localStorage.setItem(object, JSON.stringify(obj));
-    this.savePedidosFromApi("colectadaObj",obj);
-    // alert("setPedidoById guarda ok el objeto");
+    this.savePedidos("colectadaObj",obj);
+
+    // console.log("PEDIDO GUARDADO:");
     // console.log(obj.filter((elemento: { ped_numero: any; }) => elemento.ped_numero === pedido.ped_numero));
-    // console.log(JSON.stringify(localStorage.getItem(object)));
   }
 
   setColectadoByPedidoId(object: string, pedido: any, colectado: any, offlineMode: boolean = false){
@@ -355,11 +358,12 @@ export class LocalStorageService {
     // Si estoy en modo offline marco el pedido como no sincronizado
     if(offlineMode){
       pedidoFiltrado.sincronizado = false;
+      pedidoFiltrado.cantidadItemsColectado ++;
     }
     localStorage.setItem(object, JSON.stringify(obj));
   }
 
-  savePedidosFromApi(object: any, data: any){
+  savePedidos(object: any, data: any){
     localStorage.setItem(object, JSON.stringify(data));
   }
 
@@ -379,15 +383,17 @@ export class LocalStorageService {
    return objetosFiltrados;
   }
 
+  // TODO. restar los rechazados de los colectados,
   clearRechazadosFromPedido(object: any, pedido: any){
     const datos = localStorage.getItem(object);
     let obj = datos ? JSON.parse(datos) : [];
     const indexFiltrado = obj.findIndex((elemento: { ped_numero: any; }) => elemento.ped_numero === pedido.ped_numero);
     obj[indexFiltrado].detalleColectado = obj[indexFiltrado].detalleColectado.filter((item: any) => item.valido !== false || item.procesado !== true);
+    obj[indexFiltrado].cantidadItemsColectado = obj[indexFiltrado].cantidadItemsColectado - obj[indexFiltrado].itemRechazados;
     obj[indexFiltrado].itemRechazados = 0;
-    console.log(JSON.stringify(obj[indexFiltrado]));
+    // console.log(JSON.stringify(obj[indexFiltrado]));
     localStorage.setItem(object, JSON.stringify(obj));
-    this.savePedidosFromApi("colectadaObj",obj);
+    this.savePedidos("colectadaObj",obj);
   }
   
 }

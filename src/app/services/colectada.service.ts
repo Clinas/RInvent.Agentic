@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { LocalStorageService } from './local-storage.service';
 import { HttpClientService } from './htttp-client.service';
 import { Uris } from '@app/utils/uris-app';
-import { finalize } from 'rxjs';
+import { finalize, forkJoin } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 
 @Injectable({
@@ -68,32 +68,30 @@ export class ColectadaService {
       (error: HttpErrorResponse) => {
         procesadosError ++;
       });
-
-    // alert("Procesados "+procesados);
-
     });
-  //   const promise3 = new Promise((resolve, reject) => {
-  //     // this.httpC.post(Uris.URI_PEDIDO, this.pedidoInProcess)
-  //     // .pipe(
-  //     //   finalize(() => {
-    
-  //     //   })
-  //     // )
-  //     // .subscribe( res => {
-  //     //   this.scannedArtResult = res.detalleColectado.pop().mensaje;
-  //     //   this.localStorageService.setPedidoById("pedidosObj", res);
-  //     //   this.resolvingScan = false;
-    
-  //     //   // Actualizo el pedido para refrescar datos
-  //     //   this.pedidoInProcess =this.localStorageService.getPedidoById("pedidosObj", this.pedido);
-  //     // },
-  //     // (error: HttpErrorResponse) => {
-  //     //   this.resolvingScan = false;
-  //     //   this.scannedResult = this.codeText;
-  //     //   this.codeInfo.art_denom = "Error al agregar el producto al pedido";
-  //     //   this.refreshModel();
-  //     // });
-  //   });
+  }
+
+  syncPedidosFork(pedidos:any){
+    const observables = pedidos.map((pedido: any) =>
+      this.httpC.post(Uris.URI_PEDIDO, pedido)
+    );
+
+    // Usa forkJoin para combinar estos observables en uno solo
+    forkJoin(observables).subscribe(
+      (res : any) => {
+
+        // Tomo cada respuesta y reemplazo por lo que devuelve para cada pedido/post
+        res.forEach((pedido: any) => {
+          this.localStorageService.setPedidoById(this.dataObj, pedido)
+        });
+        // Todas las solicitudes se han completado con éxito
+        console.log('Todas las solicitudes POST han sido completadas');
+      },
+      error => {
+        // Manejar errores aquí
+        console.error('Error al hacer las solicitudes POST:', error);
+      }
+    );
   }
 
   clearRechazadosFromPedido(pedido: any){

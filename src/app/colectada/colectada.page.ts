@@ -117,6 +117,7 @@ export class ColectadaPage implements OnInit {
 
     // if(this.activatedRoute.snapshot.paramMap.get('pedido')){
       this.pedidoInProcess =this.localStorageService.getPedidoById(this.storageObj, this.pedido);
+      console.log(JSON.stringify(this.pedidoInProcess));
 
 
       this.nroPedido = this.pedidoInProcess.ped_numero;
@@ -188,11 +189,6 @@ export class ColectadaPage implements OnInit {
     this.router.navigate(['/landing-colectada']);
   }
 
-    // Metodo para minimizar la app, android no permite cerrar applicaciones a la fuerza
-    closeApp() {
-      navigator.app.exitApp();
-    }
-
   isNumber(string: string): boolean {
     // Usa una expresión regular para verificar que la cadena contenga solo dígitos
     const regex = /^[0-9]+$/;
@@ -200,29 +196,27 @@ export class ColectadaPage implements OnInit {
   }
 
   async getCodeData(){
-  this.codeInfo.art_denom = "S/D";
-  this.prodExiste = false;
-  this.resolvingScan = true;
-  if(this.codeText != ""){
-    // this.vibration.vibrate([1001]);
-    this.scannedResult = this.codeText;
-  }
-  if(!this.isNumber(this.scannedResult)){
-    this.resolvingScan = false;
-    this.codeInfo.art_denom = "Formato inválido";
-    // this.vibration.vibrate([1001,300,1001,300,1001]);
-    if(this.lectorMode) {
-      this.scanManualSearch.setFocus();
+    this.codeInfo.art_denom = "S/D";
+    this.prodExiste = false;
+    this.resolvingScan = true;
+    if(this.codeText != ""){
+      // this.vibration.vibrate([1001]);
+      this.scannedResult = this.codeText;
     }
-    this.codeText = "";
-    this.refreshModel();
-    return;
-  }
+    if(!this.isNumber(this.scannedResult)){
+      this.resolvingScan = false;
+      this.codeInfo.art_denom = "Formato inválido";
+      // this.vibration.vibrate([1001,300,1001,300,1001]);
+      if(this.lectorMode) {
+        this.scanManualSearch.setFocus();
+      }
+      this.codeText = "";
+      this.refreshModel();
+      return;
+    }
 
-
-
-   // Si estoy en modo offline agrego al listado sin pegarle a la API
-   if(await this.storage.get("offlineMode") === true){
+     // Si estoy en modo offline agrego al listado sin pegarle a la API
+    if(await this.storage.get("offlineMode") === true){
     this.scannedResult = this.codeText;
     this.codeInfo.art_denom = "Producto agregado al listado a sincronizar";
     this.prodExiste = true;
@@ -239,11 +233,15 @@ export class ColectadaPage implements OnInit {
 
     // Actualizo el pedido para refrescar datos
     this.pedidoInProcess =this.localStorageService.getPedidoById(this.storageObj, this.pedido);
-    // console.log(JSON.stringify(this.pedidoInProcess));
+
+    // Incremento los items colectados
+    this.pedidoInProcess.cantidadItemsColectado =+ 1;
+    this.cantidadItemsColectados ++;
+
     this.codeText = '';
     setTimeout(()=>{
       if(this.lectorMode) this.scanManualSearch.setFocus();
-
+      
     },250);
     return;
   }
@@ -315,20 +313,26 @@ export class ColectadaPage implements OnInit {
 
 insertarPedido(){
   this.resolvingScan = true;
+  let response: any;
   this.pedidoInProcess =this.localStorageService.getPedidoById(this.storageObj, this.pedido);
   this.httpC.post(Uris.URI_PEDIDO, this.pedidoInProcess)
   .pipe(
     finalize(() => {
+      this.localStorageService.setPedidoById(this.storageObj, response);
 
-    })
+    // Actualizo el pedido para refrescar datos (NO REFRESCA)
+      this.pedidoInProcess =this.localStorageService.getPedidoById(this.storageObj, this.pedido);
+      this.cantidadItemsPedidos = this.pedidoInProcess.cantidadItemsPedido;
+      this.cantidadItemsColectados = this.pedidoInProcess.cantidadItemsColectado;
+      this.cantidadItemsRechazados = this.pedidoInProcess.itemRechazados;
+    })  
   )
   .subscribe( res => {
-    this.scannedArtResult = res.detalleColectado.pop().mensaje;
-    this.localStorageService.setPedidoById(this.storageObj, res);
-    this.resolvingScan = false;
+    response = res;
 
-    // Actualizo el pedido para refrescar datos
-    this.pedidoInProcess =this.localStorageService.getPedidoById(this.storageObj, this.pedido);
+    // BUsco el mensaje del ultimo insertado para mostrar en la tarjeta de escaneos
+    this.scannedArtResult =res.detalleColectado[res.detalleColectado.length -1].mensaje;
+    this.resolvingScan = false;
   },
   (error: HttpErrorResponse) => {
     this.resolvingScan = false;

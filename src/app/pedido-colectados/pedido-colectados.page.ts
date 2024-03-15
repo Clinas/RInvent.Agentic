@@ -31,10 +31,16 @@ export class PedidoColectadosPage implements OnInit {
   async ngOnInit() {
      // Inicializo el storage
      await this.storage.create();
+    // this.pedido = this.activatedRoute.snapshot.paramMap.get('pedido') || "";
+    // this.pedidoInProcess =this.localStorageService.getPedidoById(this.storageObj, this.pedido);
+    // this.detallePedido = this.pedidoInProcess.detalleColectado;
+    // console.log(JSON.stringify(this.detallePedido));
+  }
+
+  async ionViewWillEnter() {
     this.pedido = this.activatedRoute.snapshot.paramMap.get('pedido') || "";
     this.pedidoInProcess =this.localStorageService.getPedidoById(this.storageObj, this.pedido);
     this.detallePedido = this.pedidoInProcess.detalleColectado;
-    // console.log(JSON.stringify(this.pedidoInProcess.detallePedido));
   }
     
   async ionViewDidEnter() {
@@ -45,6 +51,9 @@ export class PedidoColectadosPage implements OnInit {
       this.nroPedido = this.pedidoInProcess.ped_numero;
       this.clienteDenom = this.pedidoInProcess.cue_denom;
     }
+
+    // this.pedidoInProcess =this.localStorageService.getPedidoById(this.storageObj, this.pedido);
+    // this.detallePedido = this.pedidoInProcess.detalleColectado;
   }
 
   goToColectada(){
