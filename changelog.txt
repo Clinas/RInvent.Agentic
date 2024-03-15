@@ -1,4 +1,8 @@
-reinvent-v03 (01-12-2023)
+reinvent-v1.0Beta (15-03-2024)
+- Modulos de Inventario, Marca, Cambio de camara y Colectada para Sudeste.
+- Login con token
+- Manejo de sesion
+- Servicios para manejo de componentes y HTTP
 
 - Se deshabilito el chequeo de internet para escaneos
 - Se deshabilito el chequeo de internet en la sincronizacion de pallets 
