@@ -200,14 +200,26 @@ export class LoginPage implements OnInit {
         this.resetOperator();
         // if(res.ope_codigo){
           // this.alertService.vibrateSuccess();
+          // this.operatorData = {
+          //   fullName: res.opeDenom.toUpperCase(),
+          //   token: res.token,
+          //   code: res.opeCodigo,
+          //   menuInventario: this.loginService.getPropById(710702,res.procesos),
+          //   menuCambioCamara: this.loginService.getPropById(710700,res.procesos),
+          //   menuMarcas: this.loginService.getPropById(710701,res.procesos),
+          //   menuColectada: this.loginService.getPropById(710703,res.procesos)
+          // }
+
+
+        // Habilito todos los procesos
           this.operatorData = {
             fullName: res.opeDenom.toUpperCase(),
             token: res.token,
             code: res.opeCodigo,
-            menuInventario: this.loginService.getPropById(710702,res.procesos),
-            menuCambioCamara: this.loginService.getPropById(710700,res.procesos),
-            menuMarcas: this.loginService.getPropById(710701,res.procesos),
-            menuColectada: this.loginService.getPropById(710703,res.procesos)
+            menuInventario: true,
+            menuCambioCamara: true,
+            menuMarcas: true,
+            menuColectada: true
           }
 
           // Filtro los procesos habilitados para decidir si redirigo directamente cuando tiene uno solo habilitado
@@ -237,6 +249,7 @@ export class LoginPage implements OnInit {
         // }
       },
         (error: HttpErrorResponse) => {
+          alert(JSON.stringify(error));
           if(error.status == 500){
             this.offlineMode = true;
           }else{
