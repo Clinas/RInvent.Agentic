@@ -188,7 +188,7 @@ export class LoginPage implements OnInit {
     this.errorScans = false;
     this.resolvingReq = true; 
     try {
-      this.httpClientService.post(Uris.URI_LOGIN, postData) 
+      this.httpClientService.postLogin(Uris.URI_LOGIN, postData) 
       .pipe(
         finalize(() => {
           setTimeout(()=>{
@@ -249,7 +249,7 @@ export class LoginPage implements OnInit {
         // }
       },
         (error: HttpErrorResponse) => {
-          alert(JSON.stringify(error));
+          // alert(JSON.stringify(error));
           if(error.status == 500){
             this.offlineMode = true;
           }else{
@@ -268,11 +268,11 @@ export class LoginPage implements OnInit {
     } catch (error) {
       // this.alertService.vibrateError();
       this.resetLogin();
-      alert(error);
+      // alert(error);
       this.resolvingReq = false;
       // this.debugService.ifDebugMode(Mensajes.DEBUG_API_ERROR+"login: "+JSON.stringify(error));
       this.errorScans = true;
-      this.errorMsg = JSON.stringify(error);
+      this.errorMsg = "Ha ocurrio un error al procesar la solicitud.";
 
       // this.errorMsg = Mensajes.MENSAJE_API_ERROR;
     }

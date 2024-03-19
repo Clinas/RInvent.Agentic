@@ -78,9 +78,16 @@ export class HttpClientService {
           return throwError(error);
         })
       );
-    
-    
+  }
 
+  postLogin(endpoint: string, data: any): Observable<any> {
+    const headers = new HttpHeaders({
+      'accept': '*/*',
+      'ri-app-version':  Versiones.VERSION_CORTA,
+      'ri-id-instancia': localStorage.getItem('deviceId') || ""
+    });
+    const url = `${this.baseUrl}/${endpoint}`;
+    return this.http.post(url, data, {headers});
   }
 
   // POST CON JWS
@@ -142,7 +149,7 @@ export class HttpClientService {
     if (error.status === 401) { // UNAUTHORIZED
 
       // Sesion expirada
-      console.log("Sesion expirada, redirigiendo al login");
+      alert("Sesion expirada");
       this.router.navigate(['/login/']);
       // this.router.navigate(['/landing/'+"expired"]);
     }
