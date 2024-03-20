@@ -262,7 +262,7 @@ export class LoginPage implements OnInit {
           // this.debugService.ifDebugMode(Mensajes.DEBUG_HTTP_ERROR+"login: "+JSON.stringify(error));
           this.errorScans = true;
           if(error.status != 401){
-            this.errorMsg = "Ocurrio un error al intentar conectarse a la API, verifique que la configuración sea correcta.";
+            this.errorMsg = "Ocurrió un error al intentar conectarse a la API, verifique que la configuración sea correcta.";
           }else{
             this.errorMsg = error.error;
           }

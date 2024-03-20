@@ -1,0 +1,23 @@
+Descomprimir y copiar las carpetas en "android\app\src\main\res", esto reemplaza solo los iconos de la app en las carpetas "mipmap", no las imagenes genericas del landing, instalacion, etc, dentro de las carpetas "drawable"
+
+--> DEFINIR NOMBRE DE LA APP EN ANDROID: "strings.xml" -> app_name
+
+--> DEFINIR ICONOS: AndroidManifest.xml -> android:icon
+	- android\app\src\main\res -> carpetas "mipmap", contienen los iconos en diferentes definiciones
+	- Con Android Asset Studio se pueden generar los diferentes iconos automaticamente subiendo solamente una imagen:
+		https://romannurik.github.io/AndroidAssetStudio/
+	- Otra opcion es Icon Kitchen:
+		https://icon.kitchen/
+
+	- Tener en cuenta que el nombre del icono en el manifest tiene que coincidir con el nombre en las carpetas "mipmap", que por 		defecto trae iconos con el nombre "ic_launcher" e "ic_launcher_round"
+
+	- En las carpetas "drawable" estan las imagenes del landing, instalacion, etc, tambien se pueden reemplazar utilizando Android 	Asset Studio, desde la opcion "Simple nine-patch generator" en el inicio (No lo hice en la app, reemplazando las 		imagenes de instalacin con el paso siguiente reemplaza los splash de instalacion autmaticamente, no se si eso afecta a las 	imagenes de splash de aplicaciones de escritorio).
+
+--> DEFINIR IMAGEN LAUNCHER -> "ic_launcher.xml" e "ic_launcher_round.xml" definen la imagen del splash cuando inicia la app
+	Las lineas:
+		<background android:drawable="@color/ic_launcher_adaptive_back"/>
+    		<foreground android:drawable="@mipmap/ic_launcher_adaptive_front"/>
+	Tienen que apuntar a los archivos creados dentro de las carpetas "mipmap" que tienen el background y el foreground, ej: 		"ic_launcher_adaptive_back.png" y "ic_launcher_adaptive_fore.png", que en el caso de generarlos automaticamente con android 		asset studio estan dentro de las mismas carpetas de los iconos.
+	
+
+--> DEFINIR SPLASH SCREEN INSTALACION (carpeta "drawable"??) -> APARENTEMENTE con las modificaciones anteriores no es necesario tocar esta carpeta para aplicaciones moviles.
