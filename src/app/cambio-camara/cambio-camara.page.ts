@@ -98,7 +98,7 @@ export class CambioCamaraPage implements OnInit {
     // Para poner el foco en el campo de busqueda al iniciar la app y termina de iniciallizar, no es lo mismo que el ngOnInit()
    async ionViewDidEnter() {
 
-        // TEST-SACAR
+        // LIMPIAR OBJETO
         // this.localStorageService.clearObjectData(this.storageObj);
         ////
     
@@ -199,7 +199,7 @@ export class CambioCamaraPage implements OnInit {
   async getCodeData(){
     // alert(await this.storage.get("offlineMode"));
 
-
+    this.scannedArtResult = "";
     this.codeInfo.art_denom = "S/D";
     this.prodExiste = false;
     this.resolvingScan = true;
@@ -317,7 +317,6 @@ export class CambioCamaraPage implements OnInit {
 
     },
     (error: HttpErrorResponse) => {
-
     this.resolvingScan = false;
     // alert("ERROR GET");
     // alert(JSON.stringify(error));
@@ -353,7 +352,7 @@ export class CambioCamaraPage implements OnInit {
   }
 
   cambioCamara(){
-
+    this.scannedArtResult = "";
     let postData = {
       "procesado": false,
       "resultado": "",
@@ -370,33 +369,28 @@ export class CambioCamaraPage implements OnInit {
     this.httpC.put(Uris.URI_CAMBIO_CAMARA, postData)
     .pipe(
       finalize(() => {
-
+        // Foco sobre el input para pode volver a escanear con el lector
+        if(this.lectorMode) this.scanManualSearch.setFocus();
+        this.refreshModel();
       })
     )
     .subscribe( res => {
-      this.scannedArtResult = "";
       if(res.ok === false){
         // console.log(res.alertas[0]);
       // this.codeInfo.art_denom += "( "+ res.alertas[0] +" )";
       this.scannedArtResult = res.alertas[0];
       }
       this.scannedArtResult = res.resultado;
-
-        this.resolvingScan = false;
-
-      // TODO:manejo de respuestas (ok, error), en producto duplicados en postman veo bien la respuesta, aca el post no devuelve nada
+      this.resolvingScan = false;
     },
     (error: HttpErrorResponse) => {
-      this.scannedArtResult = "Error al cambiar la camara del producto";
       this.resolvingScan = false;
-      this.scannedResult = this.codeText;
-      this.codeInfo.art_denom = "";
-      this.refreshModel();
+      this.scannedArtResult = error.error;
+      // this.scannedResult = this.codeText;
+      // this.codeInfo.art_denom = "";
+      // this.refreshModel();
     });
 
-    // Foco sobre el input para pode volver a escanear con el lector
-    if(this.lectorMode) this.scanManualSearch.setFocus();
-    this.refreshModel();
 }
 
   // Obtengo denominacion de la camara para enviarlo a la pantalla de escaneo como parametro

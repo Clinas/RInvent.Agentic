@@ -67,7 +67,8 @@ export class ScanReportsPage implements OnInit {
 
   ionViewWillEnter(){
     this.storageObj = this.activatedRoute.snapshot.paramMap.get('storageObj') || "";
-    this.datesAndTags = this.localStorageService.getObjectTagAndDateTime(this.storageObj);
+    // this.datesAndTags = this.localStorageService.getObjectTagAndDateTime(this.storageObj);
+    this.datesAndTags = this.localStorageService.getObjectTagAndDateTimeByDetalleProcesado(this.storageObj, false);
   }
 
   async ionViewDidEnter(){
@@ -85,7 +86,9 @@ export class ScanReportsPage implements OnInit {
   }
 
   generateSuccessErrorBadges(){
-
+    // console.log(this.localStorageService.getObjectData(this.storageObj));
+    // console.log(this.filteredObjError);
+    // console.log(this.filteredObjSuccess);
     // Cuento los errores
       this.filteredObjError.forEach((obj: { total: number; detalles: any }) => {
   
@@ -111,7 +114,7 @@ export class ScanReportsPage implements OnInit {
             let fecha = element.detalle.inv_fecha.split("T")
             element.detalle.inv_fecha = fecha[0];
           }
-          element.detalle.resultado = element.resultado;
+          element.detalle.resultado = element.resultado ==""? "Ok" : element.resultado ;
           this.detailSuccess.push(element.detalle);
         });
       this.totalScansSuccess +=  obj.total;
@@ -121,6 +124,7 @@ export class ScanReportsPage implements OnInit {
     }else{
       this.filterError = true;
     }
+    // console.log(this.detailSuccess);
   }
 
     // POPUPS para alertas
@@ -235,6 +239,9 @@ export class ScanReportsPage implements OnInit {
   }
 
   async syncTags(){
+    console.log( this.allScansByTag);
+    console.log( this.allScansByTag[0]);
+
     this.httpC.post(this.actualURI, this.allScansByTag[0])
     .pipe(
       finalize(() => {
@@ -243,6 +250,7 @@ export class ScanReportsPage implements OnInit {
       })
     )
     .subscribe( res => {
+      console.log(res);
       this.localStorageService.replaceTag(this.storageObj, this.allScansByTag, res);
     },
     (error: HttpErrorResponse) => {

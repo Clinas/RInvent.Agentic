@@ -149,21 +149,32 @@ export class LocalStorageService {
     let today: any;
     let todayTimestamp: any;
     if(obj.length == 0) return [];
+
+    // TODO: setear hora y miinutos para que traiga bien (asi filtra k, pero cuando sincroniza si es de un offline lo sigue marcando rojo
+    // si es un producto que no deberia sicnronizarse, esta bien?)
+    
+    console.log(dateP);
     if(dateP != ""){
       today = new Date(parseInt(dateP));
       // today.setHours(0, 0, 0, 0);
+      today.setSeconds(0);
+      today.setMilliseconds(0);
       todayTimestamp = today.getTime();
     }else{
       today = new Date();
+      today.setSeconds(0);
+      today.setMilliseconds(0);
       // today.setHours(0, 0, 0, 0);
       todayTimestamp = today.getTime();
     }
 
     // Iterar sobre cada elemento del objeto principal
     for (let item of obj) {
-      // console.log(item);
+      // console.log(item.tag);
       let tagDate = new Date(parseInt(item.tag));
       // tagDate.setHours(0, 0, 0, 0);
+      tagDate.setSeconds(0);
+      tagDate.setMilliseconds(0);
       let tagTimestamp = tagDate.getTime();
       if( todayTimestamp == tagTimestamp){
 
@@ -254,6 +265,28 @@ export class LocalStorageService {
       }
     });
 
+    // Saco duplicados
+    dates = dates.filter((item: { tag: any; process_date: any; }, index: any, self: any[]) =>
+      index === self.findIndex((t: {process_date: any; }) => (
+        t.process_date === item.process_date
+      ))  
+    );
+    return dates.slice().reverse();
+  }
+
+  getObjectTagAndDateTimeByDetalleProcesado(object: any, status: boolean){
+    let datos = localStorage.getItem(object) || "[]";
+    let obj = datos ? JSON.parse(datos) : [];
+    const pendant = obj.filter((objeto: { detalles: any[]; }) => objeto.detalles.some(detalle => detalle.procesado === status));
+    let dates = pendant.map((elemento: any) => {
+      // let fechaDividida = elemento.process_date.split('T');
+      let fechaDividida = elemento.process_date.replace("T", " ")
+      return {
+        tag: elemento.tag,
+        process_date: fechaDividida
+      }
+    });
+    
     // Saco duplicados
     dates = dates.filter((item: { tag: any; process_date: any; }, index: any, self: any[]) =>
       index === self.findIndex((t: {process_date: any; }) => (

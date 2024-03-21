@@ -101,6 +101,11 @@ export class AsignacionMarcaPage implements OnInit {
  
     // Para poner el foco en el campo de busqueda al iniciar la app y termina de iniciallizar, no es lo mismo que el ngOnInit()
    async ionViewDidEnter() {
+
+    // LIMPIAR OBJETO
+    // this.localStorageService.clearObjectData(this.storageObj);
+    ////
+
     // this.listadoCamaras = await this.camarasService.getCamaras();
     this.actualProcess = localStorage.getItem("actualProcess") || "";
     this.actualProcessTag = localStorage.getItem("actualProcessTag") || "";
@@ -133,11 +138,6 @@ export class AsignacionMarcaPage implements OnInit {
         this.refreshModel();
       }, 250)
     }
-
-    // TEST-SACAR
-    // this.localStorageService.clearObjectData(this.storageObj);
-    ////
-
 
     // alert(this.errorsToday);
     // alert(JSON.stringify(this.listadoCamaras));
