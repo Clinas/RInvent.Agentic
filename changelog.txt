@@ -3,6 +3,8 @@ reinvent-v1.0Beta (15-03-2024)
 - Login con token
 - Manejo de sesion
 - Servicios para manejo de componentes y HTTP
+- Filtro en sincronizacion para mostrar solo pendientes o pendientes+procesados
+- Boton en sincronizacion para eliminar productos sincronizados
 
 reinvent-v02 (21-11-2023)
 - Cambios en Front End

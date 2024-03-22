@@ -37,6 +37,7 @@ export class ScanReportsPage implements OnInit {
   allScansByTag: any;
   actualProcess: any;
   actualURI: any;
+  onlyPendants: boolean = true;
 
   constructor(
     private router: Router,
@@ -67,7 +68,11 @@ export class ScanReportsPage implements OnInit {
 
   ionViewWillEnter(){
     this.storageObj = this.activatedRoute.snapshot.paramMap.get('storageObj') || "";
+
+    // Este metodo trae TODAS las sicronizaciones
     // this.datesAndTags = this.localStorageService.getObjectTagAndDateTime(this.storageObj);
+
+    // Este metodo trae SOLAMENTE fechas que tengan sincronizaciones fallidas
     this.datesAndTags = this.localStorageService.getObjectTagAndDateTimeByDetalleProcesado(this.storageObj, false);
   }
 
@@ -81,8 +86,26 @@ export class ScanReportsPage implements OnInit {
     this.totalScansError = 0;
     this.totalScansSuccess = 0;
     this.filterError = true;
+    this.onlyPendants = true;
    this. checkSyncStatus();
    this.refreshModel();
+  }
+
+  setDatesList(){
+    if(this.onlyPendants){
+
+      // Este metodo trae SOLAMENTE fechas que tengan sincronizaciones fallidas
+      this.datesAndTags = this.localStorageService.getObjectTagAndDateTimeByDetalleProcesado(this.storageObj, false);
+    }else{
+          
+      // Este metodo trae TODAS las sicronizaciones
+      this.datesAndTags = this.localStorageService.getObjectTagAndDateTime(this.storageObj);
+    }
+    this.refreshModel();
+  }
+
+  confirmDeleteSynced(){
+    this.presentAlertConfirmDelete();
   }
 
   generateSuccessErrorBadges(){
@@ -129,15 +152,6 @@ export class ScanReportsPage implements OnInit {
 
     // POPUPS para alertas
   // TODO: analizar si paso TODOS los popups a una componente de angular
-  async presentAlertTest() {
-    const alert = await this.alertController.create({
-      message: 'TEST.',
-      cssClass​:'alertSuccess',
-      backdropDismiss: false,
-      buttons: ['OK'],
-    });
-    await alert.present();
-  }
 
   async presentGenericAlert(msg: string='') {
     const alert = await this.alertController.create({
@@ -181,6 +195,34 @@ export class ScanReportsPage implements OnInit {
               this.actualURI = Uris.URI_MASIVO_MARCA;
               this.syncTagsPut();
             }
+          }
+        }
+      ]
+    });
+    await alert.present();
+  }
+
+  async presentAlertConfirmDelete() {
+    const alert = await this.alertController.create({
+      message: 'Se eliminara los escaneos procesados, continuar?',
+      cssClass​:'alertDanger',
+      backdropDismiss: true,
+      buttons: [
+        {
+          text: 'Cancelar',
+          role: 'cancel',
+          cssClass: 'secondary',
+          handler: () => {
+          }
+        },
+        {
+          text: 'Aceptar',
+          handler: () => {
+            this.localStorageService.clearObjectByProcessStatus(this.storageObj, true);
+            this.detailError = [];
+            this.detailSuccess = [];
+            this.onlyPendants = true;
+            this.setDatesList();
           }
         }
       ]

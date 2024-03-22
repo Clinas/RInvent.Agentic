@@ -31,6 +31,13 @@
 
   <ion-card>
     <ion-card-content>
+      <ion-row size="12">
+        <ion-col size ="12" class="ion-text-end">
+          <ion-checkbox [(ngModel)]="onlyPendants"  (ionChange)="setDatesList()" labelPlacement="start" color="danger">
+            <ion-text color="danger">Sólo pendientes</ion-text>
+          </ion-checkbox>
+        </ion-col>
+      </ion-row>
       <ion-item>
         <ion-label class="custom-label-select-tags">Fecha Proceso:</ion-label>
         <ion-select [(ngModel)]="selectedDateAndTag" (ionChange)="getScansByDate()" class="custom-select-tags">
@@ -42,6 +49,7 @@
       
       <!-- INVENTARIO / CAMBIO DE CAMARA  -->
       <ion-grid *ngIf="actualProcess == 'inventario' || actualProcess == 'cambio-camara'">
+
         <ion-row size="12">
           <ion-col size="5">
            FECHA INV.
@@ -163,6 +171,11 @@
   id="syncButton" disabled="{{syncDisabled || offlineMode }}">
     <ion-icon slot="start" name="sync-circle"> </ion-icon>
     Sincronizar
+  </ion-button>
+  <ion-button (click)="confirmDeleteSynced()" expand="block" class="ion-margin" color="danger" 
+  id="delButton" disabled="{{ !detailSuccess || detailSuccess.length <= 0 || onlyPendants}}">
+    <ion-icon slot="start" name="trash"></ion-icon>
+    Limpiar Procesados
   </ion-button>
     <ion-button (click)="goToOrigin()" expand="block" class="ion-margin" color="light" 
 id="backButton">

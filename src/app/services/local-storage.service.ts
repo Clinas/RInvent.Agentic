@@ -53,9 +53,10 @@ export class LocalStorageService {
   }
 
   // Fltro el objeto por atributo del objeto, no del detalle
-  filterObjectDataByAttr(object: string, key: string, value: string){
+  filterObjectDataByAttr(object: string, key: string, value: any){
     let datos =localStorage.getItem(object) || "[]";
     let obj = datos ? JSON.parse(datos) : [];
+    console.log(obj);
     if(obj.length == 0) return [];
     return obj.filter((item: { [x: string]: string; }) => item[key] == value);
   }
@@ -272,6 +273,13 @@ export class LocalStorageService {
       ))  
     );
     return dates.slice().reverse();
+  }
+
+  clearObjectByProcessStatus(object: any, status: boolean){
+    let datos = localStorage.getItem(object) || "[]";
+    let obj = datos ? JSON.parse(datos) : [];
+    let cleanObject = obj.filter((objeto: { detalles: any[]; }) => objeto.detalles.some(detalle => detalle.procesado === !status));
+    localStorage.setItem(object, JSON.stringify(cleanObject));
   }
 
   getObjectTagAndDateTimeByDetalleProcesado(object: any, status: boolean){
