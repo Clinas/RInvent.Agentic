@@ -101,9 +101,21 @@ export class CambioCamaraPage implements OnInit {
         // LIMPIAR OBJETO
         // this.localStorageService.clearObjectData(this.storageObj);
         ////
-    
 
+    this.selectedCId = -1;
     this.listadoCamaras = await this.camarasService.getCamaras();
+
+    // Si no tengo internet el get camarasa sale por el try/catch y devuelve undefined, no es lo mismo que ponerse offline
+    // el servicio http se emcarga de setear el modo offline pero las camaras las tengo que obtener igualmente por fuera
+    // del servicio de camaras
+    if( this.listadoCamaras == undefined){
+      console.log("Sin internet, obtengo camaras del loal storage");
+      this.localStorageCamaras = localStorage.getItem('localStorageCamaras');
+      let localStorageCamaras = JSON.parse(this.localStorageCamaras);
+      this.listadoCamaras = this.camarasService.generateCamarasList(localStorageCamaras);
+    }
+
+
     this.actualProcess = localStorage.getItem("actualProcess") || "";
     this.actualProcessTag = localStorage.getItem("actualProcessTag") || "";
     this.actualProcessDateTime = localStorage.getItem("actualProcessDateTime") || "";

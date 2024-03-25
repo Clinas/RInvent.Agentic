@@ -143,20 +143,21 @@ export class HttpClientService {
   }
 
   manageError(error: any){
+
     if (error.name === 'TimeoutError') {
       this.storage.set('offlineMode',true);
     }
-    if (error.status === 401) { // UNAUTHORIZED
 
-      // Sesion expirada
+    if(error.status === 0){ // ERR_ADDRESS_UNREACHABLE
+      this.storage.set('offlineMode',true);
+    }
+    else if (error.status === 401) { // UNAUTHORIZED / SESION EXPIRADA
       alert("Sesion expirada");
       this.router.navigate(['/login/']);
-      // this.router.navigate(['/landing/'+"expired"]);
     }
     else if(error.status === 400){ // BAD REQUEST
     }
     else if(error.status === 404){ // NOT FOUND
-
       // Aca podemos manejar el tema offline
       // Ver en que casos mando el codigo al listado
       console.log("NOT FOUND: mandar el codigo a listado para sincronizar????????");
