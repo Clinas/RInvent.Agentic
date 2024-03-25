@@ -15,6 +15,9 @@ import { InventarioService } from '@app/services/inventario.service';
 import { LocalStorageService } from '@app/services/local-storage.service';
 import { UtilesService } from '@app/services/utiles.service';
 
+import { DebugService } from '../services/debug.service'; 
+import { Mensajes } from '../utils/mensajes';
+
 declare var navigator: any;
 
 @Component({
@@ -77,7 +80,7 @@ export class InventarioPage implements OnInit {
     private localStorageService: LocalStorageService,
     private utilesService: UtilesService,
     private activatedRoute: ActivatedRoute,
-
+    private debugService: DebugService
     ) {}
 
     async ngOnInit() {
@@ -235,6 +238,7 @@ export class InventarioPage implements OnInit {
       return;
     }
 
+    try {
     this.httpC.get(Uris.URI_ESCANEOS, this.scannedResult)
     .pipe(
       finalize(() => {
@@ -250,6 +254,8 @@ export class InventarioPage implements OnInit {
       })
     )
     .subscribe( res => {
+      this.debugService.ifDebugMode(Mensajes.DEBUG_GET_EXITOSO+"escaneos: "+JSON.stringify(res), "INFO");
+
     this.resolvingScan = false;
     if(res.pro_numero != ""){
         this.codeInfo = res;
@@ -287,6 +293,7 @@ export class InventarioPage implements OnInit {
       }
     },
     (error: HttpErrorResponse) => {
+    this.debugService.ifDebugMode(Mensajes.DEBUG_HTTP_ERROR+"escaneos: "+JSON.stringify(error));
 
     this.resolvingScan = false;
     this.scannedResult = this.codeText;
@@ -299,6 +306,9 @@ export class InventarioPage implements OnInit {
         }
       },250);
     });
+  } catch (error) {
+    this.debugService.ifDebugMode(Mensajes.DEBUG_API_ERROR+"escaneos: "+JSON.stringify(error));
+  }
   }
 
   insertarInventario(){
@@ -313,6 +323,7 @@ export class InventarioPage implements OnInit {
         "pro_kilos": this.scannedProKilos
       }
     };
+    try{
     this.httpC.post(Uris.URI_INVENTARIO, postData)
     .pipe(
       finalize(() => {
@@ -320,6 +331,8 @@ export class InventarioPage implements OnInit {
       })
     )
     .subscribe( res => {
+      this.debugService.ifDebugMode(Mensajes.DEBUG_POST_EXITOSO+"inventario: "+JSON.stringify(res), "INFO");
+
       this.scannedArtResult = "";
       if(res.ok === false){
       this.scannedArtResult = res.alertas[0];
@@ -329,11 +342,16 @@ export class InventarioPage implements OnInit {
       // TODO:manejo de respuestas (ok, error), en producto duplicados en postman veo bien la respuesta, aca el post no devuelve nada
     },
     (error: HttpErrorResponse) => {
+    this.debugService.ifDebugMode(Mensajes.DEBUG_HTTP_ERROR+"inventario: "+JSON.stringify(error));
+
       this.resolvingScan = false;
       this.scannedResult = this.codeText;
       this.codeInfo.art_denom = "Error al insertar el producto";
       this.refreshModel();
     });
+  } catch (error) {
+    this.debugService.ifDebugMode(Mensajes.DEBUG_API_ERROR+"invemtario: "+JSON.stringify(error));
+  }
 
     // Foco sobre el input para pode volver a escanear con el lector
     if(this.lectorMode) this.scanManualSearch.setFocus();

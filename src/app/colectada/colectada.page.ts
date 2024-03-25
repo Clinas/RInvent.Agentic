@@ -14,6 +14,8 @@ import { CamarasService } from '@app/services/camaras.service';
 import { InventarioService } from '@app/services/inventario.service';
 import { LocalStorageService } from '@app/services/local-storage.service';
 import { UtilesService } from '@app/services/utiles.service';
+import { DebugService } from '../services/debug.service'; 
+import { Mensajes } from '../utils/mensajes';
 
 declare var navigator: any;
 @Component({
@@ -87,7 +89,7 @@ export class ColectadaPage implements OnInit {
     private localStorageService: LocalStorageService,
     private utilesService: UtilesService,
     private activatedRoute: ActivatedRoute,
-
+    private debugService: DebugService
     ) {}
 
     async ngOnInit() {
@@ -246,6 +248,7 @@ export class ColectadaPage implements OnInit {
     return;
   }
 
+  try{
   this.httpC.get(Uris.URI_ESCANEOS, this.scannedResult)
   .pipe(
     finalize(() => {
@@ -261,8 +264,10 @@ export class ColectadaPage implements OnInit {
     })
   )
   .subscribe( res => {
+    this.debugService.ifDebugMode(Mensajes.DEBUG_GET_EXITOSO+"escaneos: "+JSON.stringify(res), "INFO");
+
     // console.log(JSON.stringify(res));
-  this.resolvingScan = false;
+    this.resolvingScan = false;
 
   if(res.pro_numero != ""){
       this.codeInfo = res;
@@ -297,7 +302,7 @@ export class ColectadaPage implements OnInit {
     }
   },
   (error: HttpErrorResponse) => {
-
+  this.debugService.ifDebugMode(Mensajes.DEBUG_HTTP_ERROR+"escaneos: "+JSON.stringify(error));
   this.resolvingScan = false;
   this.scannedResult = this.codeText;
   this.codeInfo.art_denom = "El producto no fue encontrado";
@@ -309,12 +314,16 @@ export class ColectadaPage implements OnInit {
       }
     },250);
   });
+  } catch (error) {
+    this.debugService.ifDebugMode(Mensajes.DEBUG_API_ERROR+"escaneos: "+JSON.stringify(error));
+  }
 }
 
 insertarPedido(){
   this.resolvingScan = true;
   let response: any;
   this.pedidoInProcess =this.localStorageService.getPedidoById(this.storageObj, this.pedido);
+  try{
   this.httpC.post(Uris.URI_PEDIDO, this.pedidoInProcess)
   .pipe(
     finalize(() => {
@@ -328,6 +337,8 @@ insertarPedido(){
     })  
   )
   .subscribe( res => {
+    this.debugService.ifDebugMode(Mensajes.DEBUG_POST_EXITOSO+"pedido: "+JSON.stringify(res), "INFO");
+
     response = res;
 
     // BUsco el mensaje del ultimo insertado para mostrar en la tarjeta de escaneos
@@ -335,11 +346,16 @@ insertarPedido(){
     this.resolvingScan = false;
   },
   (error: HttpErrorResponse) => {
+    this.debugService.ifDebugMode(Mensajes.DEBUG_HTTP_ERROR+"pedido: "+JSON.stringify(error));
+
     this.resolvingScan = false;
     this.scannedResult = this.codeText;
     this.codeInfo.art_denom = "Error al agregar el producto al pedido";
     this.refreshModel();
   });
+  } catch (error) {
+    this.debugService.ifDebugMode(Mensajes.DEBUG_API_ERROR+"pedidos: "+JSON.stringify(error));
+  }
 
   // Foco sobre el input para pode volver a escanear con el lector
   if(this.lectorMode) this.scanManualSearch.setFocus();
