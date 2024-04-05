@@ -64,6 +64,7 @@ export class LoginPage implements OnInit {
     this.platform.ready().then(() => {
       this.getAppName();
     });
+
   }
 
   getAppName() {

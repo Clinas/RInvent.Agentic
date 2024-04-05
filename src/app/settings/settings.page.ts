@@ -32,10 +32,10 @@ export class SettingsPage implements OnInit {
   ngOnInit() {
     this.getSettings();
     this.operator = JSON.parse(localStorage.getItem('operator') || "");
-
   }
 
   ionViewDidEnter(){
+    // alert(JSON.stringify(this.operator));
   }
   
   // POPUPS para alertas
@@ -126,12 +126,11 @@ export class SettingsPage implements OnInit {
   }
 
   async saveSettings(){
-    // console.log("SAVING SETTINGS");
     try {
 
       // USO  "PLATFORM"
       localStorage.setItem('urlAPI',this.urlAPI.trim()); 
-
+ 
        // USO "STORAGE"
       this.storage.create();
       this.storage.set('useWifi',this.useWifi);

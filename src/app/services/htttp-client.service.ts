@@ -21,9 +21,7 @@ export class HttpClientService {
 
     ) {
       this.reqTimeout = 5000; // Ajustarlo a un tiempo acorde
-      this.baseUrl =  "https://" + localStorage.getItem('urlAPI') + "/api";
-
-      // alert(this.baseUrl);
+      // this.baseUrl =  "https://" + localStorage.getItem('urlAPI') + "/api";
     }
 
     ngOnInit() {
@@ -38,6 +36,7 @@ export class HttpClientService {
 
   // GET CON JWS
   get(endpoint: string, params: any = ""): Observable<any> {
+    this.baseUrl =  "https://" + localStorage.getItem('urlAPI') + "/api";
     this.operator = JSON.parse(localStorage.getItem('operator') || "");
     let headers = new HttpHeaders({});
         headers = new HttpHeaders({
@@ -46,7 +45,6 @@ export class HttpClientService {
           'ri-app-version':  Versiones.VERSION_CORTA,
           'ri-id-instancia': localStorage.getItem('deviceId') || ""
         });
-
 
         let url = `${this.baseUrl}/${endpoint}`;
 
@@ -81,6 +79,7 @@ export class HttpClientService {
   }
 
   postLogin(endpoint: string, data: any): Observable<any> {
+    this.baseUrl =  "https://" + localStorage.getItem('urlAPI') + "/api";
     const headers = new HttpHeaders({
       'accept': '*/*',
       'ri-app-version':  Versiones.VERSION_CORTA,
@@ -93,6 +92,7 @@ export class HttpClientService {
   // POST CON JWS
   // post(endpoint: string, data: any, component = ""): Observable<any> {
     post(endpoint: string, data: any): Observable<any> {
+    this.baseUrl =  "https://" + localStorage.getItem('urlAPI') + "/api";
     this.operator = JSON.parse(localStorage.getItem('operator') || "");
     let headers = new HttpHeaders({});
         headers = new HttpHeaders({
@@ -116,6 +116,7 @@ export class HttpClientService {
   
    // PUT CON JWS
   put(endpoint: string, data: any, component = "", useNgrok = false): Observable<any> {
+    this.baseUrl =  "https://" + localStorage.getItem('urlAPI') + "/api";
     this.operator = JSON.parse(localStorage.getItem('operator') || "");
     let headers = new HttpHeaders({});
         // 'Authorization': "Bearer "+operator.token,

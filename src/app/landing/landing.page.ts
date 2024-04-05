@@ -27,7 +27,9 @@ export class LandingPage implements OnInit {
 
   async ngOnInit() {
     this.operator = JSON.parse(localStorage.getItem('operator') || "");
-    if(this.operator.token === false) this.goToLogin();
+    if(this.operator.token === false) {
+      this.goToLogin();
+    }
 
     // Inicializo el storage
     await this.storage.create();
