@@ -15,6 +15,9 @@ import { CambioCamaraService } from '@app/services/cambio-camara.service';
 import { LocalStorageService } from '@app/services/local-storage.service';
 import { UtilesService } from '@app/services/utiles.service';
 
+import { DebugService } from '../services/debug.service'; 
+import { Mensajes } from '../utils/mensajes';
+
 @Component({
   selector: 'app-cambio-camara',
   templateUrl: './cambio-camara.page.html',
@@ -74,6 +77,8 @@ export class CambioCamaraPage implements OnInit {
     private localStorageService: LocalStorageService,
     private utilesService: UtilesService,
     private activatedRoute: ActivatedRoute,
+    private debugService: DebugService
+
 
     ) {}
 
@@ -258,7 +263,7 @@ export class CambioCamaraPage implements OnInit {
       // TODO: mostrar info del codigo que agregue offline (en amarillo?)
       return;
     }
-
+    try{
     this.httpC.get(Uris.URI_ESCANEOS, this.scannedResult)
     .pipe(
       finalize(() => {
@@ -274,6 +279,8 @@ export class CambioCamaraPage implements OnInit {
       })
     )
     .subscribe( res => {
+      this.debugService.ifDebugMode(Mensajes.DEBUG_GET_EXITOSO+"escaneos: "+JSON.stringify(res), "INFO");
+
     this.resolvingScan = false;
     if(res.pro_numero != ""){
 
@@ -317,6 +324,8 @@ export class CambioCamaraPage implements OnInit {
 
     },
     (error: HttpErrorResponse) => {
+    this.debugService.ifDebugMode(Mensajes.DEBUG_HTTP_ERROR+"escaneos: "+JSON.stringify(error));
+
     this.resolvingScan = false;
     // alert("ERROR GET");
     // alert(JSON.stringify(error));
@@ -349,6 +358,9 @@ export class CambioCamaraPage implements OnInit {
 
       // this.inventarioService.addStorageData(this.actualProcessTag,this.actualProcessDateTime,inventarioData);
     });
+    } catch (error) {
+      this.debugService.ifDebugMode(Mensajes.DEBUG_API_ERROR+"escaneos: "+JSON.stringify(error));
+    }
   }
 
   cambioCamara(){
@@ -365,6 +377,7 @@ export class CambioCamaraPage implements OnInit {
       }
     };
 
+    try{
     // console.log(JSON.stringify(postData));
     this.httpC.put(Uris.URI_CAMBIO_CAMARA, postData)
     .pipe(
@@ -375,6 +388,8 @@ export class CambioCamaraPage implements OnInit {
       })
     )
     .subscribe( res => {
+      this.debugService.ifDebugMode(Mensajes.DEBUG_PUT_EXITOSO+"camara: "+JSON.stringify(res), "INFO");
+
       if(res.ok === false){
         // console.log(res.alertas[0]);
       // this.codeInfo.art_denom += "( "+ res.alertas[0] +" )";
@@ -384,12 +399,17 @@ export class CambioCamaraPage implements OnInit {
       this.resolvingScan = false;
     },
     (error: HttpErrorResponse) => {
+    this.debugService.ifDebugMode(Mensajes.DEBUG_HTTP_ERROR+"camara: "+JSON.stringify(error));
+
       this.resolvingScan = false;
       this.scannedArtResult = error.error;
       // this.scannedResult = this.codeText;
       // this.codeInfo.art_denom = "";
       // this.refreshModel();
     });
+  } catch (error) {
+    this.debugService.ifDebugMode(Mensajes.DEBUG_API_ERROR+"camara: "+JSON.stringify(error));
+  }
 
 }
 

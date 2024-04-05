@@ -10,6 +10,8 @@ import { Uris } from '../utils/uris-app';
 import { Platform } from '@ionic/angular';
 import { AlertService } from '../services/alert.service';
 import { LoginService } from '@app/services/login.service';
+import { Mensajes } from '../utils/mensajes';
+
 
 // Servicios para verificar conexiones a internet
 // Pegando a la API
@@ -197,6 +199,8 @@ export class LoginPage implements OnInit {
         })
       )
       .subscribe(res => {
+          this.debugService.ifDebugMode(Mensajes.DEBUG_GET_EXITOSO+"login: "+JSON.stringify(res), "INFO");
+
         this.resetOperator();
         // if(res.ope_codigo){
           // this.alertService.vibrateSuccess();
@@ -259,7 +263,7 @@ export class LoginPage implements OnInit {
           // this.alertService.vibrateError();
           this.resetLogin();
           this.resolvingReq = false;
-          // this.debugService.ifDebugMode(Mensajes.DEBUG_HTTP_ERROR+"login: "+JSON.stringify(error));
+          this.debugService.ifDebugMode(Mensajes.DEBUG_HTTP_ERROR+"login: "+JSON.stringify(error));
           this.errorScans = true;
           if(error.status != 401){
             this.errorMsg = "Ocurrió un error al intentar conectarse a la API, verifique que la configuración sea correcta.";
@@ -272,7 +276,7 @@ export class LoginPage implements OnInit {
       this.resetLogin();
       // alert(error);
       this.resolvingReq = false;
-      // this.debugService.ifDebugMode(Mensajes.DEBUG_API_ERROR+"login: "+JSON.stringify(error));
+      this.debugService.ifDebugMode(Mensajes.DEBUG_API_ERROR+"login: "+JSON.stringify(error));
       this.errorScans = true;
       this.errorMsg = "Ha ocurrio un error al procesar la solicitud.";
 
