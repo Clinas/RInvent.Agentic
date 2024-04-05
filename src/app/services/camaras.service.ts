@@ -31,7 +31,7 @@ export class CamarasService {
       localStorage.setItem('localStorageCamaras', JSON.stringify(res));
       return this.generateCamarasList(res);
     } catch (error: any) {
-      alert("Intentando obtener camaras, por favor asegurese de conectarse al menos una vez a iternet para almacenar datos localmente.");
+      alert("Error al Intentando obtener camaras, por favor asegurese de conectarse al menos una vez a internet para almacenar datos localmente.");
     }
   }
 
