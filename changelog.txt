@@ -1,3 +1,9 @@
+reinvent-v1.1Beta (05-04-2024)
+- Modo debug
+- Informacion completa en listado de sincronizados/pendientes y boton para eliminar sincronizados
+- Fix refresco URL API, ya no es necesario reiniciar la aplicacion cada vez que cambiamos la URL en los settings
+- Fix en obtencion de camaras en modo OFFLINE la primera vez que intenta hacer el GET
+
 reinvent-v1.0Beta (15-03-2024)
 - Modulos de Inventario, Marca, Cambio de camara y Colectada para Sudeste.
 - Login con token
