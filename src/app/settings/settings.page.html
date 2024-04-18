@@ -1,29 +1,12 @@
-<!-- <ion-header>
-  <ion-toolbar>
-    <ion-title class="titleSettings">Ajustes</ion-title>
-  </ion-toolbar>
-</ion-header> -->
   
-  <ion-content [fullscreen]="true">
+  <ion-content [fullscreen]="true" color="light">
 
-    <!-- <ion-item>
-      <ion-icon slot="start" name="document-lock"></ion-icon>
-      <ion-checkbox justify="start" [(ngModel)]="useHTTPS" >HTTPS</ion-checkbox>
-      </ion-item> -->
     <ion-item>
       <ion-icon slot="start" name="link"></ion-icon>
       <ion-input placeholder="URL Recursos API" [(ngModel)]="urlAPI"  value="{{urlAPI}}" style="--placeholder-color: red"
        [disabled]="operator.token !== false"></ion-input>
       </ion-item>
-    <!-- <ion-item>
-      <ion-icon slot="start" name="wifi"> </ion-icon>
-      <ion-checkbox justify="start" [(ngModel)]="useWifi" checked="{{useWifi}}" disabled>Habilitar WIFI</ion-checkbox>
-      </ion-item>
 
-    <ion-item>
-      <ion-icon slot="start" name="globe"> </ion-icon>
-      <ion-checkbox justify="start" [(ngModel)]="useMobile" disabled>Habilitar Red Móvil</ion-checkbox>
-      </ion-item> -->
 
       <ion-item>
         <ion-icon slot="start" name="add"> </ion-icon>
@@ -39,15 +22,7 @@
         <ion-icon name="bug-outline"></ion-icon>
         <ion-checkbox justify="start" [(ngModel)]="debugMode" >Debug</ion-checkbox>
       </ion-item>
-      <!-- <ion-item>
-        <ion-icon slot="start" name="car"> </ion-icon>
-        <ion-checkbox justify="start" [(ngModel)]="colectoraMode" disabled>Modo Colectora</ion-checkbox>
-      </ion-item>
 
-      <ion-item>
-        <ion-icon slot="start" name="timer"> </ion-icon>
-        <ion-input placeholder="Retraso Escaneo (Segs)" [(ngModel)]="scannerDelay"  value="{{scannerDelay}}" style="--placeholder-color: red" readonly></ion-input>
-      </ion-item> -->
 
       <ion-card  color="danger">
         <ion-card-content>

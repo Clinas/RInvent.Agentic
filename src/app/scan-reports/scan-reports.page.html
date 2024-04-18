@@ -1,4 +1,4 @@
-<ion-header [translucent]="true">
+<ion-header [translucent]="true" color="dark">
   <!-- <ion-toolbar>
     <ion-title>Códigos Escaneados</ion-title>
   </ion-toolbar> -->
@@ -25,7 +25,7 @@
   </ion-card>
 </ion-header>
 
-<ion-content [fullscreen]="false">
+<ion-content [fullscreen]="false" color="light">
 
 
 
@@ -39,7 +39,7 @@
         </ion-col>
       </ion-row>
       <ion-item>
-        <ion-label class="custom-label-select-tags">Fecha Proceso:</ion-label>
+        <ion-label class="custom-label-select-tags">Fecha Lote:</ion-label>
         <ion-select [(ngModel)]="selectedDateAndTag" (ionChange)="getScansByDate()" class="custom-select-tags">
           <ion-select-option *ngFor="let item of datesAndTags" [value]="item.tag">
               {{ item.process_date }}

@@ -30,11 +30,11 @@ export class SettingsPage implements OnInit {
   }
 
   ngOnInit() {
-    this.getSettings();
     this.operator = JSON.parse(localStorage.getItem('operator') || "");
   }
 
   ionViewDidEnter(){
+    this.getSettings();
     // alert(JSON.stringify(this.operator));
   }
   
@@ -112,8 +112,8 @@ export class SettingsPage implements OnInit {
 
      // USO "STORAGE"
       this.storage.create();
-      this.useWifi = await this.storage.get('useWifi');  
-      this.useMobile = await this.storage.get('useMobile');
+      // this.useWifi = await this.storage.get('useWifi');  
+      // this.useMobile = await this.storage.get('useMobile');
       this.lectorMode = await this.storage.get('lectorMode');
       this.offlineMode = await this.storage.get('offlineMode');
       this.debugMode = await this.storage.get('debugMode');

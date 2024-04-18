@@ -11,6 +11,8 @@ import { Platform } from '@ionic/angular';
 import { AlertService } from '../services/alert.service';
 import { LoginService } from '@app/services/login.service';
 import { Mensajes } from '../utils/mensajes';
+import { AlertController } from '@ionic/angular';
+
 
 
 // Servicios para verificar conexiones a internet
@@ -52,7 +54,8 @@ export class LoginPage implements OnInit {
     private platform: Platform,
     private alertService: AlertService,
     private loginService: LoginService,
-    private activatedRoute: ActivatedRoute
+    private activatedRoute: ActivatedRoute,
+    private alertController: AlertController
   ) { }
 
   ngOnInit() {
@@ -64,8 +67,25 @@ export class LoginPage implements OnInit {
     this.platform.ready().then(() => {
       this.getAppName();
     });
-
   }
+
+  async presentAlertNoConnectionMethod() {
+    const alert = await this.alertController.create({
+      header: 'Atención',
+      message: 'No se ha definido una URL válida para el acceso a datos',
+      cssClass​:'alertDanger',
+      backdropDismiss: false,
+      buttons: [{
+        text: 'OK',
+        handler: () => {
+          this.goToSettings();
+        }
+
+      }],
+    });
+    await alert.present();
+  }
+
 
   getAppName() {
     if (this.platform.is('android')) {
@@ -116,6 +136,10 @@ export class LoginPage implements OnInit {
     // if(!await this.storage.get('localNet')){
     //   this.verificarConexionLocal();
     // }
+
+    if(!localStorage.getItem('urlAPI') || localStorage.getItem('urlAPI') == ""){
+      this.presentAlertNoConnectionMethod();
+    } 
 
     this.refreshModel();
   }

@@ -1,3 +1,9 @@
+FIXES-reinvent-v1.1Beta (18-04-2024)
+Modificaciones
+- Encabezados y contenidos con estilos igules (dark para el header y light para el content)
+- Titulo del select de sincronizaciones, se cambia "Fecha proceso" por "Fecha lote" para hacerlo mas legible
+- Redireccion a configuracion cuando no esta definida la URL de la API
+
 reinvent-v1.1Beta (05-04-2024)
 - Modo debug
 - Informacion completa en listado de sincronizados/pendientes y boton para eliminar sincronizados

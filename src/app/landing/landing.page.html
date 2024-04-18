@@ -1,4 +1,4 @@
-<ion-header collapse="fade">
+<ion-header collapse="fade" color="dark">
 
   <ion-toolbar>
 
@@ -40,7 +40,7 @@
 </ion-menu>
 <ion-router-outlet id="menuContent"></ion-router-outlet>
 
-<ion-content>
+<ion-content color="light">
   <ion-grid>
     <ion-row class="ion-align-items-center ion-justify-content-center">
       <ion-col size="12">
@@ -53,7 +53,9 @@
       <ion-col size="12">
         <ion-button class="landing-button" class="landing-button" 
         [color]="operator.menuCambioCamara == true ? 'success' : 'danger'"  (click)="goToCambioCamara()" 
-        disabled = "{{!operator.menuCambioCamara}}">Cambio de  cámara</ion-button>
+        disabled = "{{!operator.menuCambioCamara}}">
+        Cambio de  cámara
+      </ion-button>
       </ion-col>
     </ion-row>
     <ion-row class="ion-align-items-center ion-justify-content-center">
