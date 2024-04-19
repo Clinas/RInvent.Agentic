@@ -15,6 +15,7 @@ import { InventarioService } from '@app/services/inventario.service';
 import { LocalStorageService } from '@app/services/local-storage.service';
 import { UtilesService } from '@app/services/utiles.service';
 import { ColectadaService } from '@app/services/colectada.service';
+import { LoadingController } from '@ionic/angular';
 
 @Component({
   selector: 'app-landing-colectada',
@@ -90,10 +91,9 @@ export class LandingColectadaPage implements OnInit {
     private utilesService: UtilesService,
     private activatedRoute: ActivatedRoute,
     private colectadaService: ColectadaService,
-    private alertController: AlertController
-
-
-    ) {}
+    private alertController: AlertController,
+    public loadingController: LoadingController
+  ) {}
 
     async ngOnInit() {
 
@@ -240,6 +240,11 @@ export class LandingColectadaPage implements OnInit {
 
   async getPedidos(){
 
+    const loading = await this.loadingController.create({
+      message: 'Cargando pedidos...' 
+    });
+    await loading.present();
+
     this.selectedPedido = "";
     // console.log(this.scanDateFrom+" - "+this.scanDateTo);
 
@@ -253,6 +258,7 @@ export class LandingColectadaPage implements OnInit {
       }
 
       this.qttyPedidos = this.listPedidos.length;
+      await loading.dismiss();
       return;
     }
 
@@ -262,6 +268,7 @@ export class LandingColectadaPage implements OnInit {
     this.httpC.get(Uris.URI_GET_PEDIDOS_BY_DATE, {'fechaDesde': this.scanDateFrom, 'fechaHasta': this.scanDateTo, 'colectada': true})
     .pipe(
       finalize(() => {
+        loading.dismiss();
       })
     )
     .subscribe( res => {
@@ -324,25 +331,39 @@ export class LandingColectadaPage implements OnInit {
     await this.popoverController.dismiss();
   }
 
-  clientFilterLocal(){
+  async clientFilterLocal(){
+    if(this.clientFilter == "") return;
+
+    const loading = await this.loadingController.create({
+      message: 'Cargando pedidos...' 
+    });
+    await loading.present();
+
     if(this.clientFilter != ""){
       const pedidosTmp = this.listPedidos.filter((detalle: any) => detalle.cue_denom.toUpperCase().includes(this.clientFilter.toUpperCase()));
       this.listPedidos = pedidosTmp;
       this.qttyPedidos = this.listPedidos.length;
-      // if(pedidosTmp.length > 0){
-      //     this.listPedidos = pedidosTmp
-      // }
-      // this.clientFilter = "";
     }else{
       this.listPedidos = this.localStorageService.getPedidosFromLocalStorage("colectadaObj", this.scanDateFrom, this.scanDateTo)
       this.qttyPedidos = this.listPedidos.length;
     }
+
+    loading.dismiss();
+
   }
 
-  clearFilterLocal(){
+  async clearFilterLocal(){
+    if(this.clientFilter == "") return;
+
+    const loading = await this.loadingController.create({
+      message: 'Cargando pedidos...' 
+    });
+    await loading.present();
     this.clientFilter = "";
     this.listPedidos = this.localStorageService.getPedidosFromLocalStorage("colectadaObj", this.scanDateFrom, this.scanDateTo)
     this.qttyPedidos = this.listPedidos.length;
+    loading.dismiss();
+
   }
 
 }

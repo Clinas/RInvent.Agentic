@@ -96,15 +96,15 @@
   </ion-card-content>
   </ion-card>
 
-  <ion-list id="listProcesos"  style="background-color: white;" *ngIf="listPedidos.length >0 ">
-    <ion-card *ngIf="listPedidos.length > 0" style="text-align: right;">
+  <ion-list id="listProcesos"  style="background-color: white;" *ngIf="listPedidos.length >=0 ">
+    <ion-card *ngIf="listPedidos.length >= 0" style="text-align: right;">
       <ion-card-content>
         <ion-row>
           <ion-col size="8" style="text-align: left;">
             <ion-text *ngIf="lastSearch != ''">Última búsqueda: </ion-text>{{ lastSearch }} 
           </ion-col>
           <ion-col size="4">
-            {{ qttyPedidos }} Pedido/s
+            <ion-text [attr.color]="qttyPedidos > 0 ? 'success' : 'danger'">{{ qttyPedidos }} Pedido/s</ion-text>
           </ion-col>
         </ion-row>
       </ion-card-content>
