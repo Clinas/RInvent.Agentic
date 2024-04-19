@@ -112,6 +112,12 @@ export class LandingColectadaPage implements OnInit {
     // Para poner el foco en el campo de busqueda al iniciar la app y termina de iniciallizar, no es lo mismo que el ngOnInit()
    async ionViewDidEnter() {
 
+    const loading = await this.loadingController.create({
+      message: 'Cargando pedidos...' 
+    });
+    await loading.present();
+
+
     this.listPedidos = [];
     this.selectedPedido = ""; 
     this.dateToDisabled = true;
@@ -194,6 +200,8 @@ export class LandingColectadaPage implements OnInit {
     }
 
     this.qttyPedidos = this.listPedidos.length;
+    loading.dismiss();
+
     this.refreshModel();
 
   }
