@@ -65,6 +65,8 @@ export class AsignacionMarcaPage implements OnInit {
   storageObj: string = "marcaObj";
   errorsToday: number = 0;
   marca: string = "";
+  friCodigo: number = 0;
+
 
   constructor(
     private httpC: HttpClientService,
@@ -87,6 +89,7 @@ export class AsignacionMarcaPage implements OnInit {
 
       // Inicializo el storage
       await this.storage.create();
+      this.friCodigo = await this.storage.get("selectedFrigorificoId") || -1;
     }
 
        // Acciones a tomar cuando cierro la app
@@ -271,7 +274,8 @@ export class AsignacionMarcaPage implements OnInit {
           "pro_kilos": 0,
           "pro_numero": 0,
           "pro_item": 0,
-          "pro_marca": this.marca
+          "pro_marca": this.marca,
+          "fri_codigo": this.friCodigo
         }
       };
 
@@ -337,7 +341,8 @@ export class AsignacionMarcaPage implements OnInit {
             "pro_kilos": this.scannedProKilos,
             "pro_numero": this.scannedProNumber,
             "pro_item": this.scannedProItem,
-            "pro_marca": this.marca
+            "pro_marca": this.marca,
+            "fri_codigo": this.friCodigo
           }
         };
         this.marcaService.addStorageData(this.actualProcessTag,this.actualProcessDateTime,inventarioData);
@@ -401,7 +406,8 @@ export class AsignacionMarcaPage implements OnInit {
         "inv_camara": this.selectedCId,
         "art_denom": this.scannedArtDenom,
         "pro_kilos": this.scannedProKilos,
-        "pro_marca": this.marca
+        "pro_marca": this.marca,
+        "fri_codigo": this.friCodigo
       }
     };
 

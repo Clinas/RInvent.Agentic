@@ -224,6 +224,11 @@
     font-family: Verdana, Geneva, Tahoma, sans-serif;
   }
 
+  .labelsOptionsFrigo {
+    font-size: 20px;
+    font-family: Verdana, Geneva, Tahoma, sans-serif;
+  }
+
   .scroll-content { overflow-y:visible; }
 
   .fontListadoScanner{
@@ -292,7 +297,7 @@ ion-button{
 
 .landing-button {
   width: 94vw; /* Establece el ancho al % del ancho de la ventana */
-  height: 18vh; /* Establece la altura al % de la altura de la ventana */
+  height: 16vh; /* Establece la altura al % de la altura de la ventana */
   font-size: 25px;
   --border-radius: 15px;
 }
@@ -404,6 +409,12 @@ ion-item[itemLogin]{
     display: inline-block;
     font-size: 350px;
     background-color:  var(--bgLogin);  
+  }
+
+  .titleFrigorifico{
+    color: red;
+    text-transform: uppercase;
+    font-weight: bold;
   }
 
 

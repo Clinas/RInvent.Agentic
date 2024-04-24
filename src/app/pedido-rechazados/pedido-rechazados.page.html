@@ -43,19 +43,19 @@
   </ion-card>
 
   <ion-card *ngFor="let pedido of detallePedido">
-    <ion-row class="rowProdPedido" *ngIf="pedido.valido == false && pedido.procesado == true">
+    <ion-row class="rowProdPedido" *ngIf="pedido.resultado != ''  && pedido.procesado == true">
       <ion-col size="3" class="pedidoDetalle">
-        {{ pedido.art_codigo? pedido.art_codigo : pedido.numeroScanner }}
+        {{ pedido.detalle.art_codigo? pedido.detalle.art_codigo : pedido.detalle.numeroScanner }}
       </ion-col>
       <ion-col size="7" class="pedidoDetalle">
-        {{ pedido.art_denom? pedido.art_denom : "S/D"}}
+        {{ pedido.detalle.art_denom? pedido.detalle.art_denom : "S/D"}}
       </ion-col>
       <ion-col size="2" class="pedidoDetalle">
-        {{ pedido.pro_kilos? pedido.pro_kilos : 0 }} Kg
+        {{ pedido.detalle.pro_kilos? pedido.detalle.pro_kilos : 0 }} Kg
       </ion-col>
     </ion-row>
-    <ion-row class="rowProdPedido" *ngIf="pedido.valido == false && pedido.procesado == true">
-      <ion-col  class="pedidoMensaje">{{ pedido.mensaje  }}</ion-col>
+    <ion-row class="rowProdPedido" *ngIf="pedido.resultado != '' && pedido.procesado == true">
+      <ion-col  class="pedidoMensaje">{{ pedido.resultado  }}</ion-col>
     </ion-row>
   </ion-card>
   

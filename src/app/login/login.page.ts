@@ -175,6 +175,11 @@ export class LoginPage implements OnInit {
   goToHome() {
     this.doLogin();
   }
+
+  goToLandingFrigorifico(){
+    this.router.navigate(['/landing-frigorifico/']);
+
+  }
     
 
   // PERMISOS MENUES
@@ -241,7 +246,8 @@ export class LoginPage implements OnInit {
               this.resetLogin();
               this.errorMsg = "El usuario no tiene procesos habilitados";
             } else {
-              this.router.navigate(['/landing']);
+              // this.router.navigate(['/landing']);
+              this.goToLandingFrigorifico();
             }
           }, 50);
         // }else{

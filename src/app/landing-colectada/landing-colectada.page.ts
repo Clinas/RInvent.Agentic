@@ -154,6 +154,8 @@ export class LandingColectadaPage implements OnInit {
     //   this.colectadaService.syncPedidos(this.notSyncPedidos);
     // }
 
+    // this.localStorageService.clearObjectData("colectadaObj");
+
     if(this.offlineMode == true){
 
       // Cargo pedidos del local storage
@@ -189,11 +191,12 @@ export class LandingColectadaPage implements OnInit {
           //   alert("Ocurrio un error al sincronizar pedidos pendientes, redireccionando al inicio, si el problema persiste contacte a un administrador");
           //   this.goToLanding();
           // }
+
         },1000)
       }
     }
-
     this.qttyPedidos = this.listPedidos.length;
+    // console.log(JSON.stringify(this.listPedidos));
     this.refreshModel();
 
   }
@@ -248,7 +251,7 @@ export class LandingColectadaPage implements OnInit {
      
       if(this.clientFilter !=''){
         this.listPedidos = this.listPedidos.filter((detalle: any) => detalle.cue_denom.toUpperCase().includes(this.clientFilter.toUpperCase()));
-        console.log(JSON.stringify(this.listPedidos));
+        // console.log(JSON.stringify(this.listPedidos));
         this.clientFilter = "";
       }
 
@@ -281,6 +284,7 @@ export class LandingColectadaPage implements OnInit {
     (error: HttpErrorResponse) => {
 
     });
+    
   }
 
   setPedido(pedido: any){

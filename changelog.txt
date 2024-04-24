@@ -1,3 +1,6 @@
+reinvent-v1.1Beta (22-04-2024)
+- Manejo de frigorificos para Frideza
+
 reinvent-v1.1Beta (05-04-2024)
 - Modo debug
 - Informacion completa en listado de sincronizados/pendientes y boton para eliminar sincronizados
