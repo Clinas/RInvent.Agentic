@@ -148,7 +148,11 @@ const routes: Routes = [
   {
     path: 'pedido-rechazados/:pedido',
     loadChildren: () => import('./pedido-rechazados/pedido-rechazados.module').then( m => m.PedidoRechazadosPageModule)
+  },  {
+    path: 'landing-frigorifico',
+    loadChildren: () => import('./landing-frigorifico/landing-frigorifico.module').then( m => m.LandingFrigorificoPageModule)
   }
+
 
 
 

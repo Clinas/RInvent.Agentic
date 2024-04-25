@@ -429,7 +429,8 @@ export class LocalStorageService {
     const datos = localStorage.getItem(object);
     let obj = datos ? JSON.parse(datos) : [];
     const indexFiltrado = obj.findIndex((elemento: { ped_numero: any; }) => elemento.ped_numero === pedido.ped_numero);
-    obj[indexFiltrado].detalleColectado = obj[indexFiltrado].detalleColectado.filter((item: any) => item.valido !== false || item.procesado !== true);
+    // console.log(JSON.stringify(indexFiltrado)); return;
+    obj[indexFiltrado].detalleColectado = obj[indexFiltrado].detalleColectado.filter((item: any) => item.resultado  != "" || item.procesado !== true);
     obj[indexFiltrado].cantidadItemsColectado = obj[indexFiltrado].cantidadItemsColectado - obj[indexFiltrado].itemRechazados;
     obj[indexFiltrado].itemRechazados = 0;
     // console.log(JSON.stringify(obj[indexFiltrado]));

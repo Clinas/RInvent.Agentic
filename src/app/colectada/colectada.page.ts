@@ -74,6 +74,7 @@ export class ColectadaPage implements OnInit {
   cantidadItemsPedidos: any;
   cantidadItemsColectados: any;
   cantidadItemsRechazados: any;
+  friCodigo: number = 0;
 
   constructor(
     private httpC: HttpClientService,
@@ -98,6 +99,8 @@ export class ColectadaPage implements OnInit {
 
       // Inicializo el storage
       await this.storage.create();
+      this.friCodigo = await this.storage.get("selectedFrigorificoId") || -1;
+
     }
 
        // Acciones a tomar cuando cierro la app
@@ -223,13 +226,24 @@ export class ColectadaPage implements OnInit {
     this.codeInfo.art_denom = "Producto agregado al listado a sincronizar";
     this.prodExiste = true;
     this.resolvingScan = false;
+    // let colectadoData = {
+    //       "numeroScanner": this.scannedResult,
+    //       "valido": true,
+    //       "procesado": false,
+    //       "mensaje": "",
+    //       "fri_codigo": this.friCodigo
+    // };
+
     let colectadoData = {
-          "numeroScanner": this.scannedResult,
-          "valido": true,
-          "procesado": false,
-          "mensaje": "",
-    };
- 
+    "procesado": false,
+    "resultado": "",
+    "fri_codigo": this.friCodigo,
+    "detalle": {
+      "inv_camara": 0,
+      "numeroScanner":  this.scannedResult
+    }
+  }
+
     // Guardo el colectado en el array del pedido seleccionado 
     this.localStorageService.setColectadoByPedidoId(this.storageObj,this.nroPedido,colectadoData, this.offlineMode);
 
@@ -281,12 +295,23 @@ export class ColectadaPage implements OnInit {
       this.scannedProNumber = res.pro_numero;
       this.scannedProItem = res.pro_item;
 
+      // let colectadoData = {
+      //   "numeroScanner": this.scannedResult,
+      //   "valido": true,
+      //   "procesado": false,
+      //   "mensaje": "",
+      //   "fri_codigo": this.friCodigo
+      // };
+
       let colectadoData = {
-        "numeroScanner": this.scannedResult,
-        "valido": true,
         "procesado": false,
-        "mensaje": "",
-      };
+        "resultado": "",
+        "fri_codigo": this.friCodigo,
+        "detalle": {
+          "inv_camara": 0,
+          "numeroScanner":  this.scannedResult
+        }
+      }
 
       // console.log(colectadoData);
 
@@ -324,7 +349,9 @@ insertarPedido(){
   let response: any;
   this.pedidoInProcess =this.localStorageService.getPedidoById(this.storageObj, this.pedido);
   try{
-  this.httpC.post(Uris.URI_PEDIDO, this.pedidoInProcess)
+    console.log("BUSCO PEDIDO PARA INSERTAR - PERO SE PONE OFFLINE");
+    // console.log(JSON.stringify(this.pedidoInProcess));
+    this.httpC.post(Uris.URI_PEDIDO, this.pedidoInProcess)
   .pipe(
     finalize(() => {
       this.localStorageService.setPedidoById(this.storageObj, response);

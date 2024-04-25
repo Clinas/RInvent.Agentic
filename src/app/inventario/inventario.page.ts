@@ -65,6 +65,7 @@ export class InventarioPage implements OnInit {
   resolvingScan: boolean = false;
   storageObj: string = "inventarioObj";
   errorsToday: number = 0;
+  friCodigo: number = 0;
 
   constructor(
     private httpC: HttpClientService,
@@ -87,6 +88,7 @@ export class InventarioPage implements OnInit {
 
       // Inicializo el storage
       await this.storage.create();
+      this.friCodigo = await this.storage.get("selectedFrigorificoId") || -1;
     }
 
        // Acciones a tomar cuando cierro la app
@@ -235,7 +237,8 @@ export class InventarioPage implements OnInit {
           "art_denom": "",
           "pro_kilos": 0,
           "pro_numero": 0,
-          "pro_item": 0
+          "pro_item": 0,
+          "fri_codigo": this.friCodigo
         }
       };
       this.inventarioService.addStorageData(this.actualProcessTag,this.actualProcessDateTime,inventarioData);
@@ -290,7 +293,8 @@ export class InventarioPage implements OnInit {
             "art_denom": this.scannedArtDenom,
             "pro_kilos": this.scannedProKilos,
             "pro_numero": this.scannedProNumber,
-            "pro_item": this.scannedProItem
+            "pro_item": this.scannedProItem,
+            "fri_codigo": this.friCodigo
           }
         };
         this.inventarioService.addStorageData(this.actualProcessTag,this.actualProcessDateTime,inventarioData);
@@ -332,7 +336,8 @@ export class InventarioPage implements OnInit {
         "numeroScanner": this.scannedResult,
         "inv_camara": this.selectedCId,
         "art_denom": this.scannedArtDenom,
-        "pro_kilos": this.scannedProKilos
+        "pro_kilos": this.scannedProKilos,
+        "fri_codigo": this.friCodigo
       }
     };
     try{

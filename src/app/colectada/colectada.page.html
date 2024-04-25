@@ -101,12 +101,13 @@
   <ion-card *ngFor="let pedido of pedidoInProcess.detalleColectado.slice(-5).reverse()">
     <ion-row class="rowProdPedido">
       <ion-col class="pedidoDetalle" size="10">
-        {{ pedido.art_denom ? pedido.art_denom : pedido.numeroScanner }} ({{ pedido.pro_kilos ? pedido.pro_kilos : 0 }} Kg)
+        <!-- {{pedido.detalle.art_denom}} -->
+        {{ pedido.detalle.art_denom ? pedido.detalle.art_denom : pedido.detalle.numeroScanner }} ({{ pedido.detalle.pro_kilos ? pedido.detalle.pro_kilos : 0 }} Kg)
       </ion-col>
       <ion-col class="pedidoDetalle" size="2">
-        <ion-icon name="flash-off-outline" color="warning" *ngIf="pedido.valido == true && pedido.procesado == false"></ion-icon>
-        <ion-icon name="alert-circle-outline" color="danger" *ngIf="pedido.valido == false && pedido.procesado == true"></ion-icon>
-        <ion-icon name="checkmark-circle-outline" color="success" *ngIf="pedido.valido == true && pedido.procesado == true"></ion-icon>
+        <ion-icon name="flash-off-outline" color="warning" *ngIf="pedido.resultado != '' && pedido.procesado == false"></ion-icon>
+        <ion-icon name="alert-circle-outline" color="danger" *ngIf="pedido.resultado == '' && pedido.procesado == true"></ion-icon>
+        <ion-icon name="checkmark-circle-outline" color="success" *ngIf="pedido.valido != '' && pedido.procesado == true"></ion-icon>
       </ion-col>
       <!-- <ion-col class="colProdPedido" size="5">
         {{ pedido.pro_kilos !='' ? pedido.pro_kilos : 0 }} Kg

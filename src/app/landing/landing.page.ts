@@ -16,6 +16,7 @@ export class LandingPage implements OnInit {
   versionLarga: string = "";
   operator: any;
   offlineMode: boolean = false;
+  selectedFrigorifico: string = "";
 
     constructor
     (private router: Router, 
@@ -37,6 +38,8 @@ export class LandingPage implements OnInit {
 
   async ionViewDidEnter() {
     this.offlineMode = await this.storage.get("offlineMode");
+    this.selectedFrigorifico = await this.storage.get("selectedFrigorificoDenom");
+
 
     setTimeout(()=>{
       this.menuCtrl.enable(true, 'start'); 

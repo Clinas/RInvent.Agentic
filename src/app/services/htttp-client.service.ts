@@ -102,6 +102,8 @@ export class HttpClientService {
           'ri-id-instancia': localStorage.getItem('deviceId') || ""
         });
     const url = `${this.baseUrl}/${endpoint}`;
+    console.log(url);
+    console.log(JSON.stringify(data));
     return this.http.post(url, data, {headers}).pipe(timeout(this.reqTimeout),
       tap(response => {
         }),
@@ -144,6 +146,8 @@ export class HttpClientService {
   }
 
   manageError(error: any){
+
+    // alert(error.status);
 
     if (error.name === 'TimeoutError') {
       this.storage.set('offlineMode',true);
