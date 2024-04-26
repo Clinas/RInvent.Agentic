@@ -430,11 +430,12 @@ export class LocalStorageService {
     let obj = datos ? JSON.parse(datos) : [];
     const indexFiltrado = obj.findIndex((elemento: { ped_numero: any; }) => elemento.ped_numero === pedido.ped_numero);
     // console.log(JSON.stringify(indexFiltrado)); return;
-    obj[indexFiltrado].detalleColectado = obj[indexFiltrado].detalleColectado.filter((item: any) => item.resultado  != "" || item.procesado !== true);
+    obj[indexFiltrado].detalleColectado = obj[indexFiltrado].detalleColectado.filter((item: any) => item.resultado  === "" && item.procesado === true);
+    // obj[indexFiltrado].detalleColectado = {};
+    // console.log(JSON.stringify(obj[indexFiltrado])); return;
     obj[indexFiltrado].cantidadItemsColectado = obj[indexFiltrado].cantidadItemsColectado - obj[indexFiltrado].itemRechazados;
     obj[indexFiltrado].itemRechazados = 0;
-    // console.log(JSON.stringify(obj[indexFiltrado]));
-    localStorage.setItem(object, JSON.stringify(obj));
+    // localStorage.setItem(object, JSON.stringify(obj));
     this.savePedidos("colectadaObj",obj);
   }
   

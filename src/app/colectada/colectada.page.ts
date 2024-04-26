@@ -122,7 +122,7 @@ export class ColectadaPage implements OnInit {
 
     // if(this.activatedRoute.snapshot.paramMap.get('pedido')){
       this.pedidoInProcess =this.localStorageService.getPedidoById(this.storageObj, this.pedido);
-      console.log(JSON.stringify(this.pedidoInProcess));
+      // console.log(JSON.stringify(this.pedidoInProcess));
 
 
       this.nroPedido = this.pedidoInProcess.ped_numero;
@@ -349,7 +349,7 @@ insertarPedido(){
   let response: any;
   this.pedidoInProcess =this.localStorageService.getPedidoById(this.storageObj, this.pedido);
   try{
-    console.log("BUSCO PEDIDO PARA INSERTAR - PERO SE PONE OFFLINE");
+    // console.log("BUSCO PEDIDO PARA INSERTAR - PERO SE PONE OFFLINE");
     // console.log(JSON.stringify(this.pedidoInProcess));
     this.httpC.post(Uris.URI_PEDIDO, this.pedidoInProcess)
   .pipe(
