@@ -5,7 +5,7 @@ import { Subscription, finalize } from 'rxjs';
 import { HttpClientService } from '@app/services/htttp-client.service';
 import { Storage } from '@ionic/storage-angular';
 import { DebugService } from '../services/debug.service';
-// import { Version } from '../utils/app-version';
+import { Versiones } from '../utils/versiones';
 import { Uris } from '../utils/uris-app';
 import { Platform } from '@ionic/angular';
 import { AlertService } from '../services/alert.service';
@@ -42,6 +42,7 @@ export class LoginPage implements OnInit {
   networkSubscriptionLocal: Subscription | undefined;
   // appVersion: string = Version.APP_VERSION;
   appName: string =  "App Name";
+  appVersion: string =  "1.0";
   testOperator: string = '';
 
   constructor(
@@ -126,6 +127,7 @@ export class LoginPage implements OnInit {
     this.offlineMode = await this.storage.get('offlineMode')? true : false ;
 
     localStorage.setItem('actualProcess', "login");
+    this.appVersion = Versiones.VERSION_CORTA;
 
     if(this.activatedRoute.snapshot.paramMap.get('scannedCode')){
       this.scannedOperator = this.activatedRoute.snapshot.paramMap.get('scannedCode') || "";
