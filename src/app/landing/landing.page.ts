@@ -19,11 +19,11 @@ export class LandingPage implements OnInit {
   selectedFrigorifico: string = "";
 
     constructor
-    (private router: Router, 
+    (private router: Router,
       private menuCtrl: MenuController,
       private utilesService: UtilesService,
     private storage: Storage
-      ) 
+      )
     { }
 
   async ngOnInit() {
@@ -42,7 +42,7 @@ export class LandingPage implements OnInit {
 
 
     setTimeout(()=>{
-      this.menuCtrl.enable(true, 'start'); 
+      this.menuCtrl.enable(true, 'start');
     }, 250)
     this.versionLarga = Versiones.VERSION_LARGA;
     if(localStorage.getItem('urlAPI') == ""){
@@ -73,6 +73,9 @@ export class LandingPage implements OnInit {
               case "menuColectada":
                 this.goToLandingColectada();
               break;
+              case "menuColectadaSinPedido":
+                this.goToColectadaSinPedido();
+              break;
               default:
                 this.goToLogin();
               break;
@@ -91,37 +94,45 @@ export class LandingPage implements OnInit {
   }
 
   goToInventario() {
-    localStorage.setItem('actualProcess', 'inventario'); 
+    localStorage.setItem('actualProcess', 'inventario');
     localStorage.setItem('actualProcessTag',this.utilesService.getTimeStamp().toString());
-    localStorage.setItem('actualProcessDateTime',this.utilesService.getFormattedDate("dd/MM/yyyyTHH:mm")); 
+    localStorage.setItem('actualProcessDateTime',this.utilesService.getFormattedDate("dd/MM/yyyyTHH:mm"));
     this.router.navigate(['/inventario']);
   }
 
   goToCambioCamara() {
-    localStorage.setItem('actualProcess', 'cambio-camara'); 
+    localStorage.setItem('actualProcess', 'cambio-camara');
     localStorage.setItem('actualProcessTag',this.utilesService.getTimeStamp().toString());
-    localStorage.setItem('actualProcessDateTime',this.utilesService.getFormattedDate("dd/MM/yyyyTHH:mm")); 
+    localStorage.setItem('actualProcessDateTime',this.utilesService.getFormattedDate("dd/MM/yyyyTHH:mm"));
     this.router.navigate(['/cambio-camara']);
   }
 
   goToColectada() {
-    localStorage.setItem('actualProcess', 'colectada'); 
+    localStorage.setItem('actualProcess', 'colectada');
     localStorage.setItem('actualProcessTag',this.utilesService.getTimeStamp().toString());
-    localStorage.setItem('actualProcessDateTime',this.utilesService.getFormattedDate("dd/MM/yyyyTHH:mm")); 
+    localStorage.setItem('actualProcessDateTime',this.utilesService.getFormattedDate("dd/MM/yyyyTHH:mm"));
     this.router.navigate(['/colectada']);
   }
 
-  goToLandingColectada() {
-    localStorage.setItem('actualProcess', 'colectada'); 
+  goToColectadaSinPedido() {
+    localStorage.setItem('actualProcess', 'colectada-sin-pedido');
     localStorage.setItem('actualProcessTag',this.utilesService.getTimeStamp().toString());
-    localStorage.setItem('actualProcessDateTime',this.utilesService.getFormattedDate("dd/MM/yyyyTHH:mm")); 
+    localStorage.setItem('actualProcessDateTime',this.utilesService.getFormattedDate("dd/MM/yyyyTHH:mm"));
+    this.router.navigate(['/colectada-sin-pedido']);
+  }
+
+  goToLandingColectada() {
+    localStorage.setItem('actualProcess', 'colectada');
+    localStorage.setItem('actualProcessTag',this.utilesService.getTimeStamp().toString());
+    localStorage.setItem('actualProcessDateTime',this.utilesService.getFormattedDate("dd/MM/yyyyTHH:mm"));
     this.router.navigate(['/landing-colectada']);
   }
-    
+
+
   goToAsignacionMarca() {
-    localStorage.setItem('actualProcess', 'asignacion-marca'); 
+    localStorage.setItem('actualProcess', 'asignacion-marca');
     localStorage.setItem('actualProcessTag',this.utilesService.getTimeStamp().toString());
-    localStorage.setItem('actualProcessDateTime',this.utilesService.getFormattedDate("dd/MM/yyyyTHH:mm")); 
+    localStorage.setItem('actualProcessDateTime',this.utilesService.getFormattedDate("dd/MM/yyyyTHH:mm"));
     this.router.navigate(['/asignacion-marca']);
   }
 

@@ -57,14 +57,14 @@ export class HttpClientService {
               queryParams = queryParams.set(key, params[key]);
             }
           }
-          
+
           // Agrega los parámetros a la URL
           url += '?' + queryParams.toString();
         } else {
           // Si los parámetros son un string, los agregamos directamente a la URL
           url += `/${params}`;
         }
-    
+
         return this.http.get(url, { headers }).pipe(timeout(this.reqTimeout),
         tap(response => {
           // this.storage.set('offlineMode',false);
@@ -102,20 +102,20 @@ export class HttpClientService {
           'ri-id-instancia': localStorage.getItem('deviceId') || ""
         });
     const url = `${this.baseUrl}/${endpoint}`;
-    console.log(url);
-    console.log(JSON.stringify(data));
+    // console.log(url);
+    // console.log(JSON.stringify(data));
     return this.http.post(url, data, {headers}).pipe(timeout(this.reqTimeout),
       tap(response => {
         }),
       catchError(error => {
         this.manageError(error);
-        
+
         // Retornar un observable de error para que el flujo continúe
         return throwError(error);
       })
     );
   }
-  
+
    // PUT CON JWS
   put(endpoint: string, data: any, component = "", useNgrok = false): Observable<any> {
     this.baseUrl =  "https://" + localStorage.getItem('urlAPI') + "/api";

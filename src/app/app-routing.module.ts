@@ -151,6 +151,10 @@ const routes: Routes = [
   },  {
     path: 'landing-frigorifico',
     loadChildren: () => import('./landing-frigorifico/landing-frigorifico.module').then( m => m.LandingFrigorificoPageModule)
+  },
+  {
+    path: 'colectada-sin-pedido',
+    loadChildren: () => import('./colectada-sin-pedido/colectada-sin-pedido.module').then( m => m.ColectadaSinPedidoPageModule)
   }
 
 

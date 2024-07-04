@@ -55,15 +55,15 @@ export class ScanReportsPage implements OnInit {
     this.totalScansSuccess = 0;
     this.totalScansError = 0;
     this.colorBadgeFilter = "primary";
-    
+
 
     this.detailError = [];
     this.detailSuccess = [];
     this.syncDisabled = true;
 
     // Traigo las URI para la api
-    this.uriGETEscaneos = localStorage.getItem('uriGETEscaneos') || ""; 
-    this.uriPOSTInventariosInsertar = localStorage.getItem('uriPOSTInventariosInsertar') || ""; 
+    this.uriGETEscaneos = localStorage.getItem('uriGETEscaneos') || "";
+    this.uriPOSTInventariosInsertar = localStorage.getItem('uriPOSTInventariosInsertar') || "";
   }
 
   ionViewWillEnter(){
@@ -97,7 +97,7 @@ export class ScanReportsPage implements OnInit {
       // Este metodo trae SOLAMENTE fechas que tengan sincronizaciones fallidas
       this.datesAndTags = this.localStorageService.getObjectTagAndDateTimeByDetalleProcesado(this.storageObj, false);
     }else{
-          
+
       // Este metodo trae TODAS las sicronizaciones
       this.datesAndTags = this.localStorageService.getObjectTagAndDateTime(this.storageObj);
     }
@@ -114,11 +114,10 @@ export class ScanReportsPage implements OnInit {
     // console.log(this.filteredObjSuccess);
     // Cuento los errores
       this.filteredObjError.forEach((obj: { total: number; detalles: any }) => {
-  
+
         obj.detalles.forEach((element: any) => {
 
           // La fecha existe solo para inventario y cambio de camara
-          // TODO: ver que dice YACO de devolver la fecha asi no meto condicional en esto
           if(element.detalle.inv_fecha){
             let fecha = element.detalle.inv_fecha.split("T")
             element.detalle.inv_fecha = fecha[0];
@@ -194,6 +193,9 @@ export class ScanReportsPage implements OnInit {
             }else if(this.actualProcess == 'asignacion-marca'){
               this.actualURI = Uris.URI_MASIVO_MARCA;
               this.syncTagsPut();
+            }else if(this.actualProcess == 'colectada-sin-pedido'){
+              this.actualURI = Uris.URI_COLECTADA_SIN_PEDIDO;
+              this.syncTags();
             }
           }
         }
@@ -231,7 +233,7 @@ export class ScanReportsPage implements OnInit {
   }
 
   // FIN POPUPS
-  
+
   goToOrigin() {
     switch (this.storageObj) {
       case 'camaraObj':
@@ -246,6 +248,9 @@ export class ScanReportsPage implements OnInit {
     case 'colectadaObj':
       this.router.navigate(['/colectada/']);
       break;
+      case 'colectadaSinPedidoObj':
+        this.router.navigate(['/colectada-sin-pedido/']);
+        break;
       default:
         break;
     }
@@ -281,8 +286,8 @@ export class ScanReportsPage implements OnInit {
   }
 
   async syncTags(){
-    console.log( this.allScansByTag);
-    console.log( this.allScansByTag[0]);
+    // console.log( this.allScansByTag);
+    // console.log( this.allScansByTag[0]);
 
     this.httpC.post(this.actualURI, this.allScansByTag[0])
     .pipe(
@@ -292,7 +297,7 @@ export class ScanReportsPage implements OnInit {
       })
     )
     .subscribe( res => {
-      console.log(res);
+      // console.log(res);
       this.localStorageService.replaceTag(this.storageObj, this.allScansByTag, res);
     },
     (error: HttpErrorResponse) => {
@@ -306,7 +311,7 @@ export class ScanReportsPage implements OnInit {
       this.refreshModel();
     });
     this.refreshModel();
-    
+
   }
   getScansByDate(){
     this.detailError = [];
@@ -317,6 +322,9 @@ export class ScanReportsPage implements OnInit {
     this.filteredObjSuccess = [];
     this.filteredObjError = this.localStorageService.filterObjectByProcessedByDateTime(this.storageObj,false, this.selectedDateAndTag);
     this.filteredObjSuccess = this.localStorageService.filterObjectByProcessedByDateTime(this.storageObj, true,this.selectedDateAndTag);
+    // console.log(JSON.stringify(this.filteredObjError));
+    // console.log(JSON.stringify(this.filteredObjSuccess));
+
     this.generateSuccessErrorBadges();
     this.checkSyncStatus();
     this.refreshModel();

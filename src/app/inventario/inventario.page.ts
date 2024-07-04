@@ -15,7 +15,7 @@ import { InventarioService } from '@app/services/inventario.service';
 import { LocalStorageService } from '@app/services/local-storage.service';
 import { UtilesService } from '@app/services/utiles.service';
 
-import { DebugService } from '../services/debug.service'; 
+import { DebugService } from '../services/debug.service';
 import { Mensajes } from '../utils/mensajes';
 
 declare var navigator: any;
@@ -43,7 +43,7 @@ export class InventarioPage implements OnInit {
   syncedProducts: number = 0;
   outOfSyncBadgeColor: string = "success";
   listadoCamaras: any = [];
-  offlineMode: boolean = false; 
+  offlineMode: boolean = false;
   sessionScans: any = [];
   allScans: any;
   allScansObj: any;
@@ -98,14 +98,14 @@ export class InventarioPage implements OnInit {
     // Se ejecuta una vez que termino de inicalizar la pagina, sirve para cuando me voy y vuelvo a la pagina
     async ngAfterViewInit() {
     }
- 
+
     // Para poner el foco en el campo de busqueda al iniciar la app y termina de iniciallizar, no es lo mismo que el ngOnInit()
    async ionViewDidEnter() {
 
         // LIMPIAR OBJETO
     // this.localStorageService.clearObjectData(this.storageObj);
     ////
-    
+
     this.selectedCId = -1;
     this.listadoCamaras = await this.camarasService.getCamaras();
 
@@ -129,7 +129,7 @@ export class InventarioPage implements OnInit {
     setTimeout(()=>{
       this.maxCalendarDate =  new Date(new Date().setDate(new Date().getDate())).toISOString();
       this.minCalendarDate =  new Date(new Date().setMonth(new Date().getMonth()-1)).toISOString();
-      this.scanDate =  new Date(new Date().setDate(new Date().getDate())).toISOString(); 
+      this.scanDate =  new Date(new Date().setDate(new Date().getDate())).toISOString();
 
       // Seteo la fecha al dia de hoy por defecto
       if(this.activatedRoute.snapshot.paramMap.get('scanDate')){
@@ -165,7 +165,7 @@ export class InventarioPage implements OnInit {
       this.codeInfo = {};
       this.refreshModel();
     }
-    
+
     // Metodo para actualizar el "scope", similaral $scope.$apply
     refreshModel(){
       this.cdRef.detectChanges();
@@ -263,7 +263,7 @@ export class InventarioPage implements OnInit {
             this.scanManualSearch.setFocus();
           }
           this.errorsToday =  this.localStorageService.getScansQttyByObjStatusDate(this.storageObj);
-          this.refreshModel();  
+          this.refreshModel();
         },250);
 
       })
@@ -367,7 +367,7 @@ export class InventarioPage implements OnInit {
       this.refreshModel();
     });
   } catch (error) {
-    this.debugService.ifDebugMode(Mensajes.DEBUG_API_ERROR+"invemtario: "+JSON.stringify(error));
+    this.debugService.ifDebugMode(Mensajes.DEBUG_API_ERROR+"inventario: "+JSON.stringify(error));
   }
 
     // Foco sobre el input para pode volver a escanear con el lector

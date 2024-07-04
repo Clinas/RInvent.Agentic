@@ -4,7 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription, finalize } from 'rxjs';
 import { HttpClientService } from '@app/services/htttp-client.service';
 import { Storage } from '@ionic/storage-angular';
-import { DebugService } from '../services/debug.service'; 
+import { DebugService } from '../services/debug.service';
 // import { Version } from '../utils/app-version';
 import { Uris } from '../utils/uris-app';
 import { Platform } from '@ionic/angular';
@@ -62,7 +62,7 @@ export class LoginPage implements OnInit {
     if(!localStorage.getItem('urlAPI') || localStorage.getItem('urlAPI') == ""){
       this.goToSplashConfig();
     }
-    
+
     this.storage.create();
     this.platform.ready().then(() => {
       this.getAppName();
@@ -102,7 +102,7 @@ export class LoginPage implements OnInit {
   }
 
   ngOnDestroy(){
-    
+
     // Desuscribirse cuando el componente se destruye para evitar fugas de memoria
     if (this.networkSubscriptionAPI) {
       this.networkSubscriptionAPI.unsubscribe();
@@ -125,7 +125,7 @@ export class LoginPage implements OnInit {
     this.lectorMode = await this.storage.get('lectorMode')? true : false ;
     this.offlineMode = await this.storage.get('offlineMode')? true : false ;
 
-    localStorage.setItem('actualProcess', "login"); 
+    localStorage.setItem('actualProcess', "login");
 
     if(this.activatedRoute.snapshot.paramMap.get('scannedCode')){
       this.scannedOperator = this.activatedRoute.snapshot.paramMap.get('scannedCode') || "";
@@ -139,7 +139,7 @@ export class LoginPage implements OnInit {
 
     if(!localStorage.getItem('urlAPI') || localStorage.getItem('urlAPI') == ""){
       this.presentAlertNoConnectionMethod();
-    } 
+    }
 
     this.refreshModel();
   }
@@ -155,7 +155,7 @@ export class LoginPage implements OnInit {
       this.offlineMode = !isConnected;
       if (!this.offlineMode) {
         this.inputUser.setFocus();
-      } 
+      }
     });
   }
 
@@ -176,7 +176,8 @@ export class LoginPage implements OnInit {
       menuInventario: false,
       menuCambioCamara: false,
       menuMarcas: false,
-      menuColectada: false
+      menuColectada: false,
+      menuColectadaSinPedido: false,
     }
     localStorage.setItem('operator',JSON.stringify(this.operatorData));
   }
@@ -190,7 +191,7 @@ export class LoginPage implements OnInit {
     // this.menuCtrl.close();
     this.router.navigate(['/settings']);
   }
-  
+
   goToCameraScanner(){
     this.router.navigate(['/barcode-scanning/']);
 }
@@ -204,7 +205,7 @@ export class LoginPage implements OnInit {
     this.router.navigate(['/landing-frigorifico/']);
 
   }
-    
+
 
   // PERMISOS MENUES
   // INSERT INTO procesos(proc_codigo, proc_denom)  VALUES (710700, 'Cambio camara - ReInvent' );
@@ -218,9 +219,9 @@ export class LoginPage implements OnInit {
       "codigo": this.scannedOperator,
     };
     this.errorScans = false;
-    this.resolvingReq = true; 
+    this.resolvingReq = true;
     try {
-      this.httpClientService.postLogin(Uris.URI_LOGIN, postData) 
+      this.httpClientService.postLogin(Uris.URI_LOGIN, postData)
       .pipe(
         finalize(() => {
           setTimeout(()=>{
@@ -253,7 +254,8 @@ export class LoginPage implements OnInit {
             menuInventario: true,
             menuCambioCamara: true,
             menuMarcas: true,
-            menuColectada: true
+            menuColectada: true,
+            menuColectadaSinPedido: true
           }
 
           // Filtro los procesos habilitados para decidir si redirigo directamente cuando tiene uno solo habilitado

@@ -74,13 +74,13 @@
     --ion-background-color: transparent;
   }
 
-  
+
   ion-item {
     --highlight-height: 0 !important;
     --highlight-color-focused: transparent !important;
     --highlight-color-invalid: transparent !important;
   }
-  
+
   ion-input {
     --border-color: #ccc !important; /* Change the border color when not focused */
     --placeholder-color: #999 !important; /* Change the placeholder color */
@@ -96,15 +96,15 @@
   ion-col[align-center]{
     text-align: center;
   }
-  
+
   ion-col[align-left]{
     text-align: left;
   }
-  
+
   ion-col[align-right]{
     text-align: right;
   }
-  
+
   ion-col[justified]{
     text-align: justify;
   }
@@ -151,15 +151,15 @@
   // --> INFO ESCANEO
 
   .infoManualDiv{
-    display: flex; 
-    align-items: center; 
+    display: flex;
+    align-items: center;
     justify-content: center;
     color: white;
   }
 
   .infoScanContent{
-  display: flex; 
-  align-items: center; 
+  display: flex;
+  align-items: center;
   justify-content: center;
   margin-top: 30% !important;
   background-color: white;
@@ -219,7 +219,7 @@
   }
 
   .labelsOptionsScan {
-    --placeholder-color:red; 
+    --placeholder-color:red;
     font-size: 15px;
     font-family: Verdana, Geneva, Tahoma, sans-serif;
   }
@@ -282,7 +282,7 @@
 }
 
 .scanInfoContent {
-  text-align: left; 
+  text-align: left;
   font-size: 25px;
   background-color: transparent !important;
 }
@@ -297,7 +297,7 @@ ion-button{
 
 .landing-button {
   width: 94vw; /* Establece el ancho al % del ancho de la ventana */
-  height: 16vh; /* Establece la altura al % de la altura de la ventana */
+  height: 12vh; /* Establece la altura al % de la altura de la ventana */
   font-size: 25px;
   --border-radius: 15px;
 }
@@ -404,11 +404,11 @@ ion-item[itemLogin]{
     left: 50%;
     transform: translate(-50%, -50%);
   }
-  
+
   .floating-icon {
     display: inline-block;
     font-size: 350px;
-    background-color:  var(--bgLogin);  
+    background-color:  var(--bgLogin);
   }
 
   .titleFrigorifico{
