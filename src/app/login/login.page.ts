@@ -234,27 +234,27 @@ export class LoginPage implements OnInit {
 
         this.resetOperator();
         // if(res.ope_codigo){
-          // this.alertService.vibrateSuccess();
-          // this.operatorData = {
-          //   fullName: res.opeDenom.toUpperCase(),
-          //   token: res.token,
-          //   code: res.opeCodigo,
-          //   menuInventario: this.loginService.getPropById(710702,res.procesos),
-          //   menuCambioCamara: this.loginService.getPropById(710700,res.procesos),
-          //   menuMarcas: this.loginService.getPropById(710701,res.procesos),
-          //   menuColectada: this.loginService.getPropById(710703,res.procesos)
-          // }
-
+        //   this.operatorData = {
+        //     fullName: res.opeDenom.toUpperCase(),
+        //     token: res.token,
+        //     code: res.opeCodigo,
+        //     menuInventario: this.loginService.getPropById(710702,res.procesos),
+        //     menuCambioCamara: this.loginService.getPropById(710700,res.procesos),
+        //     menuMarcas: this.loginService.getPropById(710701,res.procesos),
+        //     menuColectada: this.loginService.getPropById(710703,res.procesos),
+        //     menuColectadaSinPedido: true // se deja en true por que no hay proceso
+        //   }
+        // }
 
         // Habilito todos los procesos
           this.operatorData = {
             fullName: res.opeDenom.toUpperCase(),
             token: res.token,
             code: res.opeCodigo,
-            menuInventario: true,
-            menuCambioCamara: true,
-            menuMarcas: true,
-            menuColectada: true,
+            menuInventario: this.loginService.getPropById(710702,res.procesos),
+            menuCambioCamara: this.loginService.getPropById(710700,res.procesos),
+            menuMarcas: this.loginService.getPropById(710701,res.procesos),
+            menuColectada: this.loginService.getPropById(710703,res.procesos),
             menuColectadaSinPedido: true
           }
 
@@ -262,6 +262,7 @@ export class LoginPage implements OnInit {
           const procesosHabilitados = Object.entries(this.operatorData)
             .filter(([key, value]) => value === true)
             .map(([key, value]) => key);
+
           localStorage.setItem('operator',JSON.stringify(this.operatorData));
 
           // El delay es para darle tiempo que limpie el modelo, sino si vuelvo al login tengo variables sucias
@@ -276,14 +277,11 @@ export class LoginPage implements OnInit {
               this.goToLandingFrigorifico();
             }
           }, 50);
-        // }else{
-        //   // this.alertService.vibrateError();
-        //   this.errorScans = true;
-        //   this.errorMsg = "Datos de usuario incorrectos.";
-        //   // this.debugService.ifDebugMode(Mensajes.DEBUG_GET_FALLIDO+"login: "+JSON.stringify(res), "INFO");
-        //   this.scannedOperator = "";
-        //   this.resetLogin();
-        // }
+
+        // setTimeout(() => {
+        //   this.goToLandingFrigorifico();
+        // }, 250);
+
       },
         (error: HttpErrorResponse) => {
           // alert(JSON.stringify(error));
