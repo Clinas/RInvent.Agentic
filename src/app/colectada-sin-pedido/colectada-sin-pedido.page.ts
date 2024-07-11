@@ -32,21 +32,15 @@ export class ColectadaSinPedidoPage implements OnInit {
   codeInfo: any;
   errorMessage: any;
   codeText: any;
-  selectedCId: number = -1;
-  selectedCDenom: any;
   scanDate: any;
   formattedDate: any;
-  maxCalendarDate: any; // Parametrizables desde API?
-  minCalendarDate: any; // Parametrizables desde API?
   outOfSyncProducts: number = 0;
   syncedProducts: number = 0;
   outOfSyncBadgeColor: string = "success";
-  listadoCamaras: any = [];
   offlineMode: boolean = false;
   sessionScans: any = [];
   allScans: any;
   allScansObj: any;
-  localStorageCamaras: any;
   colectoraMode: boolean = false;
   lectorMode: any;
   prodExiste: boolean = true;
@@ -110,18 +104,8 @@ export class ColectadaSinPedidoPage implements OnInit {
     // this.localStorageService.clearObjectData(this.storageObj);
     ////
 
-    this.selectedCId = -1;
-    // this.listadoCamaras = await this.camarasService.getCamaras();
-
-    // Si no tengo internet el get camarasa sale por el try/catch y devuelve undefined, no es lo mismo que ponerse offline
-    // el servicio http se emcarga de setear el modo offline pero las camaras las tengo que obtener igualmente por fuera
-    // del servicio de camaras
-    // if( this.listadoCamaras == undefined){
-    //   console.log("Sin internet, obtengo camaras del loal storage");
-    //   this.localStorageCamaras = localStorage.getItem('localStorageCamaras');
-    //   let localStorageCamaras = JSON.parse(this.localStorageCamaras);
-    //   this.listadoCamaras = this.camarasService.generateCamarasList(localStorageCamaras);
-    // }
+    this.cliente = "";
+    this.sucursal = "";
 
     this.actualProcess = localStorage.getItem("actualProcess") || "";
     this.actualProcessTag = localStorage.getItem("actualProcessTag") || "";
@@ -131,21 +115,17 @@ export class ColectadaSinPedidoPage implements OnInit {
     this.lectorMode = await this.storage.get('lectorMode')? true : false ;
     this.errorsToday =  this.localStorageService.getScansQttyByObjStatusDate(this.storageObj);
     setTimeout(()=>{
-      // this.maxCalendarDate =  new Date(new Date().setDate(new Date().getDate())).toISOString();
-      // this.minCalendarDate =  new Date(new Date().setMonth(new Date().getMonth()-1)).toISOString();
+
       this.scanDate =  new Date(new Date().setDate(new Date().getDate())).toISOString();
 
-      // Seteo la fecha al dia de hoy por defecto
-      if(this.activatedRoute.snapshot.paramMap.get('scanDate')){
-        this.scanDate = this.activatedRoute.snapshot.paramMap.get('scanDate');
-      }
-      // this.setScanDate();
       this.refreshModel();
     }, 250);
 
     if(this.activatedRoute.snapshot.paramMap.get('scannedCode')){
       this.codeText = this.activatedRoute.snapshot.paramMap.get('scannedCode');
-      this.selectedCId = parseInt(this.activatedRoute.snapshot.paramMap.get('selectedCId')||'');
+      this.cliente = this.activatedRoute.snapshot.paramMap.get('cliente')!;
+      this.sucursal = this.activatedRoute.snapshot.paramMap.get('sucursal')!;
+
 
       // Cuando vuelve de la camara tengo que darle un delay
       setTimeout(()=>{
@@ -182,7 +162,7 @@ export class ColectadaSinPedidoPage implements OnInit {
   }
 
   goToCameraScanner(){
-      this.router.navigate(['/barcode-scanning/',this.scanDate,this.selectedCId]);
+      this.router.navigate(['/barcode-scanning/',this.cliente,this.sucursal]);
   }
 
   // Metodo para ir a la pantalla de reporte del scanner usando el router
@@ -193,11 +173,6 @@ export class ColectadaSinPedidoPage implements OnInit {
   goToLanding() {
     this.router.navigate(['/landing']);
   }
-
-    // Metodo para minimizar la app, android no permite cerrar applicaciones a la fuerza
-    // closeApp() {
-    //   navigator.app.exitApp();
-    // }
 
   isNumber(string: string): boolean {
     // Usa una expresión regular para verificar que la cadena contenga solo dígitos
@@ -210,13 +185,11 @@ export class ColectadaSinPedidoPage implements OnInit {
     this.prodExiste = false;
     this.resolvingScan = true;
     if(this.codeText != ""){
-      // this.vibration.vibrate([1001]);
       this.scannedResult = this.codeText;
     }
     if(!this.isNumber(this.scannedResult)){
       this.resolvingScan = false;
       this.codeInfo.art_denom = "Formato inválido";
-      // this.vibration.vibrate([1001,300,1001,300,1001]);
       if(this.lectorMode) {
         this.scanManualSearch.setFocus();
       }
@@ -281,7 +254,6 @@ export class ColectadaSinPedidoPage implements OnInit {
     if(res.pro_numero != ""){
         this.codeInfo = res;
         this.prodExiste = true;
-
         // Genero datos para el post a colectada
         this.scannedArtDenom = res.art_denom;
         this.scannedArtCodigo = this.scannedResult; // Para mostrarlo en la tarjeta de resultado
@@ -289,23 +261,8 @@ export class ColectadaSinPedidoPage implements OnInit {
         this.scannedProKilos= res.pro_kilos;
         this.scannedProNumber = res.pro_numero;
         this.scannedProItem = res.pro_item;
-        // let colectadaData = {
-        //   "procesado": true,
-        //   "resultado": "",
-        //   "detalle": {
-        //     "inv_fecha": this.scanDate,
-        //     "numeroScanner": this.scannedResult,
-        //     "inv_camara": this.selectedCId,
-        //     "art_denom": this.scannedArtDenom,
-        //     "pro_kilos": this.scannedProKilos,
-        //     "pro_numero": this.scannedProNumber,
-        //     "pro_item": this.scannedProItem,
-        //     "fri_codigo": this.friCodigo
-        //   }
-        // };
 
         let colectadaData = {
-
           "procesado": true,
           "resultado": "",
           "detalle": {
@@ -317,11 +274,10 @@ export class ColectadaSinPedidoPage implements OnInit {
             "cole_camion": 0//NO ES NECESARIO
           },
           "fri_codigo": this.friCodigo
-
         };
 
-        this.colectadaSinPedidoService.addStorageData(this.actualProcessTag,this.actualProcessDateTime,colectadaData);
-        this.insertarColectada();
+        // this.colectadaSinPedidoService.addStorageData(this.actualProcessTag,this.actualProcessDateTime,colectadaData);
+        this.insertarColectada(colectadaData);
       }
       else{
         setTimeout(()=>{
@@ -350,25 +306,25 @@ export class ColectadaSinPedidoPage implements OnInit {
   }
   }
 
-  insertarColectada(){
+  insertarColectada( colectadaData: any){
     let postData = {
       "tag": new Date(),
           "detalles": [
             {
-          "procesado": false,
-          "resultado": "",
-          "detalle": {
-            "producto": {
-              "numeroScanner": this.scannedResult
+            "procesado": false,
+            "resultado": "",
+            "detalle": {
+              "producto": {
+                "numeroScanner": this.scannedResult
+              },
+              "cue_codigo": this.cliente,
+              "csuc_numero": this.sucursal,
+              "cole_camion": 0//NO ES NECESARIO
             },
-            "cue_codigo": this.cliente,
-            "csuc_numero": this.sucursal,
-            "cole_camion": 0//NO ES NECESARIO
-          },
-          "fri_codigo": this.friCodigo
-        }
-      ]
-        };
+            "fri_codigo": this.friCodigo
+          }
+        ]
+      };
 
     try{
     this.httpC.post(Uris.URI_COLECTADA_SIN_PEDIDO, postData)
@@ -380,12 +336,19 @@ export class ColectadaSinPedidoPage implements OnInit {
     .subscribe( res => {
       this.debugService.ifDebugMode(Mensajes.DEBUG_POST_EXITOSO+"colectada: "+JSON.stringify(res), "INFO");
 
+      // alert(JSON.stringify(res.detalles[0]));
       this.scannedArtResult = "";
-      if(res.ok === false){
+      if(res.procesado === false){
       this.scannedArtResult = res.alertas[0];
       }
-      this.scannedArtResult = res.resultado;
+      this.scannedArtResult = res.detalles[0].resultado;
       this.resolvingScan = false;
+
+      // Valído que no tenga mensaje en la respuesta (si no tengo esta todo ok) e inserto en el objeto del local storage
+      if(this.scannedArtResult == ""){
+        this.colectadaSinPedidoService.addStorageData(this.actualProcessTag,this.actualProcessDateTime,colectadaData);
+      }
+
       // TODO:manejo de respuestas (ok, error), en producto duplicados en postman veo bien la respuesta, aca el post no devuelve nada
     },
     (error: HttpErrorResponse) => {
@@ -404,33 +367,6 @@ export class ColectadaSinPedidoPage implements OnInit {
     if(this.lectorMode) this.scanManualSearch.setFocus();
     this.refreshModel();
 }
-
-  // Obtengo denominacion de la camara para enviarlo a la pantalla de escaneo como parametro
-  // setCamaraSelected(event: any) {
-  //   this.selectedCId = parseInt(event.target.value);
-  //   this.selectedCDenom = this.listadoCamaras.find((camara: { cam_codigo: any; }) => camara.cam_codigo === this.selectedCId);
-  //   this.selectedCDenom =this.selectedCDenom.cam_denom;
-  //   if(this.lectorMode){
-  //     setTimeout(()=>{
-  //       if(this.lectorMode) this.scanManualSearch.setFocus();
-  //     }, 500);
-  //   }
-  // }
-
-  // Obtengo fecha del calendario para enviarlo a la pantalla de escaneo como parametro y llamo funcion custom de formateo
-  // setScanDate() {
-  //   this.formattedDate = this.formatCustomDate(this.scanDate, "dd/MM/yyyy", 'en-US');
-  // }
-
-  // formatCustomDate(date: string, format: string = "dd/MM/yyyy", tz: 'en-US'): string {
-  //   const formatted = formatDate(date, format, tz);
-  //   return formatted;
-  // }
-
-  // Ejecuta el dismiss de los popover
-  // async closeDateTimePicker(){
-  //   await this.popoverController.dismiss();
-  // }
 
   resetProduct(){
     this.scannedArtDenom = "S/D",

@@ -235,18 +235,6 @@ export class LoginPage implements OnInit {
           this.debugService.ifDebugMode(Mensajes.DEBUG_GET_EXITOSO+"login: "+JSON.stringify(res), "INFO");
 
         this.resetOperator();
-        // if(res.ope_codigo){
-        //   this.operatorData = {
-        //     fullName: res.opeDenom.toUpperCase(),
-        //     token: res.token,
-        //     code: res.opeCodigo,
-        //     menuInventario: this.loginService.getPropById(710702,res.procesos),
-        //     menuCambioCamara: this.loginService.getPropById(710700,res.procesos),
-        //     menuMarcas: this.loginService.getPropById(710701,res.procesos),
-        //     menuColectada: this.loginService.getPropById(710703,res.procesos),
-        //     menuColectadaSinPedido: true // se deja en true por que no hay proceso
-        //   }
-        // }
 
         // Habilito todos los procesos
           this.operatorData = {
@@ -257,8 +245,19 @@ export class LoginPage implements OnInit {
             menuCambioCamara: this.loginService.getPropById(710700,res.procesos),
             menuMarcas: this.loginService.getPropById(710701,res.procesos),
             menuColectada: this.loginService.getPropById(710703,res.procesos),
-            menuColectadaSinPedido: true
+            menuColectadaSinPedido: true // Se deja en true por que no hay proceso
           }
+
+          // this.operatorData = {
+          //   fullName: res.opeDenom.toUpperCase(),
+          //   token: res.token,
+          //   code: res.opeCodigo,
+          //   menuInventario: true,
+          //   menuCambioCamara: true,
+          //   menuMarcas: true,
+          //   menuColectada: true,
+          //   menuColectadaSinPedido: true
+          // }
 
           // Filtro los procesos habilitados para decidir si redirigo directamente cuando tiene uno solo habilitado
           const procesosHabilitados = Object.entries(this.operatorData)

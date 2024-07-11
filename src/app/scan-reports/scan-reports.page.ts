@@ -224,6 +224,7 @@ export class ScanReportsPage implements OnInit {
             this.detailError = [];
             this.detailSuccess = [];
             this.onlyPendants = true;
+            this.totalScansSuccess = 0;
             this.setDatesList();
           }
         }
@@ -278,7 +279,7 @@ export class ScanReportsPage implements OnInit {
       if(error.status !=500){
 
       }else{
-        alert(JSON.stringify("No se pudo procesar la solicitud, verifique la conexion a la red."));
+        alert(JSON.stringify("No se pudo procesar la solicitud."));
       }
       this.refreshModel();
     });

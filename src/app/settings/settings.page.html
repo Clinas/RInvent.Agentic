@@ -1,4 +1,4 @@
-  
+
   <ion-content [fullscreen]="true" color="light">
 
     <ion-item>
@@ -24,26 +24,26 @@
       </ion-item>
 
 
-      <ion-card  color="danger">
+      <!-- <ion-card  color="danger">
         <ion-card-content>
           <ion-icon slot="start" name="warning-outline" style="font-size: 20px;"></ion-icon>
             ATENCIÓN: La actualización de la URL requiere reinicio de la aplicación.
         </ion-card-content>
-      </ion-card>
+      </ion-card> -->
   </ion-content>
 
   <ion-footer>
 
 
 
-    <ion-button (click)="saveSettings()" expand="block" class="ion-margin" color="primary" 
+    <ion-button (click)="saveSettings()" expand="block" class="ion-margin" color="primary"
   id="go-home">
     <ion-icon slot="start" name="save"> </ion-icon>
-    Guardar y salir 
+    Guardar y salir
   </ion-button>
-      <ion-button (click)="operator.token === false ? goToLogin() : goToLanding()" expand="block" class="ion-margin" color="light" 
+      <ion-button (click)="operator.token === false ? goToLogin() : goToLanding()" expand="block" class="ion-margin" color="light"
   id="backButton">
     <ion-icon slot="start" name="backspace"> </ion-icon>
-    Volver 
+    Volver
   </ion-button>
   </ion-footer>

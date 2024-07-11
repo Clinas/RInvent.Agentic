@@ -115,6 +115,10 @@
     font-family: Verdana, Geneva, Tahoma, sans-serif;
     }
 
+    ion-title{
+      font-size: 18px;
+    }
+
   /*Color de fondo del contenido --> SI DEFINO ESTO SE ROMPE LA TRASPARENCIA DE LA CAMARA Y NO LA MUESTRA*/
   /* ion-content{
     --ion-background-color:#AA6231;
