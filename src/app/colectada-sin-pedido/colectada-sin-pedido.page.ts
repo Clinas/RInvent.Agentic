@@ -86,7 +86,7 @@ export class ColectadaSinPedidoPage implements OnInit {
 
       // Inicializo el storage
       await this.storage.create();
-      this.friCodigo = await this.storage.get("selectedFrigorificoId") || -1;
+
     }
 
        // Acciones a tomar cuando cierro la app
@@ -106,7 +106,7 @@ export class ColectadaSinPedidoPage implements OnInit {
 
     this.cliente = "";
     this.sucursal = "";
-
+    this.friCodigo = await this.storage.get("selectedFrigorificoId") || -1;
     this.actualProcess = localStorage.getItem("actualProcess") || "";
     this.actualProcessTag = localStorage.getItem("actualProcessTag") || "";
     this.actualProcessDateTime = localStorage.getItem("actualProcessDateTime") || "";

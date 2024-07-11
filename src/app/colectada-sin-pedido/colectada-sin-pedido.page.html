@@ -61,7 +61,7 @@
             BUSCAR
          </ion-button>
 
-          <ion-card [color]="prodExiste == true ? 'success' : 'danger'" *ngIf="scannedResult"  class="ion-margin">
+          <ion-card [color]="prodExiste == true ? scannedArtResult =='' ? 'success' : 'warning' : 'danger'" *ngIf="scannedResult"  class="ion-margin">
             <ion-text  style="margin: 5px;">
               <h1 class="infoScanCode"> {{scannedResult}} </h1>
               <h2 class="infoScanDetail"> {{codeInfo.art_denom}} </h2>
