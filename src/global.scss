@@ -422,5 +422,13 @@ ion-item[itemLogin]{
     font-weight: bold;
   }
 
+  .middle-aligned {
+    display: flex;
+    align-items: center;
+    height: 100%; /* Ajusta según sea necesario */
+    justify-content: center;
+    text-align: center; /* Si también quieres centrar el texto horizontalmente */
+  }
+
 
 

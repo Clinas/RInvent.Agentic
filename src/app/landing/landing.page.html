@@ -41,12 +41,14 @@
 <ion-router-outlet id="menuContent"></ion-router-outlet>
 
 <ion-content color="light">
-  <ion-card style="margin-bottom: 0px;"><ion-card-content class="ion-text-center titleFrigorifico">
-    <ion-text >
+  <ion-card style="margin-bottom: 0px;" (click)="goToLandingFrigorifico()">
+    <ion-card-content class="ion-text-center titleFrigorifico">
+    <ion-text class="middle-aligned">
       <ion-icon name="location-outline"></ion-icon>
-      {{ selectedFrigorifico }}
-    </ion-text>
-  </ion-card-content></ion-card>
+        {{ selectedFrigorifico }}
+      </ion-text>
+    </ion-card-content>
+  </ion-card>
   <ion-grid>
     <ion-row class="ion-align-items-center ion-justify-content-center">
       <ion-col size="12">

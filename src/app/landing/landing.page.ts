@@ -142,6 +142,12 @@ export class LandingPage implements OnInit {
       this.router.navigate(['/settings']);
     }
 
+
+  goToLandingFrigorifico(){
+    this.router.navigate(['/landing-frigorifico/']);
+  }
+
+
       // Metodo para minimizar la app, android no permite cerrar applicaciones a la fuerza
   closeApp() {
     navigator.app.exitApp();
