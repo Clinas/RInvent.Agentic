@@ -430,5 +430,10 @@ ion-item[itemLogin]{
     text-align: center; /* Si también quieres centrar el texto horizontalmente */
   }
 
+  .hidden-input {
+    display: none; /* O usar visibility: hidden; */
+  }
+
+
 
 

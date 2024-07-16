@@ -29,6 +29,7 @@ import { App } from '@capacitor/app';
 })
 export class LoginPage implements OnInit {
   @ViewChild('inputUser') inputUser: any;
+  @ViewChild('inputHidden') inputHidden: any; // Lo uso para cambio de foco en las honeywell
   offlineMode = false;
   colectoraMode = false;
   lectorMode = false;
@@ -120,6 +121,7 @@ export class LoginPage implements OnInit {
     this.errorMsg = "";
     this.errorScans = false;
     this.errorMsg = "";
+    this.inputHidden.setFocus(); // HONEYWELL
     this.resetLogin();
     this.debugMode = await this.storage.get('debugMode');
     this.colectoraMode = await this.storage.get('colectoraMode')? true : false;
@@ -162,7 +164,22 @@ export class LoginPage implements OnInit {
   }
 
   resetLogin(){
+    this.inputHidden.setFocus(); // Honeywell
     this.scannedOperator = "";
+
+    // // Perder foco
+    // this.inputUser.setFocus();
+    // this.inputUser.getInputElement().then((input: HTMLInputElement) => {
+    //   input.blur();
+
+    //   // Recuperar foco después de un pequeño retraso
+    //   setTimeout(() => {
+    //     input.focus();
+    //   }, 1000); // Ajusta el tiempo según sea necesario
+    // });
+
+
+
     setTimeout(()=>{
     this.inputUser.setFocus();
     },1000);
@@ -216,6 +233,8 @@ export class LoginPage implements OnInit {
   //   INSERT INTO procesos(proc_codigo, proc_denom)  VALUES (710703, 'Colectada - ReInvent' );
 
   doLogin(){
+
+
     let postData = {
       "mod_codigo": 11,
       "codigo": this.scannedOperator,

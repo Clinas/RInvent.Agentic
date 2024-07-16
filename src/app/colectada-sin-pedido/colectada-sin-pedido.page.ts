@@ -26,6 +26,9 @@ import { Mensajes } from '../utils/mensajes';
 })
 export class ColectadaSinPedidoPage implements OnInit {
   @ViewChild('scanManualSearch') scanManualSearch: any;
+  @ViewChild('inputSucursal') inputSucursal: any;
+  @ViewChild('inputHidden') inputHidden: any; // Lo uso para cambio de foco en las honeywell
+
 
   // TODO: definir tipos de variables
   scannedResult : any ;
@@ -181,6 +184,7 @@ export class ColectadaSinPedidoPage implements OnInit {
   }
 
   async getCodeData(){
+    this.inputHidden.setFocus(); // Honeywell
     this.codeInfo.art_denom = "S/D";
     this.prodExiste = false;
     this.resolvingScan = true;

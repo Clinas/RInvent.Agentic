@@ -33,7 +33,7 @@
       <ion-input #inputMarca placeholder="Cliente" [(ngModel)]="cliente" [inputmode]="'text'" minlength="3"></ion-input>
     </ion-item>
     <ion-item>
-      <ion-input #inputMarca placeholder="Sucursal" [(ngModel)]="sucursal" [inputmode]="'text'" minlength="3"></ion-input>
+      <ion-input #inputSucursal placeholder="Sucursal" [(ngModel)]="sucursal" [inputmode]="'text'" minlength="3"></ion-input>
     </ion-item>
 </ion-card-content>
 </ion-card>
@@ -70,6 +70,11 @@
           </ion-card>
     </ion-card-content>
   </ion-card>
+
+  <!-- HONEYWELL -->
+  <ion-row>
+    <ion-input #inputHidden id="inputHidden"  [hidden]="true" [inputmode]="'none'"></ion-input>
+  </ion-row>
 </ion-content>
 
 <ion-footer>
