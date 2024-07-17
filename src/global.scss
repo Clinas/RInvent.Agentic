@@ -430,9 +430,26 @@ ion-item[itemLogin]{
     text-align: center; /* Si también quieres centrar el texto horizontalmente */
   }
 
-  .hidden-input {
-    display: none; /* O usar visibility: hidden; */
+
+  // ESTILOS CAMPO OCULTO HONEYWELL
+  .hidden-item-login {
+    --background: var(--bgLogin);
+    color:  var(--bgLogin);
+    height: 1px;
   }
+
+  .hidden-item-login #hiddenInput{
+    border: 1px solid var(--bgLogin);
+  }
+
+  .hidden-item {
+    --background: white;
+    color:  white;
+    height: 1px;
+  }
+
+
+
 
 
 

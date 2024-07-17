@@ -114,14 +114,10 @@ export class LoginPage implements OnInit {
     }
   }
 
-  async ionViewWillEnter(){
-  }
-
   async ionViewDidEnter() {
     this.errorMsg = "";
     this.errorScans = false;
     this.errorMsg = "";
-    this.inputHidden.setFocus(); // HONEYWELL
     this.resetLogin();
     this.debugMode = await this.storage.get('debugMode');
     this.colectoraMode = await this.storage.get('colectoraMode')? true : false;
@@ -164,25 +160,12 @@ export class LoginPage implements OnInit {
   }
 
   resetLogin(){
-    this.inputHidden.setFocus(); // Honeywell
     this.scannedOperator = "";
-
-    // // Perder foco
-    // this.inputUser.setFocus();
-    // this.inputUser.getInputElement().then((input: HTMLInputElement) => {
-    //   input.blur();
-
-    //   // Recuperar foco después de un pequeño retraso
-    //   setTimeout(() => {
-    //     input.focus();
-    //   }, 1000); // Ajusta el tiempo según sea necesario
-    // });
-
-
+    this.inputHidden.setFocus(); // Honeywell
 
     setTimeout(()=>{
     this.inputUser.setFocus();
-    },1000);
+    },1300);
     this.resetOperator();
     this.refreshModel();
   }

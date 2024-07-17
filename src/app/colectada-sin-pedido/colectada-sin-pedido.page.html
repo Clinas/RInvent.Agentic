@@ -35,6 +35,12 @@
     <ion-item>
       <ion-input #inputSucursal placeholder="Sucursal" [(ngModel)]="sucursal" [inputmode]="'text'" minlength="3"></ion-input>
     </ion-item>
+      <!-- HONEYWELL -->
+  <ion-item class="hidden-item" >
+    <ion-row>
+      <ion-input  #inputHidden id="inputHidden"  [inputmode]="'none'"></ion-input>
+    </ion-row>
+  </ion-item>
 </ion-card-content>
 </ion-card>
 <!-- {{selectedCId}} -->
@@ -42,7 +48,7 @@
 
     <!-- TARJETA DE CONSULTA MANUAL-->
     <!-- TODO: Analizar si esto va a un popup o lo muestra en la misma pagina-->
-    <ion-card>
+    <ion-card >
       <ion-card-content>
 
         <ion-item>
@@ -71,11 +77,7 @@
     </ion-card-content>
   </ion-card>
 
-  <!-- HONEYWELL -->
-  <ion-row>
-    <ion-input #inputHidden id="inputHidden"  [hidden]="true" [inputmode]="'none'"></ion-input>
-  </ion-row>
-</ion-content>
+
 
 <ion-footer>
   <ion-button (click) = "goToCameraScanner()" expand="block" class="ion-margin scanButton" color="primary"
