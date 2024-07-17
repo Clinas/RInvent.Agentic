@@ -53,22 +53,23 @@ export class LocalStorageService {
   }
 
   // Fltro el objeto por atributo del objeto, no del detalle
-  filterObjectDataByAttr(object: string, key: string, value: string){
+  filterObjectDataByAttr(object: string, key: string, value: any){
     let datos =localStorage.getItem(object) || "[]";
     let obj = datos ? JSON.parse(datos) : [];
+    console.log(obj);
     if(obj.length == 0) return [];
     return obj.filter((item: { [x: string]: string; }) => item[key] == value);
   }
 
   // Filtro el objeto por una key y valor de los detalles
   filterObjectDataByDetalleValue(object: string, key: string, value: any) {
-    let result: any = {}; 
+    let result: any = {};
     let datos = localStorage.getItem(object) || "[]";
     let obj = datos ? JSON.parse(datos) : [];
     if(obj.length == 0) return [];
 
     obj.forEach((item: any) => {
-      
+
      // Filtrar los detalles de cada item
       let detallesFiltrados = item.detalles.filter((detalle: any) => detalle.detalle[key] == value);
 
@@ -81,7 +82,7 @@ export class LocalStorageService {
           // Agregar los detalles al grupo existente
           result[item.tag].detalles.push(detallesFiltrados);
         } else {
-          
+
           // Crear un nuevo grupo con los detalles filtrados
           result[item.tag] = { tag: item.tag, detalles: detallesFiltrados };
         }
@@ -91,10 +92,10 @@ export class LocalStorageService {
   }
 
   // Filtro el objeto por fecha (si dateP es vacia devuelve los de hoy), el parametro tiene que se timestamp
-  // Si envio el valor booleano significa que estoy pidiendo los procesados 
+  // Si envio el valor booleano significa que estoy pidiendo los procesados
   // (true: procesados, false: errores), si no envio un booleando no discrimino procesados y errores
   filterObjectByProcessedByDate(object: any, value: any, dateP: any = ""): any[] {
-    let result: any[] = []; 
+    let result: any[] = [];
     let datos = localStorage.getItem(object) || "[]";
     let obj = datos ? JSON.parse(datos) : [];
     let today: any;
@@ -140,10 +141,10 @@ export class LocalStorageService {
   }
 
    // Filtro el objeto por fecha (si dateP es vacia devuelve los de hoy), el parametro tiene que se timestamp
-  // Si envio el valor booleano significa que estoy pidiendo los procesados 
+  // Si envio el valor booleano significa que estoy pidiendo los procesados
   // (true: procesados, false: errores), si no envio un booleando no discrimino procesados y errores
   filterObjectByProcessedByDateTime(object: any, value: any = '', dateP: any = ""): any[] {
-    let result: any[] = []; 
+    let result: any[] = [];
     let datos = localStorage.getItem(object) || "[]";
     let obj = datos ? JSON.parse(datos) : [];
     let today: any;
@@ -152,7 +153,7 @@ export class LocalStorageService {
 
     // TODO: setear hora y miinutos para que traiga bien (asi filtra k, pero cuando sincroniza si es de un offline lo sigue marcando rojo
     // si es un producto que no deberia sicnronizarse, esta bien?)
-    
+
     console.log(dateP);
     if(dateP != ""){
       today = new Date(parseInt(dateP));
@@ -189,7 +190,7 @@ export class LocalStorageService {
         }else{
           detallesFiltrados = item.detalles;
         }
-// console.log(detallesFiltrados);
+console.log(detallesFiltrados);
 
         // Si hay detalles filtrados, agregarlos al resultado
         if (detallesFiltrados.length > 0) {
@@ -248,7 +249,7 @@ export class LocalStorageService {
     dates = dates.filter((item: { tag: any; process_date: any; }, index: any, self: any[]) =>
       index === self.findIndex((t: {process_date: any; }) => (
         t.process_date === item.process_date
-      ))  
+      ))
     );
     return dates;
   }
@@ -269,9 +270,16 @@ export class LocalStorageService {
     dates = dates.filter((item: { tag: any; process_date: any; }, index: any, self: any[]) =>
       index === self.findIndex((t: {process_date: any; }) => (
         t.process_date === item.process_date
-      ))  
+      ))
     );
     return dates.slice().reverse();
+  }
+
+  clearObjectByProcessStatus(object: any, status: boolean){
+    let datos = localStorage.getItem(object) || "[]";
+    let obj = datos ? JSON.parse(datos) : [];
+    let cleanObject = obj.filter((objeto: { detalles: any[]; }) => objeto.detalles.some(detalle => detalle.procesado === !status));
+    localStorage.setItem(object, JSON.stringify(cleanObject));
   }
 
   getObjectTagAndDateTimeByDetalleProcesado(object: any, status: boolean){
@@ -286,12 +294,12 @@ export class LocalStorageService {
         process_date: fechaDividida
       }
     });
-    
+
     // Saco duplicados
     dates = dates.filter((item: { tag: any; process_date: any; }, index: any, self: any[]) =>
       index === self.findIndex((t: {process_date: any; }) => (
         t.process_date === item.process_date
-      ))  
+      ))
     );
     return dates.slice().reverse();
   }
@@ -350,7 +358,7 @@ export class LocalStorageService {
     const datos = localStorage.getItem(object);
     let obj = datos ? JSON.parse(datos) : [];
     let pedidoFiltrado = obj.find((elemento: { ped_numero: any; }) => elemento.ped_numero == pedido);
-    
+
     // console.log("GET PEDIDO BY ID:");
     // console.log(JSON.stringify(pedidoFiltrado));
     return pedidoFiltrado;
@@ -387,7 +395,7 @@ export class LocalStorageService {
      pedidoFiltrado.detalleColectado = [];
     }
     pedidoFiltrado.detalleColectado.push(colectado);
-    
+
     // Si estoy en modo offline marco el pedido como no sincronizado
     if(offlineMode){
       pedidoFiltrado.sincronizado = false;
@@ -421,14 +429,16 @@ export class LocalStorageService {
     const datos = localStorage.getItem(object);
     let obj = datos ? JSON.parse(datos) : [];
     const indexFiltrado = obj.findIndex((elemento: { ped_numero: any; }) => elemento.ped_numero === pedido.ped_numero);
-    obj[indexFiltrado].detalleColectado = obj[indexFiltrado].detalleColectado.filter((item: any) => item.valido !== false || item.procesado !== true);
+    // console.log(JSON.stringify(indexFiltrado)); return;
+    obj[indexFiltrado].detalleColectado = obj[indexFiltrado].detalleColectado.filter((item: any) => item.resultado  === "" && item.procesado === true);
+    // obj[indexFiltrado].detalleColectado = {};
+    // console.log(JSON.stringify(obj[indexFiltrado])); return;
     obj[indexFiltrado].cantidadItemsColectado = obj[indexFiltrado].cantidadItemsColectado - obj[indexFiltrado].itemRechazados;
     obj[indexFiltrado].itemRechazados = 0;
-    // console.log(JSON.stringify(obj[indexFiltrado]));
-    localStorage.setItem(object, JSON.stringify(obj));
+    // localStorage.setItem(object, JSON.stringify(obj));
     this.savePedidos("colectadaObj",obj);
   }
-  
+
 }
 
 

@@ -1,8 +1,35 @@
+reinvent-v1.3Beta (17-07-2024)
+-Manejo de escaneos en la HONEYWELL
+-Navegacion a cambio de frigorifico
+-Habilitar gatillo sin necesidad de desloguearse
+-Codigo de colores en colectados
+-Fix varios, incluido la lectura de productos que dan ok pero en colecatda sin pedido los agregaba al listado de
+  sincronizadodos (cuando en realidad el escaneo estaba ok, pero el producto no existia en la sucursal)
+
+reinvent-v1.2.0Beta (22-04-2024)
+- Manejo de frigorificos para Frideza
+
+reinvent-v1.2.0Beta (18-04-2024)
+Modificaciones
+- Encabezados y contenidos con estilos igules (dark para el header y light para el content)
+- Titulo del select de sincronizaciones, se cambia "Fecha proceso" por "Fecha lote" para hacerlo mas legible
+- Redireccion a configuracion cuando no esta definida la URL de la API
+- Discrimino por color "success" o "danger" la cantidad de pedidos en la busqueda de landing de colectada
+- Popup de "Cargando pedidos" en la landing de "Colectada", ajustes en la busqueda y en l alimpieza de filtro.
+
+reinvent-v1.1Beta (05-04-2024)
+- Modo debug
+- Informacion completa en listado de sincronizados/pendientes y boton para eliminar sincronizados
+- Fix refresco URL API, ya no es necesario reiniciar la aplicacion cada vez que cambiamos la URL en los settings
+- Fix en obtencion de camaras en modo OFFLINE la primera vez que intenta hacer el GET
+
 reinvent-v1.0Beta (15-03-2024)
 - Modulos de Inventario, Marca, Cambio de camara y Colectada para Sudeste.
 - Login con token
 - Manejo de sesion
 - Servicios para manejo de componentes y HTTP
+- Filtro en sincronizacion para mostrar solo pendientes o pendientes+procesados
+- Boton en sincronizacion para eliminar productos sincronizados
 
 reinvent-v02 (21-11-2023)
 - Cambios en Front End

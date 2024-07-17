@@ -14,6 +14,8 @@ import { CamarasService } from '@app/services/camaras.service';
 import { MarcaService } from '@app/services/marca.service';
 import { LocalStorageService } from '@app/services/local-storage.service';
 import { UtilesService } from '@app/services/utiles.service';
+import { DebugService } from '../services/debug.service'; 
+import { Mensajes } from '../utils/mensajes';
 
 declare var navigator: any;
 @Component({
@@ -63,6 +65,8 @@ export class AsignacionMarcaPage implements OnInit {
   storageObj: string = "marcaObj";
   errorsToday: number = 0;
   marca: string = "";
+  friCodigo: number = 0;
+
 
   constructor(
     private httpC: HttpClientService,
@@ -78,13 +82,14 @@ export class AsignacionMarcaPage implements OnInit {
     private localStorageService: LocalStorageService,
     private utilesService: UtilesService,
     private activatedRoute: ActivatedRoute,
-
+    private debugService: DebugService
     ) {}
 
     async ngOnInit() {
 
       // Inicializo el storage
       await this.storage.create();
+      this.friCodigo = await this.storage.get("selectedFrigorificoId") || -1;
     }
 
        // Acciones a tomar cuando cierro la app
@@ -269,7 +274,8 @@ export class AsignacionMarcaPage implements OnInit {
           "pro_kilos": 0,
           "pro_numero": 0,
           "pro_item": 0,
-          "pro_marca": this.marca
+          "pro_marca": this.marca,
+          "fri_codigo": this.friCodigo
         }
       };
 
@@ -288,6 +294,7 @@ export class AsignacionMarcaPage implements OnInit {
       return;
     }
 
+    try{
     this.httpC.get(Uris.URI_ESCANEOS, this.scannedResult)
     .pipe(
       finalize(() => {
@@ -303,6 +310,8 @@ export class AsignacionMarcaPage implements OnInit {
       })
     )
     .subscribe( res => {
+      this.debugService.ifDebugMode(Mensajes.DEBUG_GET_EXITOSO+"escaneos: "+JSON.stringify(res), "INFO");
+
     this.resolvingScan = false;
     if(res.pro_numero != ""){
 
@@ -332,7 +341,8 @@ export class AsignacionMarcaPage implements OnInit {
             "pro_kilos": this.scannedProKilos,
             "pro_numero": this.scannedProNumber,
             "pro_item": this.scannedProItem,
-            "pro_marca": this.marca
+            "pro_marca": this.marca,
+            "fri_codigo": this.friCodigo
           }
         };
         this.marcaService.addStorageData(this.actualProcessTag,this.actualProcessDateTime,inventarioData);
@@ -347,7 +357,7 @@ export class AsignacionMarcaPage implements OnInit {
 
     },
     (error: HttpErrorResponse) => {
-
+    this.debugService.ifDebugMode(Mensajes.DEBUG_HTTP_ERROR+"escaneos: "+JSON.stringify(error));
     this.resolvingScan = false;
     // alert("ERROR GET");
     // alert(JSON.stringify(error));
@@ -380,6 +390,9 @@ export class AsignacionMarcaPage implements OnInit {
 
       // this.marcaService.addStorageData(this.actualProcessTag,this.actualProcessDateTime,inventarioData);
     });
+    } catch (error) {
+      this.debugService.ifDebugMode(Mensajes.DEBUG_API_ERROR+"escaneos: "+JSON.stringify(error));
+    }
   }
 
   insertarMarca(){
@@ -393,10 +406,12 @@ export class AsignacionMarcaPage implements OnInit {
         "inv_camara": this.selectedCId,
         "art_denom": this.scannedArtDenom,
         "pro_kilos": this.scannedProKilos,
-        "pro_marca": this.marca
+        "pro_marca": this.marca,
+        "fri_codigo": this.friCodigo
       }
     };
 
+    try{
     // console.log(JSON.stringify(putData));
     this.httpC.put(Uris.URI_MARCA, putData)
     .pipe(
@@ -405,6 +420,8 @@ export class AsignacionMarcaPage implements OnInit {
       })
     )
     .subscribe( res => {
+      this.debugService.ifDebugMode(Mensajes.DEBUG_PUT_EXITOSO+"marca: "+JSON.stringify(res), "INFO");
+
       this.scannedArtResult = "";
       if(res.ok === false){
         // console.log(res.alertas[0]);
@@ -418,13 +435,17 @@ export class AsignacionMarcaPage implements OnInit {
       // TODO:manejo de respuestas (ok, error), en producto duplicados en postman veo bien la respuesta, aca el post no devuelve nada
     },
     (error: HttpErrorResponse) => {
+    this.debugService.ifDebugMode(Mensajes.DEBUG_HTTP_ERROR+"marca: "+JSON.stringify(error));
+
 
       this.resolvingScan = false;
       this.scannedResult = this.codeText;
       this.codeInfo.art_denom = "Error al cambiar marca";
       this.refreshModel();
     });
-
+  } catch (error) {
+    this.debugService.ifDebugMode(Mensajes.DEBUG_API_ERROR+"marca: "+JSON.stringify(error));
+  }
     // Foco sobre el input para pode volver a escanear con el lector
     if(this.lectorMode) this.scanManualSearch.setFocus();
     this.refreshModel();

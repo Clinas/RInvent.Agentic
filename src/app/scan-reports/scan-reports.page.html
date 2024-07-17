@@ -1,4 +1,4 @@
-<ion-header [translucent]="true">
+<ion-header [translucent]="true" color="dark">
   <!-- <ion-toolbar>
     <ion-title>Códigos Escaneados</ion-title>
   </ion-toolbar> -->
@@ -25,23 +25,31 @@
   </ion-card>
 </ion-header>
 
-<ion-content [fullscreen]="false">
+<ion-content [fullscreen]="false" color="light">
 
 
 
   <ion-card>
     <ion-card-content>
+      <ion-row size="12">
+        <ion-col size ="12" class="ion-text-end">
+          <ion-checkbox [(ngModel)]="onlyPendants"  (ionChange)="setDatesList()" labelPlacement="start" color="danger">
+            <ion-text color="danger">Sólo pendientes</ion-text>
+          </ion-checkbox>
+        </ion-col>
+      </ion-row>
       <ion-item>
-        <ion-label class="custom-label-select-tags">Fecha Proceso:</ion-label>
+        <ion-label class="custom-label-select-tags">Fecha Lote:</ion-label>
         <ion-select [(ngModel)]="selectedDateAndTag" (ionChange)="getScansByDate()" class="custom-select-tags">
           <ion-select-option *ngFor="let item of datesAndTags" [value]="item.tag">
               {{ item.process_date }}
           </ion-select-option>
         </ion-select>
       </ion-item>
-      
+
       <!-- INVENTARIO / CAMBIO DE CAMARA  -->
       <ion-grid *ngIf="actualProcess == 'inventario' || actualProcess == 'cambio-camara'">
+
         <ion-row size="12">
           <ion-col size="5">
            FECHA INV.
@@ -154,19 +162,88 @@
           </ion-item>
       </ion-list>
       <!-- FIN ASIGNACION DE MARCA -->
+
+       <!-- COLECTADA SIN PEDIDO -->
+       <ion-grid *ngIf="actualProcess == 'colectada-sin-pedido'">
+
+        <ion-row size="12">
+          <ion-col size="5">
+           CODIGO
+          </ion-col>
+          <ion-col size="3">
+            CUENTA
+          </ion-col>
+          <ion-col size="4">
+            SUCURSAL
+          </ion-col>
+        </ion-row>
+        </ion-grid>
+
+      <ion-list id="listScansError" *ngIf="actualProcess == 'colectada-sin-pedido'">
+            <ion-item *ngFor="let detalle of detailError" color="danger">
+            <ion-grid>
+            <ion-row size="12">
+              <ion-col size="5">
+                {{ detalle.producto.numeroScanner }}
+              </ion-col>
+              <ion-col size="3">
+                {{ detalle.cue_codigo }}
+              </ion-col>
+              <ion-col size="4">
+                {{ detalle.csuc_numero }}
+              </ion-col>
+            </ion-row>
+            </ion-grid>
+            </ion-item>
+      </ion-list>
+
+      <ion-list id="listScansSuccess" *ngIf="!filterError && ( actualProcess == 'colectada-sin-pedido')">
+        <ion-item *ngFor="let detalle of detailSuccess" [color]="detalle.resultado == 'Ok' ? 'success' : 'warning'">
+          <!-- <ion-item *ngFor="let detalle of detailSuccess"  [color]="detalle.art_denom == '' ? 'warning' : 'success'"> -->
+          <ion-grid>
+            <ion-row size="12">
+              <ion-col size="5">
+                {{ detalle.producto.numeroScanner }}
+              </ion-col>
+              <ion-col size="3">
+                {{ detalle.cue_codigo }}
+              </ion-col>
+              <ion-col size="4">
+                {{ detalle.csuc_numero }}
+                <!-- <ion-item lines="none" class="transparent-item" *ngIf="detalle.art_denom == ''">
+                  <ion-icon color="danger"  slot="end" name="alert-circle-outline"></ion-icon>
+                </ion-item> -->
+                <!-- <ion-text color="danger" style="font-weight: bolder; margin: 5px; font-size: 20px !important;"  *ngIf="detalle.art_denom == ''"> !</ion-text> -->
+              </ion-col>
+            </ion-row>
+            <ion-row size="12" *ngIf="detalle.resultado && detalle.resultado != 'Ok'">
+              <ion-col>
+                {{ detalle.resultado }}
+              </ion-col>
+            </ion-row>
+            </ion-grid>
+          </ion-item>
+      </ion-list>
+      <!-- FIN COLECTADA SIN PEDIDO -->
+
     </ion-card-content>
   </ion-card>
 </ion-content>
 
 <ion-footer>
-  <ion-button (click)="confirmSyncTags()" expand="block" class="ion-margin" color="primary" 
+  <ion-button (click)="confirmSyncTags()" expand="block" class="ion-margin" color="primary"
   id="syncButton" disabled="{{syncDisabled || offlineMode }}">
     <ion-icon slot="start" name="sync-circle"> </ion-icon>
     Sincronizar
   </ion-button>
-    <ion-button (click)="goToOrigin()" expand="block" class="ion-margin" color="light" 
+  <ion-button (click)="confirmDeleteSynced()" expand="block" class="ion-margin" color="danger"
+  id="delButton" disabled="{{ !detailSuccess || detailSuccess.length <= 0 || onlyPendants}}">
+    <ion-icon slot="start" name="trash"></ion-icon>
+    Limpiar Procesados
+  </ion-button>
+    <ion-button (click)="goToOrigin()" expand="block" class="ion-margin" color="light"
 id="backButton">
   <ion-icon slot="start" name="backspace"> </ion-icon>
-  Volver 
+  Volver
 </ion-button>
 </ion-footer>

@@ -14,7 +14,7 @@ import { IonicStorageModule } from '@ionic/storage-angular';
 
 @NgModule({
   declarations: [AppComponent, NumericOnlyDirective],
-  imports: [BrowserModule, IonicModule.forRoot(), AppRoutingModule, HttpClientModule, 
+  imports: [BrowserModule, IonicModule.forRoot(), AppRoutingModule, HttpClientModule,
     FormsModule, IonicStorageModule.forRoot()],
   providers: [{ provide: RouteReuseStrategy, useClass: IonicRouteStrategy }, Vibration],
   bootstrap: [AppComponent],

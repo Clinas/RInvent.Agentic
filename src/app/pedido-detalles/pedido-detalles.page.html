@@ -1,10 +1,10 @@
-<ion-header [translucent]="true">
+<ion-header [translucent]="true" color="dark">
   <ion-toolbar>
     <ion-title>DETALLES PEDIDO</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content>
+<ion-content color="light">
   <!-- <ion-card>
     <ion-card-content>
       <ion-row>
@@ -53,6 +53,9 @@
       <ion-col size="2" class="pedidoDetalle">
         {{ pedido.pedd_kilos }} Kg
       </ion-col>
+    </ion-row>
+    <ion-row class="rowProdPedido">
+      <ion-col  class="pedidoMensaje">UNIDADES PEDIDAS: {{ pedido.pedd_canuni  }}</ion-col>
     </ion-row>
   </ion-card>
   

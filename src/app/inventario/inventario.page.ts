@@ -15,6 +15,9 @@ import { InventarioService } from '@app/services/inventario.service';
 import { LocalStorageService } from '@app/services/local-storage.service';
 import { UtilesService } from '@app/services/utiles.service';
 
+import { DebugService } from '../services/debug.service';
+import { Mensajes } from '../utils/mensajes';
+
 declare var navigator: any;
 
 @Component({
@@ -40,7 +43,7 @@ export class InventarioPage implements OnInit {
   syncedProducts: number = 0;
   outOfSyncBadgeColor: string = "success";
   listadoCamaras: any = [];
-  offlineMode: boolean = false; 
+  offlineMode: boolean = false;
   sessionScans: any = [];
   allScans: any;
   allScansObj: any;
@@ -62,6 +65,7 @@ export class InventarioPage implements OnInit {
   resolvingScan: boolean = false;
   storageObj: string = "inventarioObj";
   errorsToday: number = 0;
+  friCodigo: number = 0;
 
   constructor(
     private httpC: HttpClientService,
@@ -77,13 +81,14 @@ export class InventarioPage implements OnInit {
     private localStorageService: LocalStorageService,
     private utilesService: UtilesService,
     private activatedRoute: ActivatedRoute,
-
+    private debugService: DebugService
     ) {}
 
     async ngOnInit() {
 
       // Inicializo el storage
       await this.storage.create();
+      this.friCodigo = await this.storage.get("selectedFrigorificoId") || -1;
     }
 
        // Acciones a tomar cuando cierro la app
@@ -93,15 +98,27 @@ export class InventarioPage implements OnInit {
     // Se ejecuta una vez que termino de inicalizar la pagina, sirve para cuando me voy y vuelvo a la pagina
     async ngAfterViewInit() {
     }
- 
+
     // Para poner el foco en el campo de busqueda al iniciar la app y termina de iniciallizar, no es lo mismo que el ngOnInit()
    async ionViewDidEnter() {
 
         // LIMPIAR OBJETO
     // this.localStorageService.clearObjectData(this.storageObj);
     ////
-    
+
+    this.selectedCId = -1;
     this.listadoCamaras = await this.camarasService.getCamaras();
+
+    // Si no tengo internet el get camarasa sale por el try/catch y devuelve undefined, no es lo mismo que ponerse offline
+    // el servicio http se emcarga de setear el modo offline pero las camaras las tengo que obtener igualmente por fuera
+    // del servicio de camaras
+    if( this.listadoCamaras == undefined){
+      console.log("Sin internet, obtengo camaras del loal storage");
+      this.localStorageCamaras = localStorage.getItem('localStorageCamaras');
+      let localStorageCamaras = JSON.parse(this.localStorageCamaras);
+      this.listadoCamaras = this.camarasService.generateCamarasList(localStorageCamaras);
+    }
+
     this.actualProcess = localStorage.getItem("actualProcess") || "";
     this.actualProcessTag = localStorage.getItem("actualProcessTag") || "";
     this.actualProcessDateTime = localStorage.getItem("actualProcessDateTime") || "";
@@ -112,7 +129,7 @@ export class InventarioPage implements OnInit {
     setTimeout(()=>{
       this.maxCalendarDate =  new Date(new Date().setDate(new Date().getDate())).toISOString();
       this.minCalendarDate =  new Date(new Date().setMonth(new Date().getMonth()-1)).toISOString();
-      this.scanDate =  new Date(new Date().setDate(new Date().getDate())).toISOString(); 
+      this.scanDate =  new Date(new Date().setDate(new Date().getDate())).toISOString();
 
       // Seteo la fecha al dia de hoy por defecto
       if(this.activatedRoute.snapshot.paramMap.get('scanDate')){
@@ -148,7 +165,7 @@ export class InventarioPage implements OnInit {
       this.codeInfo = {};
       this.refreshModel();
     }
-    
+
     // Metodo para actualizar el "scope", similaral $scope.$apply
     refreshModel(){
       this.cdRef.detectChanges();
@@ -220,7 +237,8 @@ export class InventarioPage implements OnInit {
           "art_denom": "",
           "pro_kilos": 0,
           "pro_numero": 0,
-          "pro_item": 0
+          "pro_item": 0,
+          "fri_codigo": this.friCodigo
         }
       };
       this.inventarioService.addStorageData(this.actualProcessTag,this.actualProcessDateTime,inventarioData);
@@ -235,6 +253,7 @@ export class InventarioPage implements OnInit {
       return;
     }
 
+    try {
     this.httpC.get(Uris.URI_ESCANEOS, this.scannedResult)
     .pipe(
       finalize(() => {
@@ -244,12 +263,14 @@ export class InventarioPage implements OnInit {
             this.scanManualSearch.setFocus();
           }
           this.errorsToday =  this.localStorageService.getScansQttyByObjStatusDate(this.storageObj);
-          this.refreshModel();  
+          this.refreshModel();
         },250);
 
       })
     )
     .subscribe( res => {
+      this.debugService.ifDebugMode(Mensajes.DEBUG_GET_EXITOSO+"escaneos: "+JSON.stringify(res), "INFO");
+
     this.resolvingScan = false;
     if(res.pro_numero != ""){
         this.codeInfo = res;
@@ -272,7 +293,8 @@ export class InventarioPage implements OnInit {
             "art_denom": this.scannedArtDenom,
             "pro_kilos": this.scannedProKilos,
             "pro_numero": this.scannedProNumber,
-            "pro_item": this.scannedProItem
+            "pro_item": this.scannedProItem,
+            "fri_codigo": this.friCodigo
           }
         };
         this.inventarioService.addStorageData(this.actualProcessTag,this.actualProcessDateTime,inventarioData);
@@ -287,6 +309,7 @@ export class InventarioPage implements OnInit {
       }
     },
     (error: HttpErrorResponse) => {
+    this.debugService.ifDebugMode(Mensajes.DEBUG_HTTP_ERROR+"escaneos: "+JSON.stringify(error));
 
     this.resolvingScan = false;
     this.scannedResult = this.codeText;
@@ -299,6 +322,9 @@ export class InventarioPage implements OnInit {
         }
       },250);
     });
+  } catch (error) {
+    this.debugService.ifDebugMode(Mensajes.DEBUG_API_ERROR+"escaneos: "+JSON.stringify(error));
+  }
   }
 
   insertarInventario(){
@@ -310,9 +336,11 @@ export class InventarioPage implements OnInit {
         "numeroScanner": this.scannedResult,
         "inv_camara": this.selectedCId,
         "art_denom": this.scannedArtDenom,
-        "pro_kilos": this.scannedProKilos
+        "pro_kilos": this.scannedProKilos,
+        "fri_codigo": this.friCodigo
       }
     };
+    try{
     this.httpC.post(Uris.URI_INVENTARIO, postData)
     .pipe(
       finalize(() => {
@@ -320,6 +348,8 @@ export class InventarioPage implements OnInit {
       })
     )
     .subscribe( res => {
+      this.debugService.ifDebugMode(Mensajes.DEBUG_POST_EXITOSO+"inventario: "+JSON.stringify(res), "INFO");
+
       this.scannedArtResult = "";
       if(res.ok === false){
       this.scannedArtResult = res.alertas[0];
@@ -329,11 +359,16 @@ export class InventarioPage implements OnInit {
       // TODO:manejo de respuestas (ok, error), en producto duplicados en postman veo bien la respuesta, aca el post no devuelve nada
     },
     (error: HttpErrorResponse) => {
+    this.debugService.ifDebugMode(Mensajes.DEBUG_HTTP_ERROR+"inventario: "+JSON.stringify(error));
+
       this.resolvingScan = false;
       this.scannedResult = this.codeText;
       this.codeInfo.art_denom = "Error al insertar el producto";
       this.refreshModel();
     });
+  } catch (error) {
+    this.debugService.ifDebugMode(Mensajes.DEBUG_API_ERROR+"inventario: "+JSON.stringify(error));
+  }
 
     // Foco sobre el input para pode volver a escanear con el lector
     if(this.lectorMode) this.scanManualSearch.setFocus();

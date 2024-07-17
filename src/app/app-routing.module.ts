@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { PreloadAllModules, RouterModule, Routes } from '@angular/router';
 
 const routes: Routes = [
-  
+
   {
     path: '',
     // redirectTo: 'landing',
@@ -148,7 +148,20 @@ const routes: Routes = [
   {
     path: 'pedido-rechazados/:pedido',
     loadChildren: () => import('./pedido-rechazados/pedido-rechazados.module').then( m => m.PedidoRechazadosPageModule)
+  },
+  {
+    path: 'landing-frigorifico',
+    loadChildren: () => import('./landing-frigorifico/landing-frigorifico.module').then( m => m.LandingFrigorificoPageModule)
+  },
+  {
+    path: 'colectada-sin-pedido',
+    loadChildren: () => import('./colectada-sin-pedido/colectada-sin-pedido.module').then( m => m.ColectadaSinPedidoPageModule)
+  },
+  {
+    path: 'colectada-sin-pedido/:cliente/:sucursal',
+    loadChildren: () => import('./colectada-sin-pedido/colectada-sin-pedido.module').then( m => m.ColectadaSinPedidoPageModule)
   }
+
 
 
 

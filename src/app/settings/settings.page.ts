@@ -15,6 +15,7 @@ export class SettingsPage implements OnInit {
   useMobile: boolean = true; // Por defecto por ahora
   lectorMode: boolean = true; // Por defecto por ahora
   offlineMode: boolean = false;
+  debugMode: boolean = false;
   colectoraMode: boolean = false;
   buttonAlertSave: any;
   backButton: any;
@@ -29,12 +30,12 @@ export class SettingsPage implements OnInit {
   }
 
   ngOnInit() {
-    this.getSettings();
     this.operator = JSON.parse(localStorage.getItem('operator') || "");
-
   }
 
   ionViewDidEnter(){
+    this.getSettings();
+    // alert(JSON.stringify(this.operator));
   }
   
   // POPUPS para alertas
@@ -111,10 +112,11 @@ export class SettingsPage implements OnInit {
 
      // USO "STORAGE"
       this.storage.create();
-      this.useWifi = await this.storage.get('useWifi');  
-      this.useMobile = await this.storage.get('useMobile');
+      // this.useWifi = await this.storage.get('useWifi');  
+      // this.useMobile = await this.storage.get('useMobile');
       this.lectorMode = await this.storage.get('lectorMode');
       this.offlineMode = await this.storage.get('offlineMode');
+      this.debugMode = await this.storage.get('debugMode');
 
       this.colectoraMode = await this.storage.get('colectoraMode');
       this.scannerDelay = await this.storage.get('scannerDelay') > 0? await this.storage.get('scannerDelay') : this.scannerDelay * 1000;
@@ -124,18 +126,18 @@ export class SettingsPage implements OnInit {
   }
 
   async saveSettings(){
-    // console.log("SAVING SETTINGS");
     try {
 
       // USO  "PLATFORM"
       localStorage.setItem('urlAPI',this.urlAPI.trim()); 
-
+ 
        // USO "STORAGE"
       this.storage.create();
       this.storage.set('useWifi',this.useWifi);
       this.storage.set('useMobile',this.useMobile);
       this.storage.set('lectorMode',this.lectorMode);
       this.storage.set('offlineMode',this.offlineMode);
+      this.storage.set('debugMode',this.debugMode);
       this.storage.set('colectoraMode',this.colectoraMode);
       this.storage.set('scannerDelay',this.scannerDelay);
       this.presentAlertSaveSettingsOk();

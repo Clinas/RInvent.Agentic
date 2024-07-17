@@ -96,6 +96,8 @@ export class BarcodeScanningModalComponent
   fromHome: boolean = false;
   marca: string = "";
   pedido: string = "";
+  cliente: string = "";
+  sucursal: string = "";
 
   constructor(
     private readonly dialogService: DialogService,
@@ -118,6 +120,8 @@ export class BarcodeScanningModalComponent
     this.selectedCId = this.navParams.get('selectedCId') || "";
     this.marca =  this.navParams.get('marca') || "";
     this.pedido =  this.navParams.get('pedido') || "";
+    this.cliente =  this.navParams.get('cliente') || "";
+    this.sucursal =  this.navParams.get('sucursal') || "";
 
     setTimeout(() => {
       this.startScan();
@@ -196,7 +200,7 @@ export class BarcodeScanningModalComponent
           }
           listener.remove();
           this.closeModal(event.barcode);
-          
+
           // Tomo el valor escaneado para poder enviarlo a la pagina destino en el stopScan()
           this.scannedCode = event.barcode.rawValue;
 
@@ -206,14 +210,14 @@ export class BarcodeScanningModalComponent
     await BarcodeScanner.startScan(options);
   }
 
-  
+
 
   private async stopScan(): Promise<void> {
     // Show everything behind the modal again
     document.querySelector('body')?.classList.remove('barcode-scanning-active');
 
     await BarcodeScanner.stopScan();
-      let returnTo = await localStorage.getItem('actualProcess') || ""; 
+      let returnTo = await localStorage.getItem('actualProcess') || "";
       switch (returnTo) {
         case "cambio-camara":
           this.router.navigate(["cambio-camara" ,this.scannedCode, this.selectedCId]);
@@ -223,13 +227,16 @@ export class BarcodeScanningModalComponent
           break;
         case "login":
           this.router.navigate(["login", this.scannedCode]);
-          break;        
+          break;
         case "asignacion-marca":
         this.router.navigate(["asignacion-marca" ,this.scannedCode, this.marca]);
         break;
         case "colectada":
           this.router.navigate(["colectada" ,this.scannedCode, this.pedido]);
           break;
+          case "colectada-sin-pedido":
+            this.router.navigate(["colectada-sin-pedido" ,this.scannedCode, this.cliente, this.sucursal]);
+            break;
       default:
         break;
     }

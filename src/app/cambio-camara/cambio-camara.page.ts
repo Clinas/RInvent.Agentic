@@ -15,6 +15,9 @@ import { CambioCamaraService } from '@app/services/cambio-camara.service';
 import { LocalStorageService } from '@app/services/local-storage.service';
 import { UtilesService } from '@app/services/utiles.service';
 
+import { DebugService } from '../services/debug.service'; 
+import { Mensajes } from '../utils/mensajes';
+
 @Component({
   selector: 'app-cambio-camara',
   templateUrl: './cambio-camara.page.html',
@@ -60,6 +63,8 @@ export class CambioCamaraPage implements OnInit {
   resolvingScan: boolean = false;
   storageObj: string = "camaraObj";
   errorsToday: number = 0;
+  friCodigo: number = 0;
+
   constructor(
     private httpC: HttpClientService,
     private camarasService: CamarasService,
@@ -74,6 +79,8 @@ export class CambioCamaraPage implements OnInit {
     private localStorageService: LocalStorageService,
     private utilesService: UtilesService,
     private activatedRoute: ActivatedRoute,
+    private debugService: DebugService
+
 
     ) {}
 
@@ -81,6 +88,7 @@ export class CambioCamaraPage implements OnInit {
 
       // Inicializo el storage
       await this.storage.create();
+      this.friCodigo = await this.storage.get("selectedFrigorificoId") || -1;
     }
 
        // Acciones a tomar cuando cierro la app
@@ -101,9 +109,21 @@ export class CambioCamaraPage implements OnInit {
         // LIMPIAR OBJETO
         // this.localStorageService.clearObjectData(this.storageObj);
         ////
-    
 
+    this.selectedCId = -1;
     this.listadoCamaras = await this.camarasService.getCamaras();
+
+    // Si no tengo internet el get camarasa sale por el try/catch y devuelve undefined, no es lo mismo que ponerse offline
+    // el servicio http se emcarga de setear el modo offline pero las camaras las tengo que obtener igualmente por fuera
+    // del servicio de camaras
+    if( this.listadoCamaras == undefined){
+      console.log("Sin internet, obtengo camaras del loal storage");
+      this.localStorageCamaras = localStorage.getItem('localStorageCamaras');
+      let localStorageCamaras = JSON.parse(this.localStorageCamaras);
+      this.listadoCamaras = this.camarasService.generateCamarasList(localStorageCamaras);
+    }
+
+
     this.actualProcess = localStorage.getItem("actualProcess") || "";
     this.actualProcessTag = localStorage.getItem("actualProcessTag") || "";
     this.actualProcessDateTime = localStorage.getItem("actualProcessDateTime") || "";
@@ -240,7 +260,8 @@ export class CambioCamaraPage implements OnInit {
           "art_denom": "",
           "pro_kilos": 0,
           "pro_numero": 0,
-          "pro_item": 0
+          "pro_item": 0,
+          "fri_codigo": this.friCodigo
         }
       };
 
@@ -258,7 +279,7 @@ export class CambioCamaraPage implements OnInit {
       // TODO: mostrar info del codigo que agregue offline (en amarillo?)
       return;
     }
-
+    try{
     this.httpC.get(Uris.URI_ESCANEOS, this.scannedResult)
     .pipe(
       finalize(() => {
@@ -274,6 +295,8 @@ export class CambioCamaraPage implements OnInit {
       })
     )
     .subscribe( res => {
+      this.debugService.ifDebugMode(Mensajes.DEBUG_GET_EXITOSO+"escaneos: "+JSON.stringify(res), "INFO");
+
     this.resolvingScan = false;
     if(res.pro_numero != ""){
 
@@ -302,7 +325,8 @@ export class CambioCamaraPage implements OnInit {
             "art_denom": this.scannedArtDenom,
             "pro_kilos": this.scannedProKilos,
             "pro_numero": this.scannedProNumber,
-            "pro_item": this.scannedProItem
+            "pro_item": this.scannedProItem,
+            "fri_codigo": this.friCodigo
           }
         };
         this.cambioCamaraService.addStorageData(this.actualProcessTag,this.actualProcessDateTime,inventarioData);
@@ -317,6 +341,8 @@ export class CambioCamaraPage implements OnInit {
 
     },
     (error: HttpErrorResponse) => {
+    this.debugService.ifDebugMode(Mensajes.DEBUG_HTTP_ERROR+"escaneos: "+JSON.stringify(error));
+
     this.resolvingScan = false;
     // alert("ERROR GET");
     // alert(JSON.stringify(error));
@@ -349,6 +375,9 @@ export class CambioCamaraPage implements OnInit {
 
       // this.inventarioService.addStorageData(this.actualProcessTag,this.actualProcessDateTime,inventarioData);
     });
+    } catch (error) {
+      this.debugService.ifDebugMode(Mensajes.DEBUG_API_ERROR+"escaneos: "+JSON.stringify(error));
+    }
   }
 
   cambioCamara(){
@@ -361,10 +390,12 @@ export class CambioCamaraPage implements OnInit {
         "numeroScanner": this.scannedResult,
         "inv_camara": this.selectedCId,
         "art_denom": this.scannedArtDenom,
-        "pro_kilos": this.scannedProKilos
+        "pro_kilos": this.scannedProKilos,
+        "fri_codigo": this.friCodigo
       }
     };
 
+    try{
     // console.log(JSON.stringify(postData));
     this.httpC.put(Uris.URI_CAMBIO_CAMARA, postData)
     .pipe(
@@ -375,6 +406,8 @@ export class CambioCamaraPage implements OnInit {
       })
     )
     .subscribe( res => {
+      this.debugService.ifDebugMode(Mensajes.DEBUG_PUT_EXITOSO+"camara: "+JSON.stringify(res), "INFO");
+
       if(res.ok === false){
         // console.log(res.alertas[0]);
       // this.codeInfo.art_denom += "( "+ res.alertas[0] +" )";
@@ -384,12 +417,17 @@ export class CambioCamaraPage implements OnInit {
       this.resolvingScan = false;
     },
     (error: HttpErrorResponse) => {
+    this.debugService.ifDebugMode(Mensajes.DEBUG_HTTP_ERROR+"camara: "+JSON.stringify(error));
+
       this.resolvingScan = false;
       this.scannedArtResult = error.error;
       // this.scannedResult = this.codeText;
       // this.codeInfo.art_denom = "";
       // this.refreshModel();
     });
+  } catch (error) {
+    this.debugService.ifDebugMode(Mensajes.DEBUG_API_ERROR+"camara: "+JSON.stringify(error));
+  }
 
 }
 

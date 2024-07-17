@@ -74,13 +74,13 @@
     --ion-background-color: transparent;
   }
 
-  
+
   ion-item {
     --highlight-height: 0 !important;
     --highlight-color-focused: transparent !important;
     --highlight-color-invalid: transparent !important;
   }
-  
+
   ion-input {
     --border-color: #ccc !important; /* Change the border color when not focused */
     --placeholder-color: #999 !important; /* Change the placeholder color */
@@ -96,15 +96,15 @@
   ion-col[align-center]{
     text-align: center;
   }
-  
+
   ion-col[align-left]{
     text-align: left;
   }
-  
+
   ion-col[align-right]{
     text-align: right;
   }
-  
+
   ion-col[justified]{
     text-align: justify;
   }
@@ -113,6 +113,10 @@
   ion-toolbar {
     //--background: #4d997d;
     font-family: Verdana, Geneva, Tahoma, sans-serif;
+    }
+
+    ion-title{
+      font-size: 18px;
     }
 
   /*Color de fondo del contenido --> SI DEFINO ESTO SE ROMPE LA TRASPARENCIA DE LA CAMARA Y NO LA MUESTRA*/
@@ -151,15 +155,15 @@
   // --> INFO ESCANEO
 
   .infoManualDiv{
-    display: flex; 
-    align-items: center; 
+    display: flex;
+    align-items: center;
     justify-content: center;
     color: white;
   }
 
   .infoScanContent{
-  display: flex; 
-  align-items: center; 
+  display: flex;
+  align-items: center;
   justify-content: center;
   margin-top: 30% !important;
   background-color: white;
@@ -219,8 +223,13 @@
   }
 
   .labelsOptionsScan {
-    --placeholder-color:red; 
+    --placeholder-color:red;
     font-size: 15px;
+    font-family: Verdana, Geneva, Tahoma, sans-serif;
+  }
+
+  .labelsOptionsFrigo {
+    font-size: 20px;
     font-family: Verdana, Geneva, Tahoma, sans-serif;
   }
 
@@ -277,7 +286,7 @@
 }
 
 .scanInfoContent {
-  text-align: left; 
+  text-align: left;
   font-size: 25px;
   background-color: transparent !important;
 }
@@ -292,7 +301,7 @@ ion-button{
 
 .landing-button {
   width: 94vw; /* Establece el ancho al % del ancho de la ventana */
-  height: 18vh; /* Establece la altura al % de la altura de la ventana */
+  height: 12vh; /* Establece la altura al % de la altura de la ventana */
   font-size: 25px;
   --border-radius: 15px;
 }
@@ -399,12 +408,49 @@ ion-item[itemLogin]{
     left: 50%;
     transform: translate(-50%, -50%);
   }
-  
+
   .floating-icon {
     display: inline-block;
     font-size: 350px;
-    background-color:  var(--bgLogin);  
+    background-color:  var(--bgLogin);
   }
+
+  .titleFrigorifico{
+    color: white;
+    background-color: red;
+    text-transform: uppercase;
+    font-weight: bold;
+  }
+
+  .middle-aligned {
+    display: flex;
+    align-items: center;
+    height: 100%; /* Ajusta según sea necesario */
+    justify-content: center;
+    text-align: center; /* Si también quieres centrar el texto horizontalmente */
+  }
+
+
+  // ESTILOS CAMPO OCULTO HONEYWELL
+  .hidden-item-login {
+    --background: var(--bgLogin);
+    color:  var(--bgLogin);
+    height: 1px;
+  }
+
+  .hidden-item-login #hiddenInput{
+    border: 1px solid var(--bgLogin);
+  }
+
+  .hidden-item {
+    --background: white;
+    color:  white;
+    height: 1px;
+  }
+
+
+
+
 
 
 

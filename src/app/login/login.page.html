@@ -3,9 +3,9 @@
     <ion-icon name="settings-outline" style="position: absolute; top: 0; right: 0; margin: 10px; font-size: 40px;" (click)="goToSettings()"></ion-icon>
     <ion-icon name="cloud-offline-outline" style="position: absolute; top: 0; right: 60px; margin-top: 10px; font-size: 40px;" *ngIf="offlineMode"></ion-icon>
     <!-- <ion-icon name="bug-outline" style="position: absolute; top: 0; left: -10px; margin-top: 10px; font-size: 40px;" *ngIf="debugMode"  (click)="disableDebug()"></ion-icon> -->
-  
+
     <ion-grid id="gridBienvenida">
-      
+
       <ion-row id="rowNombreApp">
         <ion-col align-center>
           {{ appName }}
@@ -14,7 +14,7 @@
 
       <ion-row id="rowVersionApp">
         <ion-col align-center>
-          <!-- {{ appVersion }} -->
+          {{ appVersion }}
         </ion-col>
       </ion-row>
 
@@ -42,11 +42,26 @@
         </ion-col>
       </ion-row>
 
+
+
     </ion-grid>
-    
+
+
+
   </ion-item>
+
+    <!-- HONEYWELL -->
+  <ion-item class="hidden-item-login" >
+    <ion-row>
+      <ion-input #inputHidden id="inputHidden"  [inputmode]="'none'"></ion-input>
+    </ion-row>
+  </ion-item>
+
 
   <div class="floating-icon-container">
     <ion-icon name="person-circle-outline" class="floating-icon"></ion-icon>
   </div>
+
+
+
 </ion-content>

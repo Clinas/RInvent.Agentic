@@ -1,5 +1,5 @@
 
-<ion-header collapse="fade">
+<ion-header collapse="fade" color="dark">
   <ion-toolbar>
     <ion-row>
       <ion-col size="6">
@@ -19,7 +19,7 @@
 
 <!-- TODO: Menu para configurar conexion (uso de wifi y datos) y configuraciones generales (URL de la API, etc)-->
 <!-- VER LOCAL STORAGE para guardar configs-->
-<ion-content [fullscreen]="true">
+<ion-content [fullscreen]="true" color="light">
   
     <!-- TARJETA DEL SCANNER-->
   <!--TODO: la fecha no puede ser mayor que hoy - deberia tener el limite menor?-->
@@ -96,15 +96,15 @@
   </ion-card-content>
   </ion-card>
 
-  <ion-list id="listProcesos"  style="background-color: white;" *ngIf="listPedidos.length >0 ">
-    <ion-card *ngIf="listPedidos.length > 0" style="text-align: right;">
+  <ion-list id="listProcesos"  style="background-color: white;" *ngIf="listPedidos.length >=0 ">
+    <ion-card *ngIf="listPedidos.length >= 0" style="text-align: right;">
       <ion-card-content>
         <ion-row>
           <ion-col size="8" style="text-align: left;">
             <ion-text *ngIf="lastSearch != ''">Última búsqueda: </ion-text>{{ lastSearch }} 
           </ion-col>
           <ion-col size="4">
-            {{ qttyPedidos }} Pedido/s
+            <ion-text [attr.color]="qttyPedidos > 0 ? 'success' : 'danger'">{{ qttyPedidos }} Pedido/s</ion-text>
           </ion-col>
         </ion-row>
       </ion-card-content>
@@ -119,7 +119,7 @@
             {{ pedido.ped_fecha }}
           </ion-col>
           <ion-col size="1">
-            <ion-badge color="dark">{{ pedido.cantidadItemsPedido }}</ion-badge>
+            <ion-badge color="dark">{{ pedido.cantidadProductoPedido }}</ion-badge>
           </ion-col>
           <ion-col size="1">
             <ion-badge color="success">{{ pedido.cantidadItemsColectado }}</ion-badge>

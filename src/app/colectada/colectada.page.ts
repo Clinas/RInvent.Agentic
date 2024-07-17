@@ -14,6 +14,8 @@ import { CamarasService } from '@app/services/camaras.service';
 import { InventarioService } from '@app/services/inventario.service';
 import { LocalStorageService } from '@app/services/local-storage.service';
 import { UtilesService } from '@app/services/utiles.service';
+import { DebugService } from '../services/debug.service'; 
+import { Mensajes } from '../utils/mensajes';
 
 declare var navigator: any;
 @Component({
@@ -72,6 +74,7 @@ export class ColectadaPage implements OnInit {
   cantidadItemsPedidos: any;
   cantidadItemsColectados: any;
   cantidadItemsRechazados: any;
+  friCodigo: number = 0;
 
   constructor(
     private httpC: HttpClientService,
@@ -87,7 +90,7 @@ export class ColectadaPage implements OnInit {
     private localStorageService: LocalStorageService,
     private utilesService: UtilesService,
     private activatedRoute: ActivatedRoute,
-
+    private debugService: DebugService
     ) {}
 
     async ngOnInit() {
@@ -96,6 +99,8 @@ export class ColectadaPage implements OnInit {
 
       // Inicializo el storage
       await this.storage.create();
+      this.friCodigo = await this.storage.get("selectedFrigorificoId") || -1;
+
     }
 
        // Acciones a tomar cuando cierro la app
@@ -117,7 +122,7 @@ export class ColectadaPage implements OnInit {
 
     // if(this.activatedRoute.snapshot.paramMap.get('pedido')){
       this.pedidoInProcess =this.localStorageService.getPedidoById(this.storageObj, this.pedido);
-      console.log(JSON.stringify(this.pedidoInProcess));
+      // console.log(JSON.stringify(this.pedidoInProcess));
 
 
       this.nroPedido = this.pedidoInProcess.ped_numero;
@@ -221,13 +226,24 @@ export class ColectadaPage implements OnInit {
     this.codeInfo.art_denom = "Producto agregado al listado a sincronizar";
     this.prodExiste = true;
     this.resolvingScan = false;
+    // let colectadoData = {
+    //       "numeroScanner": this.scannedResult,
+    //       "valido": true,
+    //       "procesado": false,
+    //       "mensaje": "",
+    //       "fri_codigo": this.friCodigo
+    // };
+
     let colectadoData = {
-          "numeroScanner": this.scannedResult,
-          "valido": true,
-          "procesado": false,
-          "mensaje": "",
-    };
- 
+    "procesado": false,
+    "resultado": "",
+    "fri_codigo": this.friCodigo,
+    "detalle": {
+      "inv_camara": 0,
+      "numeroScanner":  this.scannedResult
+    }
+  }
+
     // Guardo el colectado en el array del pedido seleccionado 
     this.localStorageService.setColectadoByPedidoId(this.storageObj,this.nroPedido,colectadoData, this.offlineMode);
 
@@ -246,6 +262,7 @@ export class ColectadaPage implements OnInit {
     return;
   }
 
+  try{
   this.httpC.get(Uris.URI_ESCANEOS, this.scannedResult)
   .pipe(
     finalize(() => {
@@ -261,8 +278,10 @@ export class ColectadaPage implements OnInit {
     })
   )
   .subscribe( res => {
+    this.debugService.ifDebugMode(Mensajes.DEBUG_GET_EXITOSO+"escaneos: "+JSON.stringify(res), "INFO");
+
     // console.log(JSON.stringify(res));
-  this.resolvingScan = false;
+    this.resolvingScan = false;
 
   if(res.pro_numero != ""){
       this.codeInfo = res;
@@ -276,12 +295,23 @@ export class ColectadaPage implements OnInit {
       this.scannedProNumber = res.pro_numero;
       this.scannedProItem = res.pro_item;
 
+      // let colectadoData = {
+      //   "numeroScanner": this.scannedResult,
+      //   "valido": true,
+      //   "procesado": false,
+      //   "mensaje": "",
+      //   "fri_codigo": this.friCodigo
+      // };
+
       let colectadoData = {
-        "numeroScanner": this.scannedResult,
-        "valido": true,
         "procesado": false,
-        "mensaje": "",
-      };
+        "resultado": "",
+        "fri_codigo": this.friCodigo,
+        "detalle": {
+          "inv_camara": 0,
+          "numeroScanner":  this.scannedResult
+        }
+      }
 
       // console.log(colectadoData);
 
@@ -297,7 +327,7 @@ export class ColectadaPage implements OnInit {
     }
   },
   (error: HttpErrorResponse) => {
-
+  this.debugService.ifDebugMode(Mensajes.DEBUG_HTTP_ERROR+"escaneos: "+JSON.stringify(error));
   this.resolvingScan = false;
   this.scannedResult = this.codeText;
   this.codeInfo.art_denom = "El producto no fue encontrado";
@@ -309,13 +339,19 @@ export class ColectadaPage implements OnInit {
       }
     },250);
   });
+  } catch (error) {
+    this.debugService.ifDebugMode(Mensajes.DEBUG_API_ERROR+"escaneos: "+JSON.stringify(error));
+  }
 }
 
 insertarPedido(){
   this.resolvingScan = true;
   let response: any;
   this.pedidoInProcess =this.localStorageService.getPedidoById(this.storageObj, this.pedido);
-  this.httpC.post(Uris.URI_PEDIDO, this.pedidoInProcess)
+  try{
+    // console.log("BUSCO PEDIDO PARA INSERTAR - PERO SE PONE OFFLINE");
+    // console.log(JSON.stringify(this.pedidoInProcess));
+    this.httpC.post(Uris.URI_PEDIDO, this.pedidoInProcess)
   .pipe(
     finalize(() => {
       this.localStorageService.setPedidoById(this.storageObj, response);
@@ -328,6 +364,8 @@ insertarPedido(){
     })  
   )
   .subscribe( res => {
+    this.debugService.ifDebugMode(Mensajes.DEBUG_POST_EXITOSO+"pedido: "+JSON.stringify(res), "INFO");
+
     response = res;
 
     // BUsco el mensaje del ultimo insertado para mostrar en la tarjeta de escaneos
@@ -335,11 +373,16 @@ insertarPedido(){
     this.resolvingScan = false;
   },
   (error: HttpErrorResponse) => {
+    this.debugService.ifDebugMode(Mensajes.DEBUG_HTTP_ERROR+"pedido: "+JSON.stringify(error));
+
     this.resolvingScan = false;
     this.scannedResult = this.codeText;
     this.codeInfo.art_denom = "Error al agregar el producto al pedido";
     this.refreshModel();
   });
+  } catch (error) {
+    this.debugService.ifDebugMode(Mensajes.DEBUG_API_ERROR+"pedidos: "+JSON.stringify(error));
+  }
 
   // Foco sobre el input para pode volver a escanear con el lector
   if(this.lectorMode) this.scanManualSearch.setFocus();

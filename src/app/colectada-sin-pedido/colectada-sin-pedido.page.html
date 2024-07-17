@@ -1,0 +1,90 @@
+
+<ion-header collapse="fade" color="dark">
+  <ion-toolbar>
+    <ion-row>
+      <ion-col size="6">
+        <ion-item>
+          <ion-title>COLECTADA</ion-title>
+          <!-- <ion-icon slot="end" name="cloud-offline-outline"></ion-icon> -->
+        </ion-item>
+      </ion-col>
+      <ion-col size="6">
+
+        <ion-item (click)="goToScanReports()" >
+          <ion-icon slot="end" name="cloud-offline" *ngIf="offlineMode" color="danger"></ion-icon>
+          <ion-badge slot="end"  color="danger" style="font-size: 20px;">{{errorsToday}}</ion-badge>
+          <ion-icon slot="end" color="danger" name="sync-circle"></ion-icon>
+        </ion-item>
+      </ion-col>
+    </ion-row>
+  </ion-toolbar>
+</ion-header>
+
+
+<!-- TODO: Menu para configurar conexion (uso de wifi y datos) y configuraciones generales (URL de la API, etc)-->
+<!-- VER LOCAL STORAGE para guardar configs-->
+<ion-content [fullscreen]="true" color="light">
+
+    <!-- TARJETA DEL SCANNER-->
+<!--TODO: la fecha no puede ser mayor que hoy - deberia tener el limite menor?-->
+<ion-card>
+  <ion-card-content>
+    <ion-item>
+      <ion-input #inputMarca placeholder="Cliente" [(ngModel)]="cliente" [inputmode]="'text'" minlength="3"></ion-input>
+    </ion-item>
+    <ion-item>
+      <ion-input #inputSucursal placeholder="Sucursal" [(ngModel)]="sucursal" [inputmode]="'text'" minlength="3"></ion-input>
+    </ion-item>
+      <!-- HONEYWELL -->
+  <ion-item class="hidden-item" >
+    <ion-row>
+      <ion-input  #inputHidden id="inputHidden"  [inputmode]="'none'"></ion-input>
+    </ion-row>
+  </ion-item>
+</ion-card-content>
+</ion-card>
+<!-- {{selectedCId}} -->
+
+
+    <!-- TARJETA DE CONSULTA MANUAL-->
+    <!-- TODO: Analizar si esto va a un popup o lo muestra en la misma pagina-->
+    <ion-card >
+      <ion-card-content>
+
+        <ion-item>
+          <!-- TODO: EL INPUT MODE DEBERIA SR NONE CUANDO NO ES MODO CELULAR -->
+            <ion-input #scanManualSearch [placeholder]="!cliente || !sucursal ? 'Seleccione cliente y sucursal' : 'Leer código'"
+             [(ngModel)]="codeText" [inputmode]="'none'" (ngModelChange)="getCodeData()" *ngIf="lectorMode == true"
+              [disabled]="!cliente || !sucursal  || resolvingScan == true"></ion-input>
+              <ion-input #scanManualSearch [placeholder]="!cliente || !sucursal  ? 'Seleccione cámara' : 'Leer código'"
+              [(ngModel)]="codeText" [inputmode]="'text'" *ngIf="lectorMode == false"
+               [disabled]="!cliente || !sucursal  || resolvingScan == true"></ion-input>
+        </ion-item>
+
+          <ion-button (click)="getCodeData()" expand="block" class="ion-margin" color="primary "  *ngIf="lectorMode == false"
+    [disabled]="!codeText">
+          <ion-icon slot="start" name="search"> </ion-icon>
+            BUSCAR
+         </ion-button>
+
+          <ion-card [color]="prodExiste == true ? scannedArtResult =='' ? 'success' : 'warning' : 'danger'" *ngIf="scannedResult"  class="ion-margin">
+            <ion-text  style="margin: 5px;">
+              <h1 class="infoScanCode"> {{scannedResult}} </h1>
+              <h2 class="infoScanDetail"> {{codeInfo.art_denom}} </h2>
+              <h2 class="infoScanDetail"> {{scannedArtResult}} </h2>
+            </ion-text>
+          </ion-card>
+    </ion-card-content>
+  </ion-card>
+
+
+
+<ion-footer>
+  <ion-button (click) = "goToCameraScanner()" expand="block" class="ion-margin scanButton" color="primary"
+  *ngIf = "!lectorMode"  [disabled]="!sucursal || !cliente || resolvingScan == true">
+    <ion-icon name="barcode-outline" style="font-size: 100px;"></ion-icon>
+  </ion-button>
+  <ion-button (click)="goToLanding()" expand="block" class="ion-margin" color="light ">
+  Inicio
+</ion-button>
+</ion-footer>
