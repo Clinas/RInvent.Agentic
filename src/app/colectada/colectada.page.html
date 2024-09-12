@@ -55,11 +55,51 @@
     </ion-row>
 
     <ion-row>
-      <ion-col>
+      <ion-col size="12">
         <ion-item>
           <ion-icon name="storefront-sharp"></ion-icon>
             {{ clienteDenom }}
         </ion-item>
+      </ion-col>
+
+    </ion-row>
+    <ion-row>
+      <ion-col size="6">
+        <ion-item>
+          <ion-icon slot="start" name="calendar"> </ion-icon>
+            <ion-input aria-label="Fecha De Carga" placeholder="Fecha De Carga"
+             [(ngModel)]="formattedDate" id="date" [readonly]="true" class="labelsOptionsScan"></ion-input>
+
+            <ion-popover trigger="date">
+              <ng-template>
+                <ion-datetime
+                presentation="date"
+                min="{{minCalendarDate}}"
+                max="{{maxCalendarDate}}"
+                displayFormat="DD/MM/YYYY"
+                [(ngModel)]="scanDate"
+                (ionChange) = "setScanDate(); closeDateTimePicker();"
+                placeholder="Fecha De Carga"
+                ></ion-datetime>
+              </ng-template>
+            </ion-popover>
+          </ion-item>
+      </ion-col>
+      <ion-col size="6">
+        <ion-item>
+          <ion-icon name="bus"></ion-icon>
+          <ion-input #inputCamion placeholder="Camion" [(ngModel)]="camion" [inputmode]="'number'" maxlength="5"
+          (ionBlur)="verificarNumero($event)"></ion-input>
+        </ion-item>
+      </ion-col>
+    </ion-row>
+    <ion-row>
+      <ion-col size="12">
+        <ion-item>
+          <ion-icon name="bookmark"></ion-icon>
+        <ion-input #inputMarca placeholder="Marca" [(ngModel)]="marca" [inputmode]="'text'" maxlength="15"
+        (ionBlur)="validarAlfanumerico($event)"></ion-input>
+      </ion-item>
       </ion-col>
     </ion-row>
   </ion-card-content>
@@ -75,10 +115,10 @@
           <!-- TODO: EL INPUT MODE DEBERIA SR NONE CUANDO NO ES MODO CELULAR -->
             <ion-input #scanManualSearch placeholder="Leer código"
              [(ngModel)]="codeText" [inputmode]="'none'" (ngModelChange)="getCodeData()" *ngIf="lectorMode == true"
-              ></ion-input>
+              [disabled]="camion =='' "></ion-input>
               <ion-input #scanManualSearch placeholder="Leer/Ingresar código"
               [(ngModel)]="codeText" [inputmode]="'text'" *ngIf="lectorMode == false"
-              ></ion-input>
+              [disabled]="camion =='' "></ion-input>
             <!-- <ion-input #scanManualSearch placeholder="Consultar Código" [(ngModel)]="codeText"
             [inputmode]="'text'" *ngIf="lectorMode == false" [disabled]="resolvingScan == true"></ion-input> -->
         </ion-item>

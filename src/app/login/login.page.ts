@@ -239,27 +239,27 @@ export class LoginPage implements OnInit {
         this.resetOperator();
 
         // Habilito todos los procesos
-          this.operatorData = {
-            fullName: res.opeDenom.toUpperCase(),
-            token: res.token,
-            code: res.opeCodigo,
-            menuInventario: this.loginService.getPropById(710702,res.procesos),
-            menuCambioCamara: this.loginService.getPropById(710700,res.procesos),
-            menuMarcas: this.loginService.getPropById(710701,res.procesos),
-            menuColectada: this.loginService.getPropById(710703,res.procesos),
-            menuColectadaSinPedido: true // Se deja en true por que no hay proceso
-          }
-
           // this.operatorData = {
           //   fullName: res.opeDenom.toUpperCase(),
           //   token: res.token,
           //   code: res.opeCodigo,
-          //   menuInventario: true,
-          //   menuCambioCamara: true,
-          //   menuMarcas: true,
-          //   menuColectada: true,
-          //   menuColectadaSinPedido: true
+          //   menuInventario: this.loginService.getPropById(710702,res.procesos),
+          //   menuCambioCamara: this.loginService.getPropById(710700,res.procesos),
+          //   menuMarcas: this.loginService.getPropById(710701,res.procesos),
+          //   menuColectada: this.loginService.getPropById(710703,res.procesos),
+          //   menuColectadaSinPedido: true // Se deja en true por que no hay proceso
           // }
+
+          this.operatorData = {
+            fullName: res.opeDenom.toUpperCase(),
+            token: res.token,
+            code: res.opeCodigo,
+            menuInventario: true,
+            menuCambioCamara: true,
+            menuMarcas: true,
+            menuColectada: true,
+            menuColectadaSinPedido: true
+          }
 
           // Filtro los procesos habilitados para decidir si redirigo directamente cuando tiene uno solo habilitado
           const procesosHabilitados = Object.entries(this.operatorData)

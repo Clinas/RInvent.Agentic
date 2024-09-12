@@ -14,7 +14,7 @@ import { CamarasService } from '@app/services/camaras.service';
 import { InventarioService } from '@app/services/inventario.service';
 import { LocalStorageService } from '@app/services/local-storage.service';
 import { UtilesService } from '@app/services/utiles.service';
-import { DebugService } from '../services/debug.service'; 
+import { DebugService } from '../services/debug.service';
 import { Mensajes } from '../utils/mensajes';
 
 declare var navigator: any;
@@ -25,6 +25,8 @@ declare var navigator: any;
 })
 export class ColectadaPage implements OnInit {
   @ViewChild('scanManualSearch') scanManualSearch: any;
+  @ViewChild('inputCamion') inputCamion: any;
+  @ViewChild('inputMarca') inputMarca: any;
 
   // TODO: definir tipos de variables
   scannedResult : any ;
@@ -41,7 +43,7 @@ export class ColectadaPage implements OnInit {
   syncedProducts: number = 0;
   outOfSyncBadgeColor: string = "success";
   listadoCamaras: any = [];
-  offlineMode: boolean = false; 
+  offlineMode: boolean = false;
   sessionScans: any = [];
   allScans: any;
   allScansObj: any;
@@ -75,6 +77,8 @@ export class ColectadaPage implements OnInit {
   cantidadItemsColectados: any;
   cantidadItemsRechazados: any;
   friCodigo: number = 0;
+  camion: string = "";
+  marca: string = "";
 
   constructor(
     private httpC: HttpClientService,
@@ -110,9 +114,11 @@ export class ColectadaPage implements OnInit {
     // Se ejecuta una vez que termino de inicalizar la pagina, sirve para cuando me voy y vuelvo a la pagina
     async ngAfterViewInit() {
     }
- 
+
     // Para poner el foco en el campo de busqueda al iniciar la app y termina de iniciallizar, no es lo mismo que el ngOnInit()
    async ionViewDidEnter() {
+    this.camion = "";
+    this.marca = "";
     this.actualProcess = localStorage.getItem("actualProcess") || "";
     this.actualProcessTag = localStorage.getItem("actualProcessTag") || "";
     this.actualProcessDateTime = localStorage.getItem("actualProcessDateTime") || "";
@@ -127,6 +133,8 @@ export class ColectadaPage implements OnInit {
 
       this.nroPedido = this.pedidoInProcess.ped_numero;
       this.clienteDenom = this.pedidoInProcess.cue_denom;
+      // this.camion = this.pedidoInProcess.cole_camion;
+      // this.marca = this.pedidoInProcess.cole_marca;
       this.cantidadItemsPedidos = this.pedidoInProcess.cantidadItemsPedido;
       this.cantidadItemsColectados = this.pedidoInProcess.cantidadItemsColectado;
       this.cantidadItemsRechazados = this.pedidoInProcess.itemRechazados;
@@ -136,6 +144,17 @@ export class ColectadaPage implements OnInit {
       this.codeText = this.activatedRoute.snapshot.paramMap.get('scannedCode');
       this.getCodeData();
     }
+
+    this.scanDate =  new Date(new Date().setDate(new Date().getDate())).toISOString();
+    this.setScanDate();
+    setTimeout(()=>{
+
+      this.maxCalendarDate =  new Date(new Date().setDate(new Date().getDate()+1)).toISOString();
+      this.minCalendarDate =  new Date(new Date().setDate(new Date().getDate())).toISOString();
+
+
+      this.refreshModel();
+    }, 250);
 
     // TEST-SACAR
     // this.localStorageService.clearObjectData(this.storageObj);
@@ -156,7 +175,7 @@ export class ColectadaPage implements OnInit {
       this.codeInfo = {};
       this.refreshModel();
     }
-    
+
     // Metodo para actualizar el "scope", similaral $scope.$apply
     refreshModel(){
       this.cdRef.detectChanges();
@@ -240,11 +259,14 @@ export class ColectadaPage implements OnInit {
     "fri_codigo": this.friCodigo,
     "detalle": {
       "inv_camara": 0,
-      "numeroScanner":  this.scannedResult
+      "numeroScanner":  this.scannedResult,
+      "cole_camion": this.camion,
+      "cole_marca": this.marca,
+      "ped_fecha": this.scanDate,
     }
   }
 
-    // Guardo el colectado en el array del pedido seleccionado 
+    // Guardo el colectado en el array del pedido seleccionado
     this.localStorageService.setColectadoByPedidoId(this.storageObj,this.nroPedido,colectadoData, this.offlineMode);
 
     // Actualizo el pedido para refrescar datos
@@ -257,7 +279,7 @@ export class ColectadaPage implements OnInit {
     this.codeText = '';
     setTimeout(()=>{
       if(this.lectorMode) this.scanManualSearch.setFocus();
-      
+
     },250);
     return;
   }
@@ -272,7 +294,7 @@ export class ColectadaPage implements OnInit {
           this.scanManualSearch.setFocus();
         }
         // this.errorsToday =  this.localStorageService.getScansQttyByObjStatusDate(this.storageObj);
-        this.refreshModel();  
+        this.refreshModel();
       },250);
 
     })
@@ -309,7 +331,10 @@ export class ColectadaPage implements OnInit {
         "fri_codigo": this.friCodigo,
         "detalle": {
           "inv_camara": 0,
-          "numeroScanner":  this.scannedResult
+          "numeroScanner":  this.scannedResult,
+          "cole_camion": this.camion,
+          "cole_marca": this.marca,
+          "ped_fecha": this.scanDate,
         }
       }
 
@@ -361,7 +386,7 @@ insertarPedido(){
       this.cantidadItemsPedidos = this.pedidoInProcess.cantidadItemsPedido;
       this.cantidadItemsColectados = this.pedidoInProcess.cantidadItemsColectado;
       this.cantidadItemsRechazados = this.pedidoInProcess.itemRechazados;
-    })  
+    })
   )
   .subscribe( res => {
     this.debugService.ifDebugMode(Mensajes.DEBUG_POST_EXITOSO+"pedido: "+JSON.stringify(res), "INFO");
@@ -411,6 +436,38 @@ insertarPedido(){
     this.scannedProItem = 0;
     this.scannedProKilos = 0;
   }
+
+      // Ejecuta el dismiss de los popover
+      async closeDateTimePicker(){
+        await this.popoverController.dismiss();
+      }
+
+  verificarNumero(event: any){
+      const valor = event.target.value;
+      if (isNaN(valor) || valor < 0) {
+       alert('El valor debe ser un número positivo.');
+       this.camion = "";
+       setTimeout(()=>{
+       this.inputCamion.setFocus();
+       }, 250);
+      }else{
+        this.scanManualSearch.setFocus();
+      }
+  }
+
+  validarAlfanumerico(event: any) {
+    const valor = event.target.value;
+
+    // RegExp para permitir solo caracteres alfanuméricos (letras y números)
+    const regexp = /^[a-zA-Z0-9]*$/;
+
+    if (!regexp.test(valor)) {
+      alert('Solo se permiten letras y números.');
+      this.marca = '';
+      this.inputMarca.setFocus();
+    }
+  }
+
 
 }
 

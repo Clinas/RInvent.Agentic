@@ -28,6 +28,10 @@ export class ColectadaSinPedidoPage implements OnInit {
   @ViewChild('scanManualSearch') scanManualSearch: any;
   @ViewChild('inputSucursal') inputSucursal: any;
   @ViewChild('inputHidden') inputHidden: any; // Lo uso para cambio de foco en las honeywell
+  @ViewChild('inputCamion') inputCamion: any;
+  @ViewChild('inputMarca') inputMarca: any;
+
+
 
 
   // TODO: definir tipos de variables
@@ -66,7 +70,11 @@ export class ColectadaSinPedidoPage implements OnInit {
 
   // COLECTADA
   cliente: string = "";
+  camion: string = "";
   sucursal: string = "";
+  marca: string = "";
+  maxCalendarDate: any; // Parametrizables desde API?
+  minCalendarDate: any; // Parametrizables desde API?
 
   constructor(
     private httpC: HttpClientService,
@@ -109,6 +117,8 @@ export class ColectadaSinPedidoPage implements OnInit {
 
     this.cliente = "";
     this.sucursal = "";
+    this.camion = "";
+    this.marca = "";
     this.friCodigo = await this.storage.get("selectedFrigorificoId") || -1;
     this.actualProcess = localStorage.getItem("actualProcess") || "";
     this.actualProcessTag = localStorage.getItem("actualProcessTag") || "";
@@ -117,9 +127,13 @@ export class ColectadaSinPedidoPage implements OnInit {
     this.colectoraMode = await this.storage.get('colectoraMode')? true : false;
     this.lectorMode = await this.storage.get('lectorMode')? true : false ;
     this.errorsToday =  this.localStorageService.getScansQttyByObjStatusDate(this.storageObj);
+    this.scanDate =  new Date(new Date().setDate(new Date().getDate())).toISOString();
+    this.setScanDate();
     setTimeout(()=>{
 
-      this.scanDate =  new Date(new Date().setDate(new Date().getDate())).toISOString();
+      this.maxCalendarDate =  new Date(new Date().setDate(new Date().getDate()+1)).toISOString();
+      this.minCalendarDate =  new Date(new Date().setDate(new Date().getDate())).toISOString();
+
 
       this.refreshModel();
     }, 250);
@@ -208,6 +222,8 @@ export class ColectadaSinPedidoPage implements OnInit {
       this.codeInfo.art_denom = "Producto agregado al listado a sincronizar";
       this.prodExiste = true;
       this.resolvingScan = false;
+
+
       let colectadaData ={
 
             "procesado": false,
@@ -218,7 +234,9 @@ export class ColectadaSinPedidoPage implements OnInit {
               },
               "cue_codigo": this.cliente,
               "csuc_numero": this.sucursal,
-              "cole_camion": 0//NO ES NECESARIO
+              "cole_camion": this.camion,
+              "cole_marca": this.marca,
+              "ped_fecha": this.scanDate,
             },
             "fri_codigo": this.friCodigo
 
@@ -275,7 +293,9 @@ export class ColectadaSinPedidoPage implements OnInit {
             },
             "cue_codigo": this.cliente,
             "csuc_numero": this.sucursal,
-            "cole_camion": 0//NO ES NECESARIO
+            "cole_camion": this.camion,
+            "cole_marca": this.marca,
+            "ped_fecha": this.scanDate,
           },
           "fri_codigo": this.friCodigo
         };
@@ -323,7 +343,9 @@ export class ColectadaSinPedidoPage implements OnInit {
               },
               "cue_codigo": this.cliente,
               "csuc_numero": this.sucursal,
-              "cole_camion": 0//NO ES NECESARIO
+              "cole_camion": this.camion,
+              "cole_marca": this.marca,
+              "ped_fecha": this.scanDate,
             },
             "fri_codigo": this.friCodigo
           }
@@ -378,6 +400,44 @@ export class ColectadaSinPedidoPage implements OnInit {
     this.scannedProNumber = 0;
     this.scannedProItem = 0;
     this.scannedProKilos = 0;
+  }
+
+  setScanDate() {
+    this.formattedDate = this.formatCustomDate(this.scanDate, "dd/MM/yyyy", 'en-US');
+  }
+
+  formatCustomDate(date: string, format: string = "dd/MM/yyyy", tz: 'en-US'): string {
+    const formatted = formatDate(date, format, tz);
+    return formatted;
+  }
+
+    // Ejecuta el dismiss de los popover
+    async closeDateTimePicker(){
+      await this.popoverController.dismiss();
+    }
+
+    verificarNumero(event: any){
+      const valor = event.target.value;
+      if (isNaN(valor) || valor < 0) {
+       alert('El valor debe ser un número positivo.');
+       this.camion = "";
+       this.inputCamion.setFocus();
+      }else{
+        this.scanManualSearch.setFocus();
+      }
+  }
+
+  validarAlfanumerico(event: any) {
+    const valor = event.target.value;
+
+    // RegExp para permitir solo caracteres alfanuméricos (letras y números)
+    const regexp = /^[a-zA-Z0-9]*$/;
+
+    if (!regexp.test(valor)) {
+      alert('Solo se permiten letras y números.');
+      this.marca = '';
+      this.inputMarca.setFocus();
+    }
   }
 
 }
