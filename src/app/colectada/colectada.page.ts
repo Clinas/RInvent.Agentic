@@ -16,6 +16,7 @@ import { LocalStorageService } from '@app/services/local-storage.service';
 import { UtilesService } from '@app/services/utiles.service';
 import { DebugService } from '../services/debug.service';
 import { Mensajes } from '../utils/mensajes';
+import { ToastController } from '@ionic/angular';
 
 declare var navigator: any;
 @Component({
@@ -94,7 +95,8 @@ export class ColectadaPage implements OnInit {
     private localStorageService: LocalStorageService,
     private utilesService: UtilesService,
     private activatedRoute: ActivatedRoute,
-    private debugService: DebugService
+    private debugService: DebugService,
+    private toastController: ToastController
     ) {}
 
     async ngOnInit() {
@@ -211,6 +213,17 @@ export class ColectadaPage implements OnInit {
 
   goToLandingColectada() {
     this.router.navigate(['/landing-colectada']);
+  }
+
+  async presentToast(msg: string = "", position: 'top' | 'middle' | 'bottom') {
+    const toast = await this.toastController.create({
+      message: msg,
+      duration: 2000,
+      position: position,
+      color: 'danger'
+    });
+
+    await toast.present();
   }
 
   isNumber(string: string): boolean {
@@ -445,11 +458,11 @@ insertarPedido(){
   verificarNumero(event: any){
       const valor = event.target.value;
       if (isNaN(valor) || valor < 0) {
-       alert('El valor debe ser un número positivo.');
-       this.camion = "";
-       setTimeout(()=>{
-       this.inputCamion.setFocus();
-       }, 250);
+        this.presentToast('El valor debe ser un número positivo.', 'middle');
+        this.camion = "";
+        setTimeout(()=>{
+        this.inputCamion.setFocus();
+        }, 250);
       }else{
         this.scanManualSearch.setFocus();
       }
@@ -462,7 +475,7 @@ insertarPedido(){
     const regexp = /^[a-zA-Z0-9]*$/;
 
     if (!regexp.test(valor)) {
-      alert('Solo se permiten letras y números.');
+      this.presentToast('Solo se permiten letras y números.', 'middle');
       this.marca = '';
       this.inputMarca.setFocus();
     }

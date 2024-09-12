@@ -14,6 +14,7 @@ import { Uris } from '@app/utils/uris-app';
 import { LocalStorageService } from '@app/services/local-storage.service';
 import { UtilesService } from '@app/services/utiles.service';
 import { ColectadaSinPedidoService } from './../services/colectada-sin-pedido.service';
+import { ToastController } from '@ionic/angular';
 
 
 import { DebugService } from '../services/debug.service';
@@ -90,7 +91,9 @@ export class ColectadaSinPedidoPage implements OnInit {
     private localStorageService: LocalStorageService,
     private utilesService: UtilesService,
     private activatedRoute: ActivatedRoute,
-    private debugService: DebugService
+    private debugService: DebugService,
+    private toastController: ToastController
+
     ) {}
 
     async ngOnInit() {
@@ -419,7 +422,7 @@ export class ColectadaSinPedidoPage implements OnInit {
     verificarNumero(event: any){
       const valor = event.target.value;
       if (isNaN(valor) || valor < 0) {
-       alert('El valor debe ser un número positivo.');
+        this.presentToast('El valor debe ser un número positivo.', 'middle');
        this.camion = "";
        this.inputCamion.setFocus();
       }else{
@@ -434,10 +437,21 @@ export class ColectadaSinPedidoPage implements OnInit {
     const regexp = /^[a-zA-Z0-9]*$/;
 
     if (!regexp.test(valor)) {
-      alert('Solo se permiten letras y números.');
+      this.presentToast('Solo se permiten letras y números.', 'middle');
       this.marca = '';
       this.inputMarca.setFocus();
     }
+  }
+
+  async presentToast(msg: string = "", position: 'top' | 'middle' | 'bottom') {
+    const toast = await this.toastController.create({
+      message: msg,
+      duration: 2000,
+      position: position,
+      color: 'danger'
+    });
+
+    await toast.present();
   }
 
 }
