@@ -80,6 +80,8 @@ export class ColectadaPage implements OnInit {
   friCodigo: number = 0;
   camion: string = "";
   marca: string = "";
+  kilosPedidos: number = 0;
+  kilosColectados: number = 0;
 
   constructor(
     private httpC: HttpClientService,
@@ -146,6 +148,10 @@ export class ColectadaPage implements OnInit {
       this.codeText = this.activatedRoute.snapshot.paramMap.get('scannedCode');
       this.getCodeData();
     }
+
+    console.log(JSON.stringify(this.pedidoInProcess.detalleColectado));
+    this.kilosPedidos = this.getkilosPedidos(this.pedidoInProcess.detallePedido);
+    this.kilosColectados = this.getKilosColectados(this.pedidoInProcess.detalleColectado);
 
     this.scanDate =  new Date(new Date().setDate(new Date().getDate())).toISOString();
     this.setScanDate();
@@ -479,6 +485,24 @@ insertarPedido(){
       this.marca = '';
       this.inputMarca.setFocus();
     }
+  }
+
+  getkilosPedidos(detallePedido: any){
+    let totalKilos: number = 0;
+   detallePedido.forEach(((item: any) => {
+      totalKilos += item.pedd_kilos;
+    }))
+    return totalKilos;
+  }
+
+  getKilosColectados(detalleColectado: any){
+    let totalKilos: number = 0;
+   detalleColectado.forEach(((item: any) => {
+    if(item.resultado == ""){
+      totalKilos += item.detalle.pro_kilos;
+    }
+    }))
+    return totalKilos;
   }
 
 
