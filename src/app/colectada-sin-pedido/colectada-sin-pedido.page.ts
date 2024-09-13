@@ -239,7 +239,7 @@ export class ColectadaSinPedidoPage implements OnInit {
               "csuc_numero": this.sucursal,
               "cole_camion": this.camion,
               "cole_marca": this.marca,
-              "ped_fecha": this.scanDate,
+              "ped_fecha": this.scanDate.split("T")[0],
             },
             "fri_codigo": this.friCodigo
 
@@ -298,7 +298,7 @@ export class ColectadaSinPedidoPage implements OnInit {
             "csuc_numero": this.sucursal,
             "cole_camion": this.camion,
             "cole_marca": this.marca,
-            "ped_fecha": this.scanDate,
+            "ped_fecha": this.scanDate.split("T")[0],
           },
           "fri_codigo": this.friCodigo
         };
@@ -348,7 +348,7 @@ export class ColectadaSinPedidoPage implements OnInit {
               "csuc_numero": this.sucursal,
               "cole_camion": this.camion,
               "cole_marca": this.marca,
-              "ped_fecha": this.scanDate,
+              "ped_fecha": this.scanDate.split("T")[0],
             },
             "fri_codigo": this.friCodigo
           }

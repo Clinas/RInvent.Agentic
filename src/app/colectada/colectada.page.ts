@@ -135,7 +135,7 @@ export class ColectadaPage implements OnInit {
 
       this.nroPedido = this.pedidoInProcess.ped_numero;
       this.clienteDenom = this.pedidoInProcess.cue_denom;
-      // this.camion = this.pedidoInProcess.cole_camion;
+      this.camion = this.pedidoInProcess.cole_camion;
       // this.marca = this.pedidoInProcess.cole_marca;
       this.cantidadItemsPedidos = this.pedidoInProcess.cantidadItemsPedido;
       this.cantidadItemsColectados = this.pedidoInProcess.cantidadItemsColectado;
