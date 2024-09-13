@@ -121,7 +121,7 @@ export class ColectadaPage implements OnInit {
 
     // Para poner el foco en el campo de busqueda al iniciar la app y termina de iniciallizar, no es lo mismo que el ngOnInit()
    async ionViewDidEnter() {
-    this.camion = "";
+    // this.camion = "";
     this.marca = "";
     this.actualProcess = localStorage.getItem("actualProcess") || "";
     this.actualProcessTag = localStorage.getItem("actualProcessTag") || "";
@@ -137,7 +137,10 @@ export class ColectadaPage implements OnInit {
 
       this.nroPedido = this.pedidoInProcess.ped_numero;
       this.clienteDenom = this.pedidoInProcess.cue_denom;
-      this.camion = this.pedidoInProcess.cole_camion;
+
+      this.camion = this.pedidoInProcess.cole_camion.toString();
+
+
       // this.marca = this.pedidoInProcess.cole_marca;
       this.cantidadItemsPedidos = this.pedidoInProcess.cantidadItemsPedido;
       this.cantidadItemsColectados = this.pedidoInProcess.cantidadItemsColectado;
@@ -149,7 +152,6 @@ export class ColectadaPage implements OnInit {
       this.getCodeData();
     }
 
-    console.log(JSON.stringify(this.pedidoInProcess.detalleColectado));
     this.kilosPedidos = this.getkilosPedidos(this.pedidoInProcess.detallePedido);
     this.kilosColectados = this.getKilosColectados(this.pedidoInProcess.detalleColectado);
 
@@ -160,6 +162,7 @@ export class ColectadaPage implements OnInit {
       this.maxCalendarDate =  new Date(new Date().setDate(new Date().getDate()+1)).toISOString();
       this.minCalendarDate =  new Date(new Date().setDate(new Date().getDate())).toISOString();
 
+      this.scanManualSearch.setFocus();
 
       this.refreshModel();
     }, 250);
@@ -462,16 +465,19 @@ insertarPedido(){
       }
 
   verificarNumero(event: any){
+    // alert("check value");
       const valor = event.target.value;
-      if (isNaN(valor) || valor < 0) {
+      if (isNaN(valor) || valor < 0 || valor =="") {
         this.presentToast('El valor debe ser un número positivo.', 'middle');
-        this.camion = "";
+        this.camion = this.pedidoInProcess.cole_camion;
         setTimeout(()=>{
         this.inputCamion.setFocus();
         }, 250);
       }else{
+        this.camion = valor;
         this.scanManualSearch.setFocus();
       }
+      this.refreshModel();
   }
 
   validarAlfanumerico(event: any) {

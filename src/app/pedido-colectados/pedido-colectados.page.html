@@ -11,7 +11,7 @@
         <ion-col>
           <ion-item>
             <ion-icon name="receipt-sharp"></ion-icon>
-            {{ nroPedido }} 
+            {{ nroPedido }}
           </ion-item>
         </ion-col>
       </ion-row>
@@ -58,8 +58,13 @@
         <ion-icon name="checkmark-circle-outline" color="success" *ngIf="pedido.resultado == '' && pedido.procesado == true"></ion-icon>
       </ion-col>
     </ion-row>
+    <ion-row  class="rowProdPedido" *ngIf="pedido.cole_camion && pedido.cole_camion != ''">
+      <ion-col class="pedidoDetalle">
+        Camión: {{ pedido.cole_camion }}
+      </ion-col>
+    </ion-row>
   </ion-card>
-  
+
 </ion-content>
 
 

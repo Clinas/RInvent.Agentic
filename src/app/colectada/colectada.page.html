@@ -125,7 +125,7 @@
       <ion-col size="6">
         <ion-item>
           <ion-icon name="bus"></ion-icon>
-          <ion-input #inputCamion placeholder="Camion" [(ngModel)]="camion" [inputmode]="'number'" maxlength="5"
+          <ion-input #inputCamion placeholder="Camion" [(ngModel)]="camion" maxlength="5"
           (ionBlur)="verificarNumero($event)"></ion-input>
         </ion-item>
       </ion-col>
@@ -152,10 +152,10 @@
           <!-- TODO: EL INPUT MODE DEBERIA SR NONE CUANDO NO ES MODO CELULAR -->
             <ion-input #scanManualSearch placeholder="Leer código"
              [(ngModel)]="codeText" [inputmode]="'none'" (ngModelChange)="getCodeData()" *ngIf="lectorMode == true"
-              [disabled]="camion =='' "></ion-input>
+              [disabled]=" camion=='' "></ion-input>
               <ion-input #scanManualSearch placeholder="Leer/Ingresar código"
-              [(ngModel)]="codeText" [inputmode]="'text'" *ngIf="lectorMode == false"
-              [disabled]="camion =='' "></ion-input>
+              [disabled]=" camion=='' " [(ngModel)]="codeText" [inputmode]="'text'" *ngIf="lectorMode == false"
+             ></ion-input>
             <!-- <ion-input #scanManualSearch placeholder="Consultar Código" [(ngModel)]="codeText"
             [inputmode]="'text'" *ngIf="lectorMode == false" [disabled]="resolvingScan == true"></ion-input> -->
         </ion-item>
@@ -189,6 +189,11 @@
       <!-- <ion-col class="colProdPedido" size="5">
         {{ pedido.pro_kilos !='' ? pedido.pro_kilos : 0 }} Kg
       </ion-col> -->
+    </ion-row>
+    <ion-row  class="rowProdPedido" *ngIf="pedido.cole_camion && pedido.cole_camion != ''">
+      <ion-col class="pedidoDetalle">
+        Camión: {{ pedido.cole_camion }}
+      </ion-col>
     </ion-row>
   </ion-card>
 
