@@ -4,6 +4,8 @@ import { MenuController } from '@ionic/angular';
 import { Versiones } from '@app/utils/versiones';
 import { UtilesService } from '@app/services/utiles.service';
 import { Storage } from '@ionic/storage-angular';
+import { CamarasService } from '@app/services/camaras.service';
+
 
 declare var navigator: any;
 
@@ -22,7 +24,8 @@ export class LandingPage implements OnInit {
     (private router: Router,
       private menuCtrl: MenuController,
       private utilesService: UtilesService,
-    private storage: Storage
+      private storage: Storage,
+      private camarasService: CamarasService,
       )
     { }
 
@@ -37,6 +40,10 @@ export class LandingPage implements OnInit {
   }
 
   async ionViewDidEnter() {
+
+    // Traigo camaras de la api (para inisicalizar la primera vez)
+    let listadoCamaras = await this.camarasService.getCamaras();
+
     this.offlineMode = await this.storage.get("offlineMode");
     this.selectedFrigorifico = await this.storage.get("selectedFrigorificoDenom");
 
