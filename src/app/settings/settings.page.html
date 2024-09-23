@@ -1,50 +1,41 @@
 
-  <ion-content [fullscreen]="true" color="light">
+<ion-content [fullscreen]="true" color="light">
+  <ion-item>
+    <ion-icon slot="start" name="link"></ion-icon>
+    <ion-input placeholder="URL Recursos API" [(ngModel)]="urlAPI"  value="{{urlAPI}}" style="--placeholder-color: red"
+      [disabled]="operator.token !== false"></ion-input>
+  </ion-item>
+
+  <ion-item>
+      <ion-icon slot="start" name="add"> </ion-icon>
+      <ion-checkbox justify="start" [(ngModel)]="lectorMode" >Habilitar gatillo</ion-checkbox>
+    </ion-item>
 
     <ion-item>
-      <ion-icon slot="start" name="link"></ion-icon>
-      <ion-input placeholder="URL Recursos API" [(ngModel)]="urlAPI"  value="{{urlAPI}}" style="--placeholder-color: red"
-       [disabled]="operator.token !== false"></ion-input>
-      </ion-item>
+      <ion-icon slot="start" name="add"> </ion-icon>
+      <ion-checkbox  justify="start" [(ngModel)]="loginWithUsrPass" >Login con usuario y password</ion-checkbox>
+    </ion-item>
 
+    <ion-item>
+      <ion-icon slot="start" name="cloud-offline-outline"></ion-icon>
+      <ion-checkbox justify="start" [(ngModel)]="offlineMode">Modo Offline</ion-checkbox>
+    </ion-item>
 
-      <ion-item>
-        <ion-icon slot="start" name="add"> </ion-icon>
-        <!-- <ion-checkbox justify="start" [(ngModel)]="lectorMode" [disabled]="operator.token !== false">Habilitar gatillo</ion-checkbox> -->
-        <ion-checkbox justify="start" [(ngModel)]="lectorMode" >Habilitar gatillo</ion-checkbox>
-      </ion-item>
+    <ion-item>
+      <ion-icon name="bug-outline"></ion-icon>
+      <ion-checkbox justify="start" [(ngModel)]="debugMode" >Debug</ion-checkbox>
+    </ion-item>
+</ion-content>
 
-      <ion-item>
-        <ion-icon slot="start" name="cloud-offline-outline"></ion-icon>
-        <ion-checkbox justify="start" [(ngModel)]="offlineMode">Modo Offline</ion-checkbox>
-      </ion-item>
-
-      <ion-item>
-        <ion-icon name="bug-outline"></ion-icon>
-        <ion-checkbox justify="start" [(ngModel)]="debugMode" >Debug</ion-checkbox>
-      </ion-item>
-
-
-      <!-- <ion-card  color="danger">
-        <ion-card-content>
-          <ion-icon slot="start" name="warning-outline" style="font-size: 20px;"></ion-icon>
-            ATENCIÓN: La actualización de la URL requiere reinicio de la aplicación.
-        </ion-card-content>
-      </ion-card> -->
-  </ion-content>
-
-  <ion-footer>
-
-
-
+<ion-footer>
     <ion-button (click)="saveSettings()" expand="block" class="ion-margin" color="primary"
-  id="go-home">
+    id="go-home">
     <ion-icon slot="start" name="save"> </ion-icon>
     Guardar y salir
-  </ion-button>
-      <ion-button (click)="operator.token === false ? goToLogin() : goToLanding()" expand="block" class="ion-margin" color="light"
-  id="backButton">
+    </ion-button>
+    <ion-button (click)="operator.token === false ? goToLogin() : goToLanding()" expand="block" class="ion-margin" color="light"
+      id="backButton">
     <ion-icon slot="start" name="backspace"> </ion-icon>
     Volver
   </ion-button>
-  </ion-footer>
+</ion-footer>

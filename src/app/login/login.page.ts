@@ -39,7 +39,10 @@ export class LoginPage implements OnInit {
   offlineMode = false;
   colectoraMode = false;
   lectorMode = false;
+  loginWithUsrPass: boolean = false;
   scannedOperator: string = "";
+  loginUser: string= "";
+  loginPassword: string= "";
   operatorData: any;
   errorScans: boolean = false;
   errorMsg: string = "";
@@ -117,10 +120,14 @@ export class LoginPage implements OnInit {
     this.debugMode = await this.storage.get('debugMode');
     this.colectoraMode = await this.storage.get('colectoraMode')? true : false;
     this.lectorMode = await this.storage.get('lectorMode')? true : false ;
+    this.loginWithUsrPass = await this.storage.get('loginWithUsrPass')? true : false ;
     this.offlineMode = await this.storage.get('offlineMode')? true : false ;
 
     localStorage.setItem('actualProcess', "login");
     this.appVersion = Versiones.VERSION_CORTA;
+
+    this.loginUser = "";
+    this.loginPassword = "";
 
 
     //Negrada para irse al escaneo con camara?
@@ -158,6 +165,8 @@ export class LoginPage implements OnInit {
 
   resetLogin(){
     this.scannedOperator = "";
+    this.loginUser = "";
+    this.loginPassword = "";
     this.inputHidden.setFocus(); // Honeywell
 
     setTimeout(()=>{
@@ -226,8 +235,16 @@ export class LoginPage implements OnInit {
   //   INSERT INTO procesos(proc_codigo, proc_denom)  VALUES (710702, 'Nuevo inventario - ReInvent' );
   //   INSERT INTO procesos(proc_codigo, proc_denom)  VALUES (710703, 'Colectada - ReInvent' );
 
-  doLogin(){
+  async encodeLogin(){
+    return this.loginUser;
+  }
 
+  async doLogin(){
+
+   // TODO: llamar al codificar del login
+    if(this.loginWithUsrPass){
+      this.scannedOperator = await this.encodeLogin();
+    }
 
     let postData = {
       "mod_codigo": 11,

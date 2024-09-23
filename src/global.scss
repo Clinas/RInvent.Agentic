@@ -411,6 +411,14 @@ ion-item[itemLogin]{
     font-size: var(--inputFontSize);
   }
 
+  .col-login-input{
+    color: black;
+    background-color: lightgray;
+    text-align: center;
+    font-family: var(--appFontFamily);
+    font-size: var(--inputFontSize);
+  }
+
   .floating-icon-container {
     position: absolute;
     top: 30%;
