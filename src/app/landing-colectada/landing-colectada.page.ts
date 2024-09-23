@@ -44,7 +44,7 @@ export class LandingColectadaPage implements OnInit {
   syncedProducts: number = 0;
   outOfSyncBadgeColor: string = "success";
   listadoCamaras: any = [];
-  offlineMode: boolean = false; 
+  offlineMode: boolean = false;
   sessionScans: any = [];
   allScans: any;
   allScansObj: any;
@@ -108,18 +108,18 @@ export class LandingColectadaPage implements OnInit {
     // Se ejecuta una vez que termino de inicalizar la pagina, sirve para cuando me voy y vuelvo a la pagina
     async ngAfterViewInit() {
     }
- 
+
     // Para poner el foco en el campo de busqueda al iniciar la app y termina de iniciallizar, no es lo mismo que el ngOnInit()
    async ionViewDidEnter() {
 
     const loading = await this.loadingController.create({
-      message: 'Cargando pedidos...' 
+      message: 'Cargando pedidos...'
     });
     await loading.present();
 
 
     this.listPedidos = [];
-    this.selectedPedido = ""; 
+    this.selectedPedido = "";
     this.dateToDisabled = true;
     this.qttyPedidos = 0;
     this.syncPendant == false;
@@ -137,13 +137,13 @@ export class LandingColectadaPage implements OnInit {
 
     this.maxCalendarDateTo =  new Date(new Date().setDate(new Date().getDate())).toISOString();
     this.minCalendarDateTo =  new Date(new Date().setMonth(new Date().getMonth()-1)).toISOString();
-    
+
     if(localStorage.getItem("formattedDateFrom")){
-      this.scanDateFrom =  localStorage.getItem("formattedDateFrom"); 
-      this.scanDateTo =  localStorage.getItem("formattedDateTo"); 
+      this.scanDateFrom =  localStorage.getItem("formattedDateFrom");
+      this.scanDateTo =  localStorage.getItem("formattedDateTo");
     }else{
-      this.scanDateFrom =  new Date(new Date().setDate(new Date().getDate()-7)).toISOString(); 
-      this.scanDateTo =  new Date(new Date().setDate(new Date().getDate())).toISOString(); 
+      this.scanDateFrom =  new Date(new Date().setDate(new Date().getDate()-7)).toISOString();
+      this.scanDateTo =  new Date(new Date().setDate(new Date().getDate())).toISOString();
     }
 
 
@@ -188,7 +188,7 @@ export class LandingColectadaPage implements OnInit {
         this.syncPendant = false;
         setTimeout(()=>{
           this.listPedidos = this.localStorageService.getPedidosFromLocalStorage("colectadaObj", this.scanDateFrom, this.scanDateTo);
-          
+
           // Vuelvo a controlar que no hayan quedado sin sincronizar, si qeudaron reenvio al landing
           // TODO: analizar como resuelvo si no terminan de sincronizarse productos mas de una vez
           // this.notSyncPedidos =this.colectadaService.getPedidosSyncByStatus();
@@ -211,7 +211,7 @@ export class LandingColectadaPage implements OnInit {
 
     ionViewWillEnter(){
     }
-    
+
     // Metodo para actualizar el "scope", similaral $scope.$apply
     refreshModel(){
       this.cdRef.detectChanges();
@@ -239,7 +239,7 @@ export class LandingColectadaPage implements OnInit {
         },
         {
           text: 'Cancelar',
-          cssClass: 'alertSuccess', 
+          cssClass: 'alertSuccess',
           handler: () => {
             alert.dismiss();
           }
@@ -252,7 +252,7 @@ export class LandingColectadaPage implements OnInit {
   async getPedidos(){
 
     const loading = await this.loadingController.create({
-      message: 'Cargando pedidos...' 
+      message: 'Cargando pedidos...'
     });
     await loading.present();
 
@@ -261,7 +261,7 @@ export class LandingColectadaPage implements OnInit {
 
     if(this.offlineMode == true){
       this.listPedidos = this.localStorageService.getPedidosFromLocalStorage("colectadaObj", this.scanDateFrom, this.scanDateTo)
-     
+
       if(this.clientFilter !=''){
         this.listPedidos = this.listPedidos.filter((detalle: any) => detalle.cue_denom.toUpperCase().includes(this.clientFilter.toUpperCase()));
         // console.log(JSON.stringify(this.listPedidos));
@@ -299,11 +299,12 @@ export class LandingColectadaPage implements OnInit {
     (error: HttpErrorResponse) => {
 
     });
-    
+
   }
 
   setPedido(pedido: any){
     this.selectedPedido = pedido;
+    this.goToColectada();
     // alert(JSON.stringify(this.selectedPedido));
   }
 
@@ -347,7 +348,7 @@ export class LandingColectadaPage implements OnInit {
     if(this.clientFilter == "") return;
 
     const loading = await this.loadingController.create({
-      message: 'Cargando pedidos...' 
+      message: 'Cargando pedidos...'
     });
     await loading.present();
 
@@ -368,7 +369,7 @@ export class LandingColectadaPage implements OnInit {
     if(this.clientFilter == "") return;
 
     const loading = await this.loadingController.create({
-      message: 'Cargando pedidos...' 
+      message: 'Cargando pedidos...'
     });
     await loading.present();
     this.clientFilter = "";

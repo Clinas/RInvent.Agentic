@@ -6,7 +6,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { formatDate } from '@angular/common';
 import { PopoverController } from '@ionic/angular';
 import { AlertService } from '../services/alert.service';
-// import { Vibration } from '@awesome-cordova-plugins/vibration/ngx';
+import { Vibration } from '@awesome-cordova-plugins/vibration/ngx';
 import { finalize } from 'rxjs';
 import { HttpClientService } from '@app/services/htttp-client.service';
 import { Uris } from '@app/utils/uris-app';
@@ -14,8 +14,17 @@ import { CamarasService } from '@app/services/camaras.service';
 import { InventarioService } from '@app/services/inventario.service';
 import { LocalStorageService } from '@app/services/local-storage.service';
 import { UtilesService } from '@app/services/utiles.service';
-import { DebugService } from '../services/debug.service'; 
+import { DebugService } from '../services/debug.service';
 import { Mensajes } from '../utils/mensajes';
+import { ToastController } from '@ionic/angular';
+
+// COMPONENTE BARCODE SCANNER
+import { BarcodeScanningModalComponent } from '@app/barcode-scanning/barcode-scanning-modal.component';
+import {
+  Barcode,
+  LensFacing,
+} from '@capacitor-mlkit/barcode-scanning';
+import { DialogService } from '@app/barcode-scanning/dialog/dialog.service';
 
 declare var navigator: any;
 @Component({
@@ -25,6 +34,8 @@ declare var navigator: any;
 })
 export class ColectadaPage implements OnInit {
   @ViewChild('scanManualSearch') scanManualSearch: any;
+  @ViewChild('inputCamion') inputCamion: any;
+  @ViewChild('inputMarca') inputMarca: any;
 
   // TODO: definir tipos de variables
   scannedResult : any ;
@@ -41,7 +52,7 @@ export class ColectadaPage implements OnInit {
   syncedProducts: number = 0;
   outOfSyncBadgeColor: string = "success";
   listadoCamaras: any = [];
-  offlineMode: boolean = false; 
+  offlineMode: boolean = false;
   sessionScans: any = [];
   allScans: any;
   allScansObj: any;
@@ -75,6 +86,10 @@ export class ColectadaPage implements OnInit {
   cantidadItemsColectados: any;
   cantidadItemsRechazados: any;
   friCodigo: number = 0;
+  camion: any = "";
+  marca: string = "";
+  kilosPedidos: number = 0;
+  kilosColectados: number = 0;
 
   constructor(
     private httpC: HttpClientService,
@@ -85,12 +100,14 @@ export class ColectadaPage implements OnInit {
     private popoverController: PopoverController,
     private cdRef:ChangeDetectorRef,
     private alertService: AlertService,
-    // private vibration: Vibration,
+    private vibration: Vibration,
     private inventarioService: InventarioService,
     private localStorageService: LocalStorageService,
     private utilesService: UtilesService,
     private activatedRoute: ActivatedRoute,
-    private debugService: DebugService
+    private debugService: DebugService,
+    private toastController: ToastController,
+    private readonly dialogService: DialogService,
     ) {}
 
     async ngOnInit() {
@@ -110,15 +127,26 @@ export class ColectadaPage implements OnInit {
     // Se ejecuta una vez que termino de inicalizar la pagina, sirve para cuando me voy y vuelvo a la pagina
     async ngAfterViewInit() {
     }
- 
+
     // Para poner el foco en el campo de busqueda al iniciar la app y termina de iniciallizar, no es lo mismo que el ngOnInit()
    async ionViewDidEnter() {
+    // this.camion = "";
+    this.marca = "";
     this.actualProcess = localStorage.getItem("actualProcess") || "";
     this.actualProcessTag = localStorage.getItem("actualProcessTag") || "";
     this.actualProcessDateTime = localStorage.getItem("actualProcessDateTime") || "";
     this.offlineMode = await this.storage.get("offlineMode");
     this.colectoraMode = await this.storage.get('colectoraMode')? true : false;
     this.lectorMode = await this.storage.get('lectorMode')? true : false ;
+
+    if(this.activatedRoute.snapshot.paramMap.get('scannedCode')){
+      this.codeText = this.activatedRoute.snapshot.paramMap.get('scannedCode');
+      this.pedido = this.activatedRoute.snapshot.paramMap.get('pedido')!;
+      this.camion = this.activatedRoute.snapshot.paramMap.get('camion')!;
+      this.getCodeData();
+    }else{
+      this.camion = this.pedidoInProcess.cole_camion.toString();
+    }
 
     // if(this.activatedRoute.snapshot.paramMap.get('pedido')){
       this.pedidoInProcess =this.localStorageService.getPedidoById(this.storageObj, this.pedido);
@@ -127,15 +155,31 @@ export class ColectadaPage implements OnInit {
 
       this.nroPedido = this.pedidoInProcess.ped_numero;
       this.clienteDenom = this.pedidoInProcess.cue_denom;
+
+
+
+      // this.marca = this.pedidoInProcess.cole_marca;
       this.cantidadItemsPedidos = this.pedidoInProcess.cantidadItemsPedido;
       this.cantidadItemsColectados = this.pedidoInProcess.cantidadItemsColectado;
       this.cantidadItemsRechazados = this.pedidoInProcess.itemRechazados;
     // }
 
-    if(this.activatedRoute.snapshot.paramMap.get('scannedCode')){
-      this.codeText = this.activatedRoute.snapshot.paramMap.get('scannedCode');
-      this.getCodeData();
-    }
+
+
+    this.kilosPedidos = this.getkilosPedidos(this.pedidoInProcess.detallePedido);
+    this.kilosColectados = this.getKilosColectados(this.pedidoInProcess.detalleColectado);
+
+    this.scanDate =  new Date(new Date().setDate(new Date().getDate())).toISOString();
+    this.setScanDate();
+    setTimeout(()=>{
+
+      this.maxCalendarDate =  new Date(new Date().setDate(new Date().getDate()+1)).toISOString();
+      this.minCalendarDate =  new Date(new Date().setDate(new Date().getDate())).toISOString();
+
+      this.scanManualSearch.setFocus();
+
+      this.refreshModel();
+    }, 250);
 
     // TEST-SACAR
     // this.localStorageService.clearObjectData(this.storageObj);
@@ -156,7 +200,7 @@ export class ColectadaPage implements OnInit {
       this.codeInfo = {};
       this.refreshModel();
     }
-    
+
     // Metodo para actualizar el "scope", similaral $scope.$apply
     refreshModel(){
       this.cdRef.detectChanges();
@@ -166,10 +210,6 @@ export class ColectadaPage implements OnInit {
   goToSettings() {
     this.menuCtrl.close();
     this.router.navigate(['/settings']);
-  }
-
-  goToCameraScanner(){
-      this.router.navigate(['/barcode-scanning/',this.pedido]);
   }
 
   goToPedidoDetalles(){
@@ -194,6 +234,17 @@ export class ColectadaPage implements OnInit {
     this.router.navigate(['/landing-colectada']);
   }
 
+  async presentToast(msg: string = "", position: 'top' | 'middle' | 'bottom') {
+    const toast = await this.toastController.create({
+      message: msg,
+      duration: 2000,
+      position: position,
+      color: 'danger'
+    });
+
+    await toast.present();
+  }
+
   isNumber(string: string): boolean {
     // Usa una expresión regular para verificar que la cadena contenga solo dígitos
     const regex = /^[0-9]+$/;
@@ -205,7 +256,7 @@ export class ColectadaPage implements OnInit {
     this.prodExiste = false;
     this.resolvingScan = true;
     if(this.codeText != ""){
-      // this.vibration.vibrate([1001]);
+      this.vibration.vibrate([1001]);
       this.scannedResult = this.codeText;
     }
     if(!this.isNumber(this.scannedResult)){
@@ -240,11 +291,14 @@ export class ColectadaPage implements OnInit {
     "fri_codigo": this.friCodigo,
     "detalle": {
       "inv_camara": 0,
-      "numeroScanner":  this.scannedResult
+      "numeroScanner":  this.scannedResult,
+      "cole_camion": this.camion,
+      "cole_marca": this.marca,
+      "ped_fecha": this.scanDate,
     }
   }
 
-    // Guardo el colectado en el array del pedido seleccionado 
+    // Guardo el colectado en el array del pedido seleccionado
     this.localStorageService.setColectadoByPedidoId(this.storageObj,this.nroPedido,colectadoData, this.offlineMode);
 
     // Actualizo el pedido para refrescar datos
@@ -257,7 +311,7 @@ export class ColectadaPage implements OnInit {
     this.codeText = '';
     setTimeout(()=>{
       if(this.lectorMode) this.scanManualSearch.setFocus();
-      
+
     },250);
     return;
   }
@@ -272,7 +326,7 @@ export class ColectadaPage implements OnInit {
           this.scanManualSearch.setFocus();
         }
         // this.errorsToday =  this.localStorageService.getScansQttyByObjStatusDate(this.storageObj);
-        this.refreshModel();  
+        this.refreshModel();
       },250);
 
     })
@@ -309,7 +363,10 @@ export class ColectadaPage implements OnInit {
         "fri_codigo": this.friCodigo,
         "detalle": {
           "inv_camara": 0,
-          "numeroScanner":  this.scannedResult
+          "numeroScanner":  this.scannedResult,
+          "cole_camion": this.camion,
+          "cole_marca": this.marca,
+          "ped_fecha": this.scanDate,
         }
       }
 
@@ -351,7 +408,7 @@ insertarPedido(){
   try{
     // console.log("BUSCO PEDIDO PARA INSERTAR - PERO SE PONE OFFLINE");
     // console.log(JSON.stringify(this.pedidoInProcess));
-    this.httpC.post(Uris.URI_PEDIDO, this.pedidoInProcess)
+    this.httpC.post(Uris.URI_COLECTADA_CON_PEDIDO, this.pedidoInProcess)
   .pipe(
     finalize(() => {
       this.localStorageService.setPedidoById(this.storageObj, response);
@@ -361,7 +418,7 @@ insertarPedido(){
       this.cantidadItemsPedidos = this.pedidoInProcess.cantidadItemsPedido;
       this.cantidadItemsColectados = this.pedidoInProcess.cantidadItemsColectado;
       this.cantidadItemsRechazados = this.pedidoInProcess.itemRechazados;
-    })  
+    })
   )
   .subscribe( res => {
     this.debugService.ifDebugMode(Mensajes.DEBUG_POST_EXITOSO+"pedido: "+JSON.stringify(res), "INFO");
@@ -411,6 +468,78 @@ insertarPedido(){
     this.scannedProItem = 0;
     this.scannedProKilos = 0;
   }
+
+      // Ejecuta el dismiss de los popover
+      async closeDateTimePicker(){
+        await this.popoverController.dismiss();
+      }
+
+  verificarNumero(event: any){
+    // alert("check value");
+      const valor = event.target.value;
+      if (isNaN(valor) || valor < 0 || valor =="") {
+        this.presentToast('El valor debe ser un número positivo.', 'middle');
+        this.camion = this.pedidoInProcess.cole_camion;
+        setTimeout(()=>{
+        this.inputCamion.setFocus();
+        }, 250);
+      }else{
+        this.camion = valor;
+        this.scanManualSearch.setFocus();
+      }
+      this.refreshModel();
+  }
+
+  validarAlfanumerico(event: any) {
+    const valor = event.target.value;
+
+    // RegExp para permitir solo caracteres alfanuméricos (letras y números)
+    const regexp = /^[a-zA-Z0-9]*$/;
+
+    if (!regexp.test(valor)) {
+      this.presentToast('Solo se permiten letras y números.', 'middle');
+      this.marca = '';
+      this.inputMarca.setFocus();
+    }
+  }
+
+  getkilosPedidos(detallePedido: any){
+    let totalKilos: number = 0;
+   detallePedido.forEach(((item: any) => {
+      totalKilos += item.pedd_kilos;
+    }))
+    return totalKilos;
+  }
+
+  getKilosColectados(detalleColectado: any){
+    let totalKilos: number = 0;
+   detalleColectado.forEach(((item: any) => {
+    if(item.resultado == ""){
+      totalKilos += item.detalle.pro_kilos;
+    }
+    }))
+    return totalKilos;
+  }
+
+   // CAMERA SCANNER nuevo
+   async leerCodigo(): Promise<void> {
+    const lensFacing = LensFacing.Back;
+    const element = await this.dialogService.showModal({
+      component: BarcodeScanningModalComponent,
+      cssClass: 'barcode-scanning-modal',
+      showBackdrop: false,
+      componentProps: {
+        lensFacing: lensFacing,
+      },
+    });
+
+    element.onDidDismiss().then(async (result: any) => {
+      this.codeText = result.data.barcode.rawValue;
+      this.getCodeData();
+      //this.codigos.push(result.data.barcode.rawValue);
+    });
+  }
+
 
 }
 

@@ -26,40 +26,117 @@
 <ion-card>
   <ion-card-content>
     <ion-row size="12">
-      <ion-col size="5">
+      <ion-col size="6">
         <ion-button color="dark" (click) = "goToPedidoDetalles()" expand="block">
           <ion-icon name="receipt-sharp"></ion-icon>{{ nroPedido }}
        </ion-button>
-        <!-- <ion-item>
-          <ion-icon name="receipt-sharp"></ion-icon>
-          {{ nroPedido }}
-        </ion-item> -->
       </ion-col>
-      <!-- <ion-col size="2">
-        <ion-button color="dark" (click) = "goToPedidoDetalles()">
-           {{ cantidadItemsPedidos }}
-        </ion-button>
-      </ion-col> -->
       <ion-col size="3">
         <ion-button color="success" (click) = "goToPedidoColectados()"
         [disabled]="pedidoInProcess.cantidadItemsColectado == 0" expand="block">
-          <ion-icon name="albums"></ion-icon>{{ cantidadItemsColectados }}
+          <!-- <ion-icon name="albums"></ion-icon> -->
+          {{ cantidadItemsColectados }}
         </ion-button>
       </ion-col>
       <ion-col size="3">
         <ion-button color="danger" (click) = "goToPedidoRechazados()"
         [disabled]="pedidoInProcess.itemRechazados == 0" expand="block">
-          <ion-icon name="alert-circle"></ion-icon>{{ cantidadItemsRechazados }}
+          <!-- <ion-icon name="alert-circle"></ion-icon> -->
+          {{ cantidadItemsRechazados }}
         </ion-button>
       </ion-col>
     </ion-row>
 
+    <ion-row size="12">
+      <ion-col size="6">
+        <ion-card color="dark" style="margin: 0px;">
+          <ion-card-content style="display: flex; align-items: center; height: 80px;">
+            <ion-grid>
+              <ion-row>
+                <ion-col size="12">
+                Pedidos: {{ pedidoInProcess.cantidadItemsPedido }}
+              </ion-col>
+              </ion-row>
+              <ion-row>
+                <ion-col size="12" class="detalleIconosAlignMiddle">
+                <ion-icon name="scale-outline"></ion-icon>
+                {{ kilosPedidos }}
+              </ion-col>
+              </ion-row>
+            </ion-grid>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+
+      <ion-col size="6">
+        <ion-card color="success" style="margin: 0px;">
+          <ion-card-content style="display: flex; align-items: center; height: 80px;">
+            <ion-grid>
+              <ion-row>
+                <ion-col size="12">
+                  Prods: {{ cantidadItemsColectados }}
+                </ion-col>
+              </ion-row>
+              <ion-row>
+                <ion-col size="12" class="detalleIconosAlignMiddle">
+                  <ion-icon name="scale-outline"></ion-icon>
+                  {{ kilosColectados }}
+                </ion-col>
+              </ion-row>
+            </ion-grid>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+    </ion-row>
+
+
+
     <ion-row>
-      <ion-col>
+      <ion-col size="12">
         <ion-item>
           <ion-icon name="storefront-sharp"></ion-icon>
             {{ clienteDenom }}
         </ion-item>
+      </ion-col>
+
+    </ion-row>
+    <ion-row>
+      <ion-col size="12">
+        <ion-item>
+          <ion-icon slot="start" name="calendar"> </ion-icon>
+            <ion-input aria-label="Fecha De Carga" placeholder="Fecha De Carga"
+             [(ngModel)]="formattedDate" id="date" [readonly]="true" class="labelsOptionsScan"></ion-input>
+
+            <ion-popover trigger="date">
+              <ng-template>
+                <ion-datetime
+                presentation="date"
+                min="{{minCalendarDate}}"
+                max="{{maxCalendarDate}}"
+                displayFormat="DD/MM/YYYY"
+                [(ngModel)]="scanDate"
+                (ionChange) = "setScanDate(); closeDateTimePicker();"
+                placeholder="Fecha De Carga"
+                ></ion-datetime>
+              </ng-template>
+            </ion-popover>
+          </ion-item>
+      </ion-col>
+      </ion-row>
+    <ion-row>
+      <ion-col size="6">
+        <ion-item>
+          <ion-icon name="bus"></ion-icon>
+          <ion-input #inputCamion placeholder="Camión" [(ngModel)]="camion" maxlength="5"
+          (ionBlur)="verificarNumero($event)"></ion-input>
+        </ion-item>
+      </ion-col>
+      <ion-col size="6">
+        <ion-item>
+          <ion-icon name="bookmark"></ion-icon>
+        <ion-input #inputMarca placeholder="Marca" [(ngModel)]="marca" [inputmode]="'text'" maxlength="15"
+        (ionBlur)="validarAlfanumerico($event)"></ion-input>
+      </ion-item>
       </ion-col>
     </ion-row>
   </ion-card-content>
@@ -75,10 +152,10 @@
           <!-- TODO: EL INPUT MODE DEBERIA SR NONE CUANDO NO ES MODO CELULAR -->
             <ion-input #scanManualSearch placeholder="Leer código"
              [(ngModel)]="codeText" [inputmode]="'none'" (ngModelChange)="getCodeData()" *ngIf="lectorMode == true"
-              ></ion-input>
+              [disabled]=" camion=='' "></ion-input>
               <ion-input #scanManualSearch placeholder="Leer/Ingresar código"
-              [(ngModel)]="codeText" [inputmode]="'text'" *ngIf="lectorMode == false"
-              ></ion-input>
+              [disabled]=" camion=='' " [(ngModel)]="codeText" [inputmode]="'text'" *ngIf="lectorMode == false"
+             ></ion-input>
             <!-- <ion-input #scanManualSearch placeholder="Consultar Código" [(ngModel)]="codeText"
             [inputmode]="'text'" *ngIf="lectorMode == false" [disabled]="resolvingScan == true"></ion-input> -->
         </ion-item>
@@ -105,24 +182,35 @@
         {{ pedido.detalle.art_denom ? pedido.detalle.art_denom : pedido.detalle.numeroScanner }} ({{ pedido.detalle.pro_kilos ? pedido.detalle.pro_kilos : 0 }} Kg)
       </ion-col>
       <ion-col class="pedidoDetalle" size="2">
-        <ion-icon name="flash-off-outline" color="warning" *ngIf="pedido.resultado != '' && pedido.procesado == false"></ion-icon>
-        <ion-icon name="alert-circle-outline" color="danger" *ngIf="pedido.resultado == '' && pedido.procesado == true"></ion-icon>
-        <ion-icon name="checkmark-circle-outline" color="success" *ngIf="pedido.valido != '' && pedido.procesado == true"></ion-icon>
+
+
+        <ion-icon name="flash-off-outline" color="warning" *ngIf="pedido.procesado == false"></ion-icon>
+        <ion-icon name="alert-circle-outline" color="danger" *ngIf="pedido.resultado != '' && pedido.procesado == true"></ion-icon>
+        <ion-icon name="checkmark-circle-outline" color="success" *ngIf="pedido.resultado == '' && pedido.procesado == true"></ion-icon>
       </ion-col>
       <!-- <ion-col class="colProdPedido" size="5">
         {{ pedido.pro_kilos !='' ? pedido.pro_kilos : 0 }} Kg
       </ion-col> -->
     </ion-row>
+    <ion-row  class="rowProdPedido" *ngIf="pedido.cole_camion && pedido.cole_camion != ''">
+      <ion-col class="pedidoDetalle">
+        Camión: {{ pedido.cole_camion }}
+      </ion-col>
+    </ion-row>
   </ion-card>
 
 </ion-content>
 
-<ion-footer style="background-color: white;">
-  <ion-button (click) = "goToCameraScanner()" expand="block" class="ion-margin scanButton" color="primary"
+<ion-footer  color="light ">
+  <!-- <ion-button (click) = "goToCameraScanner()" expand="block" class="ion-margin scanButton" color="primary"
+  *ngIf = "!lectorMode"  [disabled]="resolvingScan == true">
+    <ion-icon name="barcode-outline" style="font-size: 100px;"></ion-icon>
+  </ion-button> -->
+  <ion-button (click) = "leerCodigo()" expand="block" class="ion-margin scanButton" color="primary"
   *ngIf = "!lectorMode"  [disabled]="resolvingScan == true">
     <ion-icon name="barcode-outline" style="font-size: 100px;"></ion-icon>
   </ion-button>
-  <ion-button (click)="goToLandingColectada()" expand="block" class="ion-margin" color="light ">
-  Seleccionar Pedido
+  <ion-button (click)="goToLandingColectada()" expand="block" class="ion-margin" color="primary">
+  Pedidos
 </ion-button>
 </ion-footer>

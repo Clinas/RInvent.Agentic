@@ -4,6 +4,8 @@ import { MenuController } from '@ionic/angular';
 import { Versiones } from '@app/utils/versiones';
 import { UtilesService } from '@app/services/utiles.service';
 import { Storage } from '@ionic/storage-angular';
+import { CamarasService } from '@app/services/camaras.service';
+
 
 declare var navigator: any;
 
@@ -18,11 +20,14 @@ export class LandingPage implements OnInit {
   offlineMode: boolean = false;
   selectedFrigorifico: string = "";
 
+  public showConsultas = false;
+
     constructor
     (private router: Router,
       private menuCtrl: MenuController,
       private utilesService: UtilesService,
-    private storage: Storage
+      private storage: Storage,
+      private camarasService: CamarasService,
       )
     { }
 
@@ -37,9 +42,16 @@ export class LandingPage implements OnInit {
   }
 
   async ionViewDidEnter() {
+
+    // Traigo camaras de la api (para inisicalizar la primera vez)
+    let listadoCamaras = await this.camarasService.getCamaras();
+
     this.offlineMode = await this.storage.get("offlineMode");
     this.selectedFrigorifico = await this.storage.get("selectedFrigorificoDenom");
 
+    // Elimino la fecha en busqueda de colectados para que no recuerde cuando salgo del componente y
+    // si recuerde mientras estoy dentro de la busqeuda o del detalle y navego entre listado y detalle
+    localStorage.removeItem("formattedDateFromBusquedaColectados");
 
     setTimeout(()=>{
       this.menuCtrl.enable(true, 'start');
@@ -128,6 +140,24 @@ export class LandingPage implements OnInit {
     this.router.navigate(['/landing-colectada']);
   }
 
+  goToConsultaPedidos() {
+    this.menuCtrl.close();
+    this.showConsultas = false;
+    localStorage.setItem('actualProcess', 'consulta-pedidos');
+    localStorage.setItem('actualProcessTag',this.utilesService.getTimeStamp().toString());
+    localStorage.setItem('actualProcessDateTime',this.utilesService.getFormattedDate("dd/MM/yyyyTHH:mm"));
+    this.router.navigate(['/consulta-pedidos']);
+  }
+
+  goToConsultaColectados() {
+    this.menuCtrl.close();
+    this.showConsultas = false;
+    localStorage.setItem('actualProcess', 'consulta-colectados');
+    localStorage.setItem('actualProcessTag',this.utilesService.getTimeStamp().toString());
+    localStorage.setItem('actualProcessDateTime',this.utilesService.getFormattedDate("dd/MM/yyyyTHH:mm"));
+    this.router.navigate(['/consulta-colectados']);
+  }
+
 
   goToAsignacionMarca() {
     localStorage.setItem('actualProcess', 'asignacion-marca');
@@ -137,18 +167,21 @@ export class LandingPage implements OnInit {
   }
 
     // Metodo para ir a la pantalla de settings usando el router
-    goToSettings() {
-      this.menuCtrl.close();
-      this.router.navigate(['/settings']);
-    }
-
+  goToSettings() {
+    this.menuCtrl.close();
+    this.showConsultas = false;
+    this.router.navigate(['/settings']);
+  }
 
   goToLandingFrigorifico(){
     this.router.navigate(['/landing-frigorifico/']);
   }
 
+  toggleConsultas() {
+    this.showConsultas = !this.showConsultas;
+  }
 
-      // Metodo para minimizar la app, android no permite cerrar applicaciones a la fuerza
+  // Metodo para minimizar la app, android no permite cerrar applicaciones a la fuerza
   closeApp() {
     navigator.app.exitApp();
   }

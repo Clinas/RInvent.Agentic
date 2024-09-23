@@ -6,7 +6,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { formatDate } from '@angular/common';
 import { PopoverController } from '@ionic/angular';
 import { AlertService } from '../services/alert.service';
-// import { Vibration } from '@awesome-cordova-plugins/vibration/ngx';
+import { Vibration } from '@awesome-cordova-plugins/vibration/ngx';
 import { finalize } from 'rxjs';
 import { HttpClientService } from '@app/services/htttp-client.service';
 import { Uris } from '@app/utils/uris-app';
@@ -14,10 +14,19 @@ import { Uris } from '@app/utils/uris-app';
 import { LocalStorageService } from '@app/services/local-storage.service';
 import { UtilesService } from '@app/services/utiles.service';
 import { ColectadaSinPedidoService } from './../services/colectada-sin-pedido.service';
+import { ToastController } from '@ionic/angular';
 
 
 import { DebugService } from '../services/debug.service';
 import { Mensajes } from '../utils/mensajes';
+
+// COMPONENTE BARCODE SCANNER
+import { BarcodeScanningModalComponent } from '@app/barcode-scanning/barcode-scanning-modal.component';
+import {
+  Barcode,
+  LensFacing,
+} from '@capacitor-mlkit/barcode-scanning';
+import { DialogService } from '@app/barcode-scanning/dialog/dialog.service';
 
 @Component({
   selector: 'app-colectada-sin-pedido',
@@ -28,6 +37,11 @@ export class ColectadaSinPedidoPage implements OnInit {
   @ViewChild('scanManualSearch') scanManualSearch: any;
   @ViewChild('inputSucursal') inputSucursal: any;
   @ViewChild('inputHidden') inputHidden: any; // Lo uso para cambio de foco en las honeywell
+  @ViewChild('inputCamion') inputCamion: any;
+  @ViewChild('inputMarca') inputMarca: any;
+  @ViewChild('inputCliente') inputCliente: any;
+
+
 
 
   // TODO: definir tipos de variables
@@ -65,8 +79,12 @@ export class ColectadaSinPedidoPage implements OnInit {
 
 
   // COLECTADA
-  cliente: string = "";
-  sucursal: string = "";
+  cliente: any = "";
+  camion: any = "";
+  sucursal: any = "";
+  marca: string = "";
+  maxCalendarDate: any; // Parametrizables desde API?
+  minCalendarDate: any; // Parametrizables desde API?
 
   constructor(
     private httpC: HttpClientService,
@@ -77,12 +95,14 @@ export class ColectadaSinPedidoPage implements OnInit {
     private popoverController: PopoverController,
     private cdRef:ChangeDetectorRef,
     private alertService: AlertService,
-    // private vibration: Vibration,
+    private vibration: Vibration,
     private colectadaSinPedidoService: ColectadaSinPedidoService,
     private localStorageService: LocalStorageService,
     private utilesService: UtilesService,
     private activatedRoute: ActivatedRoute,
-    private debugService: DebugService
+    private debugService: DebugService,
+    private toastController: ToastController,
+    private readonly dialogService: DialogService,
     ) {}
 
     async ngOnInit() {
@@ -109,6 +129,8 @@ export class ColectadaSinPedidoPage implements OnInit {
 
     this.cliente = "";
     this.sucursal = "";
+    this.camion = "";
+    this.marca = "";
     this.friCodigo = await this.storage.get("selectedFrigorificoId") || -1;
     this.actualProcess = localStorage.getItem("actualProcess") || "";
     this.actualProcessTag = localStorage.getItem("actualProcessTag") || "";
@@ -117,21 +139,24 @@ export class ColectadaSinPedidoPage implements OnInit {
     this.colectoraMode = await this.storage.get('colectoraMode')? true : false;
     this.lectorMode = await this.storage.get('lectorMode')? true : false ;
     this.errorsToday =  this.localStorageService.getScansQttyByObjStatusDate(this.storageObj);
+    this.scanDate =  new Date(new Date().setDate(new Date().getDate())).toISOString();
+    this.setScanDate();
     setTimeout(()=>{
 
-      this.scanDate =  new Date(new Date().setDate(new Date().getDate())).toISOString();
+      this.maxCalendarDate =  new Date(new Date().setDate(new Date().getDate()+1)).toISOString();
+      this.minCalendarDate =  new Date(new Date().setDate(new Date().getDate())).toISOString();
+
 
       this.refreshModel();
     }, 250);
 
     if(this.activatedRoute.snapshot.paramMap.get('scannedCode')){
-      this.codeText = this.activatedRoute.snapshot.paramMap.get('scannedCode');
-      this.cliente = this.activatedRoute.snapshot.paramMap.get('cliente')!;
-      this.sucursal = this.activatedRoute.snapshot.paramMap.get('sucursal')!;
-
-
-      // Cuando vuelve de la camara tengo que darle un delay
       setTimeout(()=>{
+        this.codeText = this.activatedRoute.snapshot.paramMap.get('scannedCode');
+        this.cliente = Number(this.activatedRoute.snapshot.paramMap.get('cliente')!);
+        this.camion = Number(this.activatedRoute.snapshot.paramMap.get('camion')!);
+        this.sucursal = Number(this.activatedRoute.snapshot.paramMap.get('sucursal')!);
+        // alert(this.cliente+this.camion+this.sucursal);
         this.getCodeData();
         this.refreshModel();
       }, 250)
@@ -164,10 +189,6 @@ export class ColectadaSinPedidoPage implements OnInit {
     this.router.navigate(['/settings']);
   }
 
-  goToCameraScanner(){
-      this.router.navigate(['/barcode-scanning/',this.cliente,this.sucursal]);
-  }
-
   // Metodo para ir a la pantalla de reporte del scanner usando el router
   goToScanReports() {
     this.router.navigate(['/scan-reports',  this.storageObj]);
@@ -189,6 +210,7 @@ export class ColectadaSinPedidoPage implements OnInit {
     this.prodExiste = false;
     this.resolvingScan = true;
     if(this.codeText != ""){
+      this.vibration.vibrate([1001]);
       this.scannedResult = this.codeText;
     }
     if(!this.isNumber(this.scannedResult)){
@@ -208,6 +230,8 @@ export class ColectadaSinPedidoPage implements OnInit {
       this.codeInfo.art_denom = "Producto agregado al listado a sincronizar";
       this.prodExiste = true;
       this.resolvingScan = false;
+
+
       let colectadaData ={
 
             "procesado": false,
@@ -218,7 +242,9 @@ export class ColectadaSinPedidoPage implements OnInit {
               },
               "cue_codigo": this.cliente,
               "csuc_numero": this.sucursal,
-              "cole_camion": 0//NO ES NECESARIO
+              "cole_camion": this.camion,
+              "cole_marca": this.marca,
+              "ped_fecha": this.scanDate.split("T")[0],
             },
             "fri_codigo": this.friCodigo
 
@@ -275,7 +301,9 @@ export class ColectadaSinPedidoPage implements OnInit {
             },
             "cue_codigo": this.cliente,
             "csuc_numero": this.sucursal,
-            "cole_camion": 0//NO ES NECESARIO
+            "cole_camion": this.camion,
+            "cole_marca": this.marca,
+            "ped_fecha": this.scanDate.split("T")[0],
           },
           "fri_codigo": this.friCodigo
         };
@@ -323,7 +351,9 @@ export class ColectadaSinPedidoPage implements OnInit {
               },
               "cue_codigo": this.cliente,
               "csuc_numero": this.sucursal,
-              "cole_camion": 0//NO ES NECESARIO
+              "cole_camion": this.camion,
+              "cole_marca": this.marca,
+              "ped_fecha": this.scanDate.split("T")[0],
             },
             "fri_codigo": this.friCodigo
           }
@@ -378,6 +408,88 @@ export class ColectadaSinPedidoPage implements OnInit {
     this.scannedProNumber = 0;
     this.scannedProItem = 0;
     this.scannedProKilos = 0;
+  }
+
+  setScanDate() {
+    this.formattedDate = this.formatCustomDate(this.scanDate, "dd/MM/yyyy", 'en-US');
+  }
+
+  formatCustomDate(date: string, format: string = "dd/MM/yyyy", tz: 'en-US'): string {
+    const formatted = formatDate(date, format, tz);
+    return formatted;
+  }
+
+    // Ejecuta el dismiss de los popover
+    async closeDateTimePicker(){
+      await this.popoverController.dismiss();
+    }
+
+    verificarNumero(event: any){
+      const valor = event.target.value;
+      if (isNaN(valor) || valor < 0) {
+        this.presentToast('El valor debe ser un número positivo.', 'middle');
+       this.camion = "";
+       this.inputCamion.setFocus();
+      }else{
+        this.scanManualSearch.setFocus();
+      }
+  }
+
+  validarAlfanumerico(event: any, from: string) {
+    const valor = event.target.value;
+
+    // RegExp para permitir solo caracteres alfanuméricos (letras y números)
+    const regexp = /^[a-zA-Z0-9]*$/;
+
+    if (!regexp.test(valor)) {
+      this.presentToast('Solo se permiten letras y números.', 'middle');
+      switch (from) {
+        case 'cliente':
+          this.cliente = '';
+          this.inputCliente.setFocus();
+          break;
+        case 'marca':
+          this.marca = '';
+          this.inputMarca.setFocus();
+          break;
+        case 'sucursal':
+          this.sucursal = '';
+          this.inputSucursal.setFocus();
+          break;
+        default:
+          break;
+      }
+    }
+  }
+
+  async presentToast(msg: string = "", position: 'top' | 'middle' | 'bottom') {
+    const toast = await this.toastController.create({
+      message: msg,
+      duration: 2000,
+      position: position,
+      color: 'danger'
+    });
+
+    await toast.present();
+  }
+
+  // CAMERA SCANNER nuevo
+  async leerCodigo(): Promise<void> {
+    const lensFacing = LensFacing.Back;
+    const element = await this.dialogService.showModal({
+      component: BarcodeScanningModalComponent,
+      cssClass: 'barcode-scanning-modal',
+      showBackdrop: false,
+      componentProps: {
+        lensFacing: lensFacing,
+      },
+    });
+
+    element.onDidDismiss().then(async (result: any) => {
+      this.codeText = result.data.barcode.rawValue;
+      this.getCodeData();
+      //this.codigos.push(result.data.barcode.rawValue);
+    });
   }
 
 }

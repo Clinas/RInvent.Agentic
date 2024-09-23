@@ -2,13 +2,13 @@
 <ion-header collapse="fade" color="dark">
   <ion-toolbar>
     <ion-row>
-      <ion-col size="6">
+      <ion-col size="7">
         <ion-item>
           <ion-title>COLECTADA</ion-title>
           <!-- <ion-icon slot="end" name="cloud-offline-outline"></ion-icon> -->
         </ion-item>
       </ion-col>
-      <ion-col size="6">
+      <ion-col size="5">
 
         <ion-item (click)="goToScanReports()" >
           <ion-icon slot="end" name="cloud-offline" *ngIf="offlineMode" color="danger"></ion-icon>
@@ -29,18 +29,70 @@
 <!--TODO: la fecha no puede ser mayor que hoy - deberia tener el limite menor?-->
 <ion-card>
   <ion-card-content>
+    <ion-grid>
+      <ion-row>
+        <ion-col size="12">
     <ion-item>
-      <ion-input #inputMarca placeholder="Cliente" [(ngModel)]="cliente" [inputmode]="'text'" minlength="3"></ion-input>
-    </ion-item>
+      <ion-icon slot="start" name="calendar"> </ion-icon>
+        <ion-input aria-label="Fecha De Carga" placeholder="Fecha De Carga"
+         [(ngModel)]="formattedDate" id="date" [readonly]="true" class="labelsOptionsScan"></ion-input>
+
+        <ion-popover trigger="date">
+          <ng-template>
+            <ion-datetime
+            presentation="date"
+            min="{{minCalendarDate}}"
+            max="{{maxCalendarDate}}"
+            displayFormat="DD/MM/YYYY"
+            [(ngModel)]="scanDate"
+            (ionChange) = "setScanDate(); closeDateTimePicker();"
+            placeholder="Fecha De Carga"
+            ></ion-datetime>
+          </ng-template>
+        </ion-popover>
+      </ion-item>
+    </ion-col>
+    </ion-row>
+    <ion-row>
+      <ion-col size="6">
     <ion-item>
-      <ion-input #inputSucursal placeholder="Sucursal" [(ngModel)]="sucursal" [inputmode]="'text'" minlength="3"></ion-input>
+      <ion-icon name="person"></ion-icon>
+      <ion-input #inputCliente placeholder="Cliente" [(ngModel)]="cliente" [inputmode]="'text'" minlength="3"
+      (ionBlur)="validarAlfanumerico($event, 'cliente')"></ion-input>
     </ion-item>
+  </ion-col>
+  <ion-col size="6">
+    <ion-item>
+      <ion-icon name="bus"></ion-icon>
+      <ion-input #inputCamion placeholder="Camión" [(ngModel)]="camion" [inputmode]="'number'" maxlength="5"
+      (ionBlur)="verificarNumero($event)"></ion-input>
+    </ion-item>
+    </ion-col>
+  </ion-row>
+  <ion-row>
+  <ion-col size="6">
+    <ion-item>
+      <ion-icon name="bookmark"></ion-icon>
+    <ion-input #inputMarca placeholder="Marca" [(ngModel)]="marca" [inputmode]="'text'" maxlength="15"
+    (ionBlur)="validarAlfanumerico($event, 'marca')"></ion-input>
+  </ion-item>
+  </ion-col>
+  <ion-col size="6">
+
+    <ion-item>
+      <ion-icon name="home"></ion-icon>
+      <ion-input #inputSucursal placeholder="Sucursal" [(ngModel)]="sucursal" [inputmode]="'text'" minlength="3"
+      (ionBlur)="validarAlfanumerico($event, 'sucursal')"></ion-input>
+    </ion-item>
+    </ion-col>
+  </ion-row>
       <!-- HONEYWELL -->
   <ion-item class="hidden-item" >
     <ion-row>
       <ion-input  #inputHidden id="inputHidden"  [inputmode]="'none'"></ion-input>
     </ion-row>
   </ion-item>
+</ion-grid>
 </ion-card-content>
 </ion-card>
 <!-- {{selectedCId}} -->
@@ -55,10 +107,10 @@
           <!-- TODO: EL INPUT MODE DEBERIA SR NONE CUANDO NO ES MODO CELULAR -->
             <ion-input #scanManualSearch [placeholder]="!cliente || !sucursal ? 'Seleccione cliente y sucursal' : 'Leer código'"
              [(ngModel)]="codeText" [inputmode]="'none'" (ngModelChange)="getCodeData()" *ngIf="lectorMode == true"
-              [disabled]="!cliente || !sucursal  || resolvingScan == true"></ion-input>
+              [disabled]="!cliente || !sucursal   || !camion ||  resolvingScan == true"></ion-input>
               <ion-input #scanManualSearch [placeholder]="!cliente || !sucursal  ? 'Seleccione cámara' : 'Leer código'"
               [(ngModel)]="codeText" [inputmode]="'text'" *ngIf="lectorMode == false"
-               [disabled]="!cliente || !sucursal  || resolvingScan == true"></ion-input>
+               [disabled]="!cliente || !sucursal  || !camion  || resolvingScan == true"></ion-input>
         </ion-item>
 
           <ion-button (click)="getCodeData()" expand="block" class="ion-margin" color="primary "  *ngIf="lectorMode == false"
@@ -76,15 +128,18 @@
           </ion-card>
     </ion-card-content>
   </ion-card>
-
-
+  </ion-content>
 
 <ion-footer>
-  <ion-button (click) = "goToCameraScanner()" expand="block" class="ion-margin scanButton" color="primary"
-  *ngIf = "!lectorMode"  [disabled]="!sucursal || !cliente || resolvingScan == true">
+  <!-- <ion-button (click) = "goToCameraScanner()" expand="block" class="ion-margin scanButton" color="primary"
+  *ngIf = "!lectorMode"  [disabled]="!sucursal || !cliente || !camion || resolvingScan == true">
+    <ion-icon name="barcode-outline" style="font-size: 100px;"></ion-icon>
+  </ion-button> -->
+  <ion-button (click) = "leerCodigo()" expand="block" class="ion-margin scanButton" color="primary"
+  *ngIf = "!lectorMode"  [disabled]="!sucursal || !cliente || !camion || resolvingScan == true">
     <ion-icon name="barcode-outline" style="font-size: 100px;"></ion-icon>
   </ion-button>
-  <ion-button (click)="goToLanding()" expand="block" class="ion-margin" color="light ">
+  <ion-button (click)="goToLanding()" expand="block" class="ion-margin" color="primary">
   Inicio
 </ion-button>
 </ion-footer>

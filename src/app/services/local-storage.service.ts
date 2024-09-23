@@ -154,7 +154,7 @@ export class LocalStorageService {
     // TODO: setear hora y miinutos para que traiga bien (asi filtra k, pero cuando sincroniza si es de un offline lo sigue marcando rojo
     // si es un producto que no deberia sicnronizarse, esta bien?)
 
-    console.log(dateP);
+    // console.log(dateP);
     if(dateP != ""){
       today = new Date(parseInt(dateP));
       // today.setHours(0, 0, 0, 0);
@@ -190,7 +190,7 @@ export class LocalStorageService {
         }else{
           detallesFiltrados = item.detalles;
         }
-console.log(detallesFiltrados);
+// console.log(detallesFiltrados);
 
         // Si hay detalles filtrados, agregarlos al resultado
         if (detallesFiltrados.length > 0) {

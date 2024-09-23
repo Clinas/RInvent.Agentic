@@ -11,7 +11,7 @@ import {
   ViewChild,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { DialogService } from '@app/core';
+import { DialogService } from './dialog/dialog.service';
 import {
   Barcode,
   BarcodeFormat,
@@ -20,6 +20,7 @@ import {
   StartScanOptions,
 } from '@capacitor-mlkit/barcode-scanning';
 import { NavParams } from '@ionic/angular';
+import { ModalController } from '@ionic/angular';
 
 @Component({
   selector: 'app-barcode-scanning',
@@ -83,21 +84,7 @@ export class BarcodeScanningModalComponent
 
   public isTorchAvailable = false;
 
-  // Seteo codigo escaneado y a que pagina retorna ese codigo
   scannedCode : string = "";
-  returnTo: string = "";
-  selectedCId: any;
-  selectedCDenom: any;
-  scanDate: any;
-  scanDateUnformatted: any;
-  offlineMode: boolean = false;
-  scansList: any;
-  scansListObj: any;
-  fromHome: boolean = false;
-  marca: string = "";
-  pedido: string = "";
-  cliente: string = "";
-  sucursal: string = "";
 
   constructor(
     private readonly dialogService: DialogService,
@@ -106,6 +93,7 @@ export class BarcodeScanningModalComponent
     private navParams: NavParams,
     private activatedRoute: ActivatedRoute,
     private storage: Storage,
+    private modalController: ModalController,
   ) {}
 
   public ngOnInit(): void {
@@ -115,14 +103,6 @@ export class BarcodeScanningModalComponent
   }
 
   public ngAfterViewInit(): void {
-
-    this.scanDate =this.navParams.get('scanDate') || "";
-    this.selectedCId = this.navParams.get('selectedCId') || "";
-    this.marca =  this.navParams.get('marca') || "";
-    this.pedido =  this.navParams.get('pedido') || "";
-    this.cliente =  this.navParams.get('cliente') || "";
-    this.sucursal =  this.navParams.get('sucursal') || "";
-
     setTimeout(() => {
       this.startScan();
     }, 250);
@@ -217,28 +197,6 @@ export class BarcodeScanningModalComponent
     document.querySelector('body')?.classList.remove('barcode-scanning-active');
 
     await BarcodeScanner.stopScan();
-      let returnTo = await localStorage.getItem('actualProcess') || "";
-      switch (returnTo) {
-        case "cambio-camara":
-          this.router.navigate(["cambio-camara" ,this.scannedCode, this.selectedCId]);
-          break;
-        case "inventario":
-          this.router.navigate(["inventario" ,this.scannedCode, this.scanDate, this.selectedCId]);
-          break;
-        case "login":
-          this.router.navigate(["login", this.scannedCode]);
-          break;
-        case "asignacion-marca":
-        this.router.navigate(["asignacion-marca" ,this.scannedCode, this.marca]);
-        break;
-        case "colectada":
-          this.router.navigate(["colectada" ,this.scannedCode, this.pedido]);
-          break;
-          case "colectada-sin-pedido":
-            this.router.navigate(["colectada-sin-pedido" ,this.scannedCode, this.cliente, this.sucursal]);
-            break;
-      default:
-        break;
-    }
+    this.modalController.dismiss(this.scannedCode);
   }
 }

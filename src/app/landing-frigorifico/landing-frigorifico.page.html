@@ -22,8 +22,12 @@
         <ion-row>
           <ion-col>
             <ion-select  placeholder="Frigorifico"
-            interface="popover" (ionChange)="setFrigorificoSelected($event)" class="labelsOptionsFrigo"  [(ngModel)]="selectedFId">
-             <ion-select-option   *ngFor="let frigorifico of listadoFrigorificos" [value]="frigorifico.fri_codigo">{{ frigorifico.fri_denom }}</ion-select-option>
+            interface="popover" (ionChange)="setFrigorificoSelected($event)" class="labelsOptionsFrigo"
+            (ionChange)="goToLanding()"
+            [(ngModel)]="selectedFId">
+             <ion-select-option   *ngFor="let frigorifico of listadoFrigorificos" [value]="frigorifico.fri_codigo">
+              {{ frigorifico.fri_denom }}
+            </ion-select-option>
            </ion-select>
           </ion-col>
           </ion-row>
@@ -32,12 +36,11 @@
   </ion-card>
 </ion-content>
 
-<ion-footer color="dark">
+<!-- <ion-footer color="dark">
   <ion-button (click)="goToLanding()" expand="block" class="ion-margin" color="success "
   [disabled]="selectedFId == -1">
     Continuar
-    <!-- <ion-icon name="home-outline"></ion-icon> -->
   </ion-button>
-</ion-footer>
+</ion-footer> -->
 
 

@@ -17,7 +17,7 @@ export class ColectadaService {
     private localStorageService: LocalStorageService,
     private httpC: HttpClientService,
 
-  ) { 
+  ) {
     this.dataObj = "colectadaObj";
   }
 
@@ -51,10 +51,10 @@ export class ColectadaService {
   syncPedidos(pedidos: any){
     let procesados = 0;
     let procesadosError = 0;
-    
+
     pedidos.forEach((pedido: any) => {
     // console.log(pedido);
-    this.httpC.post(Uris.URI_PEDIDO, pedido)
+    this.httpC.post(Uris.URI_COLECTADA_CON_PEDIDO, pedido)
       .pipe(
         finalize(() => {
 
@@ -73,7 +73,7 @@ export class ColectadaService {
 
   syncPedidosFork(pedidos:any){
     const observables = pedidos.map((pedido: any) =>
-      this.httpC.post(Uris.URI_PEDIDO, pedido)
+      this.httpC.post(Uris.URI_COLECTADA_CON_PEDIDO, pedido)
     );
 
     // Usa forkJoin para combinar estos observables en uno solo
