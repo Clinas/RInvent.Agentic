@@ -100,11 +100,15 @@
 </ion-content>
 
 <ion-footer>
-  <ion-button (click) = "goToCameraScanner()" expand="block" class="ion-margin scanButton" color="primary"
+  <!-- <ion-button (click) = "goToCameraScanner()" expand="block" class="ion-margin scanButton" color="primary"
+  *ngIf = "!lectorMode"  [disabled]="selectedCId < 0 || resolvingScan == true">
+    <ion-icon name="barcode-outline" style="font-size: 100px;"></ion-icon>
+  </ion-button> -->
+  <ion-button (click) = "leerCodigo()" expand="block" class="ion-margin scanButton" color="primary"
   *ngIf = "!lectorMode"  [disabled]="selectedCId < 0 || resolvingScan == true">
     <ion-icon name="barcode-outline" style="font-size: 100px;"></ion-icon>
   </ion-button>
-  <ion-button (click)="goToLanding()" expand="block" class="ion-margin" color="light ">
+  <ion-button (click)="goToLanding()" expand="block" class="ion-margin" color="primary">
   Inicio
 </ion-button>
 </ion-footer>

@@ -336,6 +336,15 @@ ion-button{
   color: black;
 }
 
+.detalleIconosAlignMiddle{
+  display: flex;
+  align-items: center;
+}
+
+.ion-label-bold{
+  font-weight: bold;
+}
+
 .pedidoMensaje {
   color: black;
   text-align: center;
@@ -417,7 +426,7 @@ ion-item[itemLogin]{
 
   .titleFrigorifico{
     color: white;
-    background-color: red;
+    // background-color: red;
     text-transform: uppercase;
     font-weight: bold;
   }

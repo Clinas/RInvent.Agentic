@@ -8,8 +8,6 @@ import { DebugService } from '../services/debug.service';
 import { Versiones } from '../utils/versiones';
 import { Uris } from '../utils/uris-app';
 import { Platform } from '@ionic/angular';
-import { AlertService } from '../services/alert.service';
-import { LoginService } from '@app/services/login.service';
 import { Mensajes } from '../utils/mensajes';
 import { AlertController } from '@ionic/angular';
 
@@ -21,6 +19,14 @@ import { AlertController } from '@ionic/angular';
 // Usando modulo de capacitor, hace la validacion local, sin pegarle a la API
 import { NetworkService } from '../services/network.service';
 import { App } from '@capacitor/app';
+
+// COMPONENTE BARCODE SCANNER
+import { BarcodeScanningModalComponent } from '@app/barcode-scanning/barcode-scanning-modal.component';
+import {
+  Barcode,
+  LensFacing,
+} from '@capacitor-mlkit/barcode-scanning';
+import { DialogService } from '@app/barcode-scanning/dialog/dialog.service';
 
 @Component({
   selector: 'app-login',
@@ -39,7 +45,6 @@ export class LoginPage implements OnInit {
   errorMsg: string = "";
   resolvingReq: boolean = false;
   debugMode: boolean = false;
-  networkSubscriptionAPI: Subscription | undefined;
   networkSubscriptionLocal: Subscription | undefined;
   // appVersion: string = Version.APP_VERSION;
   appName: string =  "App Name";
@@ -54,17 +59,12 @@ export class LoginPage implements OnInit {
     private storage: Storage,
     private debugService: DebugService,
     private platform: Platform,
-    private alertService: AlertService,
-    private loginService: LoginService,
     private activatedRoute: ActivatedRoute,
-    private alertController: AlertController
+    private alertController: AlertController,
+    private readonly dialogService: DialogService,
   ) { }
 
   ngOnInit() {
-    if(!localStorage.getItem('urlAPI') || localStorage.getItem('urlAPI') == ""){
-      this.goToSplashConfig();
-    }
-
     this.storage.create();
     this.platform.ready().then(() => {
       this.getAppName();
@@ -88,7 +88,6 @@ export class LoginPage implements OnInit {
     await alert.present();
   }
 
-
   getAppName() {
     if (this.platform.is('android')) {
 
@@ -105,10 +104,6 @@ export class LoginPage implements OnInit {
 
   ngOnDestroy(){
 
-    // Desuscribirse cuando el componente se destruye para evitar fugas de memoria
-    if (this.networkSubscriptionAPI) {
-      this.networkSubscriptionAPI.unsubscribe();
-    }
     if (this.networkSubscriptionLocal) {
       this.networkSubscriptionLocal.unsubscribe();
     }
@@ -127,6 +122,8 @@ export class LoginPage implements OnInit {
     localStorage.setItem('actualProcess', "login");
     this.appVersion = Versiones.VERSION_CORTA;
 
+
+    //Negrada para irse al escaneo con camara?
     if(this.activatedRoute.snapshot.paramMap.get('scannedCode')){
       this.scannedOperator = this.activatedRoute.snapshot.paramMap.get('scannedCode') || "";
       this.doLogin();
@@ -194,11 +191,6 @@ export class LoginPage implements OnInit {
     this.router.navigate(['/settings']);
   }
 
-  goToCameraScanner(){
-    this.router.navigate(['/barcode-scanning/']);
-}
-
-  // /KaSoQwTcGv5+hVYtkJla3BFwe7Cx3SO+xTa+VQxhLDplPVlVcmg/ZTQDKoZtFIXs
   goToHome() {
     this.doLogin();
   }
@@ -206,6 +198,25 @@ export class LoginPage implements OnInit {
   goToLandingFrigorifico(){
     this.router.navigate(['/landing-frigorifico/']);
 
+  }
+
+  // CAMERA SCANNER nuevo
+  async leerCodigo(): Promise<void> {
+    const lensFacing = LensFacing.Back;
+    const element = await this.dialogService.showModal({
+      component: BarcodeScanningModalComponent,
+      cssClass: 'barcode-scanning-modal',
+      showBackdrop: false,
+      componentProps: {
+        lensFacing: lensFacing,
+      },
+    });
+
+    element.onDidDismiss().then(async (result: any) => {
+      this.scannedOperator = result.data.barcode.rawValue;
+      this.doLogin();
+      //this.codigos.push(result.data.barcode.rawValue);
+    });
   }
 
 
@@ -247,7 +258,8 @@ export class LoginPage implements OnInit {
           //   menuCambioCamara: this.loginService.getPropById(710700,res.procesos),
           //   menuMarcas: this.loginService.getPropById(710701,res.procesos),
           //   menuColectada: this.loginService.getPropById(710703,res.procesos),
-          //   menuColectadaSinPedido: true // Se deja en true por que no hay proceso
+          //   menuColectadaSinPedido: true, // Se deja en true por que no hay proceso
+          //   menuConsultaPedidos: true // Se deja en true por que no hay proceso
           // }
 
           this.operatorData = {
@@ -258,7 +270,8 @@ export class LoginPage implements OnInit {
             menuCambioCamara: true,
             menuMarcas: true,
             menuColectada: true,
-            menuColectadaSinPedido: true
+            menuColectadaSinPedido: true,
+            menuConsultaPedidos: true
           }
 
           // Filtro los procesos habilitados para decidir si redirigo directamente cuando tiene uno solo habilitado
@@ -299,7 +312,8 @@ export class LoginPage implements OnInit {
           this.resolvingReq = false;
           this.debugService.ifDebugMode(Mensajes.DEBUG_HTTP_ERROR+"login: "+JSON.stringify(error));
           this.errorScans = true;
-          if(error.status != 401){
+          if(error.status != 401 && error.status != 426){
+            // console.log(JSON.stringify(error));
             this.errorMsg = "Ocurrió un error al intentar conectarse a la API, verifique que la configuración sea correcta.";
           }else{
             this.errorMsg = error.error;

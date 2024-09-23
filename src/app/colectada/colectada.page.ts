@@ -6,7 +6,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { formatDate } from '@angular/common';
 import { PopoverController } from '@ionic/angular';
 import { AlertService } from '../services/alert.service';
-// import { Vibration } from '@awesome-cordova-plugins/vibration/ngx';
+import { Vibration } from '@awesome-cordova-plugins/vibration/ngx';
 import { finalize } from 'rxjs';
 import { HttpClientService } from '@app/services/htttp-client.service';
 import { Uris } from '@app/utils/uris-app';
@@ -17,6 +17,14 @@ import { UtilesService } from '@app/services/utiles.service';
 import { DebugService } from '../services/debug.service';
 import { Mensajes } from '../utils/mensajes';
 import { ToastController } from '@ionic/angular';
+
+// COMPONENTE BARCODE SCANNER
+import { BarcodeScanningModalComponent } from '@app/barcode-scanning/barcode-scanning-modal.component';
+import {
+  Barcode,
+  LensFacing,
+} from '@capacitor-mlkit/barcode-scanning';
+import { DialogService } from '@app/barcode-scanning/dialog/dialog.service';
 
 declare var navigator: any;
 @Component({
@@ -78,7 +86,7 @@ export class ColectadaPage implements OnInit {
   cantidadItemsColectados: any;
   cantidadItemsRechazados: any;
   friCodigo: number = 0;
-  camion: string = "";
+  camion: any = "";
   marca: string = "";
   kilosPedidos: number = 0;
   kilosColectados: number = 0;
@@ -92,13 +100,14 @@ export class ColectadaPage implements OnInit {
     private popoverController: PopoverController,
     private cdRef:ChangeDetectorRef,
     private alertService: AlertService,
-    // private vibration: Vibration,
+    private vibration: Vibration,
     private inventarioService: InventarioService,
     private localStorageService: LocalStorageService,
     private utilesService: UtilesService,
     private activatedRoute: ActivatedRoute,
     private debugService: DebugService,
-    private toastController: ToastController
+    private toastController: ToastController,
+    private readonly dialogService: DialogService,
     ) {}
 
     async ngOnInit() {
@@ -130,6 +139,15 @@ export class ColectadaPage implements OnInit {
     this.colectoraMode = await this.storage.get('colectoraMode')? true : false;
     this.lectorMode = await this.storage.get('lectorMode')? true : false ;
 
+    if(this.activatedRoute.snapshot.paramMap.get('scannedCode')){
+      this.codeText = this.activatedRoute.snapshot.paramMap.get('scannedCode');
+      this.pedido = this.activatedRoute.snapshot.paramMap.get('pedido')!;
+      this.camion = this.activatedRoute.snapshot.paramMap.get('camion')!;
+      this.getCodeData();
+    }else{
+      this.camion = this.pedidoInProcess.cole_camion.toString();
+    }
+
     // if(this.activatedRoute.snapshot.paramMap.get('pedido')){
       this.pedidoInProcess =this.localStorageService.getPedidoById(this.storageObj, this.pedido);
       // console.log(JSON.stringify(this.pedidoInProcess));
@@ -138,7 +156,6 @@ export class ColectadaPage implements OnInit {
       this.nroPedido = this.pedidoInProcess.ped_numero;
       this.clienteDenom = this.pedidoInProcess.cue_denom;
 
-      this.camion = this.pedidoInProcess.cole_camion.toString();
 
 
       // this.marca = this.pedidoInProcess.cole_marca;
@@ -147,10 +164,7 @@ export class ColectadaPage implements OnInit {
       this.cantidadItemsRechazados = this.pedidoInProcess.itemRechazados;
     // }
 
-    if(this.activatedRoute.snapshot.paramMap.get('scannedCode')){
-      this.codeText = this.activatedRoute.snapshot.paramMap.get('scannedCode');
-      this.getCodeData();
-    }
+
 
     this.kilosPedidos = this.getkilosPedidos(this.pedidoInProcess.detallePedido);
     this.kilosColectados = this.getKilosColectados(this.pedidoInProcess.detalleColectado);
@@ -198,10 +212,6 @@ export class ColectadaPage implements OnInit {
     this.router.navigate(['/settings']);
   }
 
-  goToCameraScanner(){
-      this.router.navigate(['/barcode-scanning/',this.pedido]);
-  }
-
   goToPedidoDetalles(){
     this.router.navigate(['/pedido-detalles', this.pedido]);
   }
@@ -246,7 +256,7 @@ export class ColectadaPage implements OnInit {
     this.prodExiste = false;
     this.resolvingScan = true;
     if(this.codeText != ""){
-      // this.vibration.vibrate([1001]);
+      this.vibration.vibrate([1001]);
       this.scannedResult = this.codeText;
     }
     if(!this.isNumber(this.scannedResult)){
@@ -398,7 +408,7 @@ insertarPedido(){
   try{
     // console.log("BUSCO PEDIDO PARA INSERTAR - PERO SE PONE OFFLINE");
     // console.log(JSON.stringify(this.pedidoInProcess));
-    this.httpC.post(Uris.URI_PEDIDO, this.pedidoInProcess)
+    this.httpC.post(Uris.URI_COLECTADA_CON_PEDIDO, this.pedidoInProcess)
   .pipe(
     finalize(() => {
       this.localStorageService.setPedidoById(this.storageObj, response);
@@ -509,6 +519,25 @@ insertarPedido(){
     }
     }))
     return totalKilos;
+  }
+
+   // CAMERA SCANNER nuevo
+   async leerCodigo(): Promise<void> {
+    const lensFacing = LensFacing.Back;
+    const element = await this.dialogService.showModal({
+      component: BarcodeScanningModalComponent,
+      cssClass: 'barcode-scanning-modal',
+      showBackdrop: false,
+      componentProps: {
+        lensFacing: lensFacing,
+      },
+    });
+
+    element.onDidDismiss().then(async (result: any) => {
+      this.codeText = result.data.barcode.rawValue;
+      this.getCodeData();
+      //this.codigos.push(result.data.barcode.rawValue);
+    });
   }
 
 

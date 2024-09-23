@@ -1,13 +1,12 @@
 import { Component, NgZone, OnInit } from '@angular/core';
 import { UntypedFormControl, UntypedFormGroup } from '@angular/forms';
-import { DialogService } from '@app/core';
+import { DialogService } from './dialog/dialog.service';
 import {
   Barcode,
   BarcodeFormat,
   BarcodeScanner,
   LensFacing,
 } from '@capacitor-mlkit/barcode-scanning';
-// import { FilePicker } from '@capawesome/capacitor-file-picker';
 import { BarcodeScanningModalComponent } from './barcode-scanning-modal.component';
 import { ActivatedRoute } from '@angular/router';
 
@@ -51,7 +50,7 @@ export class BarcodeScanningPage implements OnInit {
   }
 
   ionViewDidEnter() {
-    
+
     // TODO: cuando entra desde el cerrar del template hay que contemplar que viene vacio el codigo escaneado y en ese
     // caso redireccionar al scanner con los parametros originales tambien
     // alert(this.activatedRoute.snapshot.paramMap.get('scannedCode'));

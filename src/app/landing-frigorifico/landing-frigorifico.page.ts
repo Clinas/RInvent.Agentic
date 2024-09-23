@@ -4,7 +4,7 @@ import {  Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { HttpClientService } from '@app/services/htttp-client.service';
 import { Storage } from '@ionic/storage-angular';
-import { DebugService } from '../services/debug.service'; 
+import { DebugService } from '../services/debug.service';
 import { Uris } from '../utils/uris-app';
 import { Mensajes } from '../utils/mensajes';
 import { FrigorificosService } from '@app/services/frigorificos.service';

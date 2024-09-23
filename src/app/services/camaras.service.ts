@@ -18,7 +18,7 @@ export class CamarasService {
 
   async getCamaras(): Promise<any> {
     if(await this.storage.get("offlineMode") == true){
-      console.log("Modo offline, devuelvo camaras del local storage");
+      // console.log("Modo offline, devuelvo camaras del local storage");
       // alert("Modo offline, devuelvo camaras del local storage");
       this.localStorageCamaras = localStorage.getItem('localStorageCamaras');
       let localStorageCamaras = JSON.parse(this.localStorageCamaras);
@@ -26,7 +26,7 @@ export class CamarasService {
     }
     try {
       const res: any = await this.httpC.get(Uris.URI_CAMARAS).toPromise();
-      console.log('Obtengo camaras desde API');
+      // console.log('Obtengo camaras desde API');
       // alert('Obtengo camaras desde API');
       localStorage.setItem('localStorageCamaras', JSON.stringify(res));
       return this.generateCamarasList(res);

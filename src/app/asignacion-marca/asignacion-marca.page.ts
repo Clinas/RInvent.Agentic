@@ -14,8 +14,17 @@ import { CamarasService } from '@app/services/camaras.service';
 import { MarcaService } from '@app/services/marca.service';
 import { LocalStorageService } from '@app/services/local-storage.service';
 import { UtilesService } from '@app/services/utiles.service';
-import { DebugService } from '../services/debug.service'; 
+import { DebugService } from '../services/debug.service';
 import { Mensajes } from '../utils/mensajes';
+
+// COMPONENTE BARCODE SCANNER
+import { BarcodeScanningModalComponent } from '@app/barcode-scanning/barcode-scanning-modal.component';
+import {
+  Barcode,
+  LensFacing,
+} from '@capacitor-mlkit/barcode-scanning';
+import { DialogService } from '@app/barcode-scanning/dialog/dialog.service';
+
 
 declare var navigator: any;
 @Component({
@@ -42,7 +51,7 @@ export class AsignacionMarcaPage implements OnInit {
   syncedProducts: number = 0;
   outOfSyncBadgeColor: string = "success";
   listadoCamaras: any = [];
-  offlineMode: boolean = false; 
+  offlineMode: boolean = false;
   sessionScans: any = [];
   allScans: any;
   allScansObj: any;
@@ -82,7 +91,9 @@ export class AsignacionMarcaPage implements OnInit {
     private localStorageService: LocalStorageService,
     private utilesService: UtilesService,
     private activatedRoute: ActivatedRoute,
-    private debugService: DebugService
+    private debugService: DebugService,
+    private readonly dialogService: DialogService,
+
     ) {}
 
     async ngOnInit() {
@@ -103,7 +114,7 @@ export class AsignacionMarcaPage implements OnInit {
       // }
       // this.refreshModel();
     }
- 
+
     // Para poner el foco en el campo de busqueda al iniciar la app y termina de iniciallizar, no es lo mismo que el ngOnInit()
    async ionViewDidEnter() {
 
@@ -122,12 +133,12 @@ export class AsignacionMarcaPage implements OnInit {
     this.marca = "";
     this.selectedCId = -1;
     this.selectedCDenom = "";
-    
+
 
     setTimeout(()=>{
       this.maxCalendarDate =  new Date(new Date().setDate(new Date().getDate())).toISOString();
       this.minCalendarDate =  new Date(new Date().setMonth(new Date().getMonth()-1)).toISOString();
-      this.scanDate =  new Date(new Date().setDate(new Date().getDate())).toISOString(); 
+      this.scanDate =  new Date(new Date().setDate(new Date().getDate())).toISOString();
 
       this.setScanDate();
       this.refreshModel();
@@ -162,7 +173,7 @@ export class AsignacionMarcaPage implements OnInit {
       // this.getLocalStorageConfig();
       this.refreshModel();
     }
-    
+
     // Metodo para actualizar el "scope", similaral $scope.$apply
     refreshModel(){
       this.cdRef.detectChanges();
@@ -172,15 +183,6 @@ export class AsignacionMarcaPage implements OnInit {
   goToSettings() {
     this.menuCtrl.close();
     this.router.navigate(['/settings']);
-  }
-
-  // Metodo para ir a la pantalla del scanner usando el router
-  // goToScanner() {
-  //   this.router.navigate(['/scanner', this.scanDate, this.formattedDate, this.selectedCId, this.selectedCDenom, this.offlineMode]);
-  // }
-
-  goToCameraScanner(){
-      this.router.navigate(['/barcode-scanning/',this.marca]);
   }
 
   // Metodo para ir a la pantalla de reporte del scanner usando el router
@@ -220,7 +222,7 @@ export class AsignacionMarcaPage implements OnInit {
   //   }
   // }
 
-  
+
 
   isNumber(string: string): boolean {
     // Usa una expresión regular para verificar que la cadena contenga solo dígitos
@@ -304,7 +306,7 @@ export class AsignacionMarcaPage implements OnInit {
             this.scanManualSearch.setFocus();
           }
           this.errorsToday =  this.localStorageService.getScansQttyByObjStatusDate(this.storageObj);
-          this.refreshModel();  
+          this.refreshModel();
         },250);
 
       })
@@ -365,7 +367,7 @@ export class AsignacionMarcaPage implements OnInit {
     this.codeInfo.art_denom = "El producto no fue encontrado";
     this.scannedArtResult = "";
 
-      // Este caso solamente aplica para un error 404, el resto de los errores el servicio HTTP pone el 
+      // Este caso solamente aplica para un error 404, el resto de los errores el servicio HTTP pone el
       // offlineMode en true y lo resuelve antes de hacer el get
       // let inventarioData = {
       //   "procesado": false,
@@ -473,6 +475,26 @@ export class AsignacionMarcaPage implements OnInit {
     this.scannedProItem = 0;
     this.scannedProKilos = 0;
   }
+
+      // CAMERA SCANNER nuevo
+      async leerCodigo(): Promise<void> {
+        const lensFacing = LensFacing.Back;
+        const element = await this.dialogService.showModal({
+          component: BarcodeScanningModalComponent,
+          cssClass: 'barcode-scanning-modal',
+          showBackdrop: false,
+          componentProps: {
+            lensFacing: lensFacing,
+          },
+        });
+
+        element.onDidDismiss().then(async (result: any) => {
+          this.codeText = result.data.barcode.rawValue;
+          this.getCodeData();
+          //this.codigos.push(result.data.barcode.rawValue);
+        });
+      }
+
 
 }
 

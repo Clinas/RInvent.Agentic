@@ -2,13 +2,13 @@
 <ion-header collapse="fade" color="dark">
   <ion-toolbar>
     <ion-row>
-      <ion-col size="6">
+      <ion-col size="7">
         <ion-item>
           <ion-title>COLECTADA</ion-title>
           <!-- <ion-icon slot="end" name="cloud-offline-outline"></ion-icon> -->
         </ion-item>
       </ion-col>
-      <ion-col size="6">
+      <ion-col size="5">
 
         <ion-item (click)="goToScanReports()" >
           <ion-icon slot="end" name="cloud-offline" *ngIf="offlineMode" color="danger"></ion-icon>
@@ -31,7 +31,7 @@
   <ion-card-content>
     <ion-grid>
       <ion-row>
-        <ion-col>
+        <ion-col size="12">
     <ion-item>
       <ion-icon slot="start" name="calendar"> </ion-icon>
         <ion-input aria-label="Fecha De Carga" placeholder="Fecha De Carga"
@@ -54,33 +54,35 @@
     </ion-col>
     </ion-row>
     <ion-row>
-      <ion-col size="7">
+      <ion-col size="6">
     <ion-item>
       <ion-icon name="person"></ion-icon>
-      <ion-input #inputCliente placeholder="Cliente" [(ngModel)]="cliente" [inputmode]="'text'" minlength="3"></ion-input>
+      <ion-input #inputCliente placeholder="Cliente" [(ngModel)]="cliente" [inputmode]="'text'" minlength="3"
+      (ionBlur)="validarAlfanumerico($event, 'cliente')"></ion-input>
     </ion-item>
   </ion-col>
-  <ion-col size="5">
+  <ion-col size="6">
     <ion-item>
       <ion-icon name="bus"></ion-icon>
-      <ion-input #inputCamion placeholder="Camion" [(ngModel)]="camion" [inputmode]="'number'" maxlength="5"
+      <ion-input #inputCamion placeholder="Camión" [(ngModel)]="camion" [inputmode]="'number'" maxlength="5"
       (ionBlur)="verificarNumero($event)"></ion-input>
     </ion-item>
     </ion-col>
   </ion-row>
   <ion-row>
-  <ion-col size="7">
+  <ion-col size="6">
     <ion-item>
       <ion-icon name="bookmark"></ion-icon>
     <ion-input #inputMarca placeholder="Marca" [(ngModel)]="marca" [inputmode]="'text'" maxlength="15"
-    (ionBlur)="validarAlfanumerico($event)"></ion-input>
+    (ionBlur)="validarAlfanumerico($event, 'marca')"></ion-input>
   </ion-item>
   </ion-col>
-  <ion-col size="5">
+  <ion-col size="6">
 
     <ion-item>
       <ion-icon name="home"></ion-icon>
-      <ion-input #inputSucursal placeholder="Sucursal" [(ngModel)]="sucursal" [inputmode]="'text'" minlength="3"></ion-input>
+      <ion-input #inputSucursal placeholder="Sucursal" [(ngModel)]="sucursal" [inputmode]="'text'" minlength="3"
+      (ionBlur)="validarAlfanumerico($event, 'sucursal')"></ion-input>
     </ion-item>
     </ion-col>
   </ion-row>
@@ -126,15 +128,18 @@
           </ion-card>
     </ion-card-content>
   </ion-card>
-
-
+  </ion-content>
 
 <ion-footer>
-  <ion-button (click) = "goToCameraScanner()" expand="block" class="ion-margin scanButton" color="primary"
+  <!-- <ion-button (click) = "goToCameraScanner()" expand="block" class="ion-margin scanButton" color="primary"
+  *ngIf = "!lectorMode"  [disabled]="!sucursal || !cliente || !camion || resolvingScan == true">
+    <ion-icon name="barcode-outline" style="font-size: 100px;"></ion-icon>
+  </ion-button> -->
+  <ion-button (click) = "leerCodigo()" expand="block" class="ion-margin scanButton" color="primary"
   *ngIf = "!lectorMode"  [disabled]="!sucursal || !cliente || !camion || resolvingScan == true">
     <ion-icon name="barcode-outline" style="font-size: 100px;"></ion-icon>
   </ion-button>
-  <ion-button (click)="goToLanding()" expand="block" class="ion-margin" color="light ">
+  <ion-button (click)="goToLanding()" expand="block" class="ion-margin" color="primary">
   Inicio
 </ion-button>
 </ion-footer>

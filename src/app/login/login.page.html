@@ -29,7 +29,10 @@
               (ngModelChange)="onScannedOperatorChange()"></ion-input>
           </ion-col>
           <ion-col size="1" *ngIf = "!lectorMode" >
-            <ion-button (click) = "goToCameraScanner()" color="primary" [disabled]="offlineMode || resolvingReq">
+            <!-- <ion-button (click) = "goToCameraScanner()" color="primary" [disabled]="offlineMode || resolvingReq">
+              <ion-icon slot="end" color="light" name="barcode-outline"></ion-icon>
+            </ion-button> -->
+            <ion-button (click) = "leerCodigo()" color="primary" [disabled]="offlineMode || resolvingReq">
               <ion-icon slot="end" color="light" name="barcode-outline"></ion-icon>
             </ion-button>
           </ion-col>

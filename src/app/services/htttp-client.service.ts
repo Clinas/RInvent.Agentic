@@ -20,8 +20,7 @@ export class HttpClientService {
     private storage: Storage,
 
     ) {
-      this.reqTimeout = 5000; // Ajustarlo a un tiempo acorde
-      // this.baseUrl =  "https://" + localStorage.getItem('urlAPI') + "/api";
+      this.reqTimeout = 10000; // Ajustarlo a un tiempo acorde
     }
 
     ngOnInit() {
@@ -158,6 +157,10 @@ export class HttpClientService {
     }
     else if (error.status === 401) { // UNAUTHORIZED / SESION EXPIRADA
       alert("Sesion expirada");
+      this.router.navigate(['/login/']);
+    }
+    else if(error.status === 426) {
+      alert(error.error);
       this.router.navigate(['/login/']);
     }
     else if(error.status === 400){ // BAD REQUEST

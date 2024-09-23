@@ -6,7 +6,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { formatDate } from '@angular/common';
 import { PopoverController } from '@ionic/angular';
 import { AlertService } from '../services/alert.service';
-// import { Vibration } from '@awesome-cordova-plugins/vibration/ngx';
+import { Vibration } from '@awesome-cordova-plugins/vibration/ngx';
 import { finalize } from 'rxjs';
 import { HttpClientService } from '@app/services/htttp-client.service';
 import { Uris } from '@app/utils/uris-app';
@@ -17,6 +17,14 @@ import { UtilesService } from '@app/services/utiles.service';
 
 import { DebugService } from '../services/debug.service';
 import { Mensajes } from '../utils/mensajes';
+
+// COMPONENTE BARCODE SCANNER
+import { BarcodeScanningModalComponent } from '@app/barcode-scanning/barcode-scanning-modal.component';
+import {
+  Barcode,
+  LensFacing,
+} from '@capacitor-mlkit/barcode-scanning';
+import { DialogService } from '@app/barcode-scanning/dialog/dialog.service';
 
 declare var navigator: any;
 
@@ -76,12 +84,13 @@ export class InventarioPage implements OnInit {
     private popoverController: PopoverController,
     private cdRef:ChangeDetectorRef,
     private alertService: AlertService,
-    // private vibration: Vibration,
+    private vibration: Vibration,
     private inventarioService: InventarioService,
     private localStorageService: LocalStorageService,
     private utilesService: UtilesService,
     private activatedRoute: ActivatedRoute,
-    private debugService: DebugService
+    private debugService: DebugService,
+    private readonly dialogService: DialogService,
     ) {}
 
     async ngOnInit() {
@@ -177,8 +186,23 @@ export class InventarioPage implements OnInit {
     this.router.navigate(['/settings']);
   }
 
-  goToCameraScanner(){
-      this.router.navigate(['/barcode-scanning/',this.scanDate,this.selectedCId]);
+  // CAMERA SCANNER nuevo
+  async leerCodigo(): Promise<void> {
+    const lensFacing = LensFacing.Back;
+    const element = await this.dialogService.showModal({
+      component: BarcodeScanningModalComponent,
+      cssClass: 'barcode-scanning-modal',
+      showBackdrop: false,
+      componentProps: {
+        lensFacing: lensFacing,
+      },
+    });
+
+    element.onDidDismiss().then(async (result: any) => {
+      this.codeText = result.data.barcode.rawValue;
+      this.getCodeData();
+      //this.codigos.push(result.data.barcode.rawValue);
+    });
   }
 
   // Metodo para ir a la pantalla de reporte del scanner usando el router
@@ -206,7 +230,7 @@ export class InventarioPage implements OnInit {
     this.prodExiste = false;
     this.resolvingScan = true;
     if(this.codeText != ""){
-      // this.vibration.vibrate([1001]);
+      this.vibration.vibrate([1001]);
       this.scannedResult = this.codeText;
     }
     if(!this.isNumber(this.scannedResult)){
@@ -238,8 +262,8 @@ export class InventarioPage implements OnInit {
           "pro_kilos": 0,
           "pro_numero": 0,
           "pro_item": 0,
-          "fri_codigo": this.friCodigo
-        }
+        },
+        "fri_codigo": this.friCodigo
       };
       this.inventarioService.addStorageData(this.actualProcessTag,this.actualProcessDateTime,inventarioData);
       this.codeText = '';
@@ -294,8 +318,8 @@ export class InventarioPage implements OnInit {
             "pro_kilos": this.scannedProKilos,
             "pro_numero": this.scannedProNumber,
             "pro_item": this.scannedProItem,
-            "fri_codigo": this.friCodigo
-          }
+          },
+          "fri_codigo": this.friCodigo
         };
         this.inventarioService.addStorageData(this.actualProcessTag,this.actualProcessDateTime,inventarioData);
         this.insertarInventario();
@@ -337,8 +361,8 @@ export class InventarioPage implements OnInit {
         "inv_camara": this.selectedCId,
         "art_denom": this.scannedArtDenom,
         "pro_kilos": this.scannedProKilos,
-        "fri_codigo": this.friCodigo
-      }
+      },
+      "fri_codigo": this.friCodigo
     };
     try{
     this.httpC.post(Uris.URI_INVENTARIO, postData)
