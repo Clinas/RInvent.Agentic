@@ -235,15 +235,12 @@ export class LoginPage implements OnInit {
   //   INSERT INTO procesos(proc_codigo, proc_denom)  VALUES (710702, 'Nuevo inventario - ReInvent' );
   //   INSERT INTO procesos(proc_codigo, proc_denom)  VALUES (710703, 'Colectada - ReInvent' );
 
-  async encodeLogin(){
-    return this.loginUser;
-  }
-
   async doLogin(){
+    this.resolvingReq = true;
 
-   // TODO: llamar al codificar del login
+   // TODO: cambiar el objeto cuando cambien el endopint de login para drecibir usuario y password - TEST - SACAR
     if(this.loginWithUsrPass){
-      this.scannedOperator = await this.encodeLogin();
+      this.scannedOperator = this.loginUser;
     }
 
     let postData = {
@@ -292,28 +289,26 @@ export class LoginPage implements OnInit {
           }
 
           // Filtro los procesos habilitados para decidir si redirigo directamente cuando tiene uno solo habilitado
-          const procesosHabilitados = Object.entries(this.operatorData)
-            .filter(([key, value]) => value === true)
-            .map(([key, value]) => key);
+          // const procesosHabilitados = Object.entries(this.operatorData)
+          //   .filter(([key, value]) => value === true)
+          //   .map(([key, value]) => key);
 
           localStorage.setItem('operator',JSON.stringify(this.operatorData));
 
           // El delay es para darle tiempo que limpie el modelo, sino si vuelvo al login tengo variables sucias
           // Si tengo un solo proceso habilitado voy directamente a ese proceso
-          setTimeout(() => {
-           if(procesosHabilitados.length == 0){
-              this.errorScans = true;
-              this.resetLogin();
-              this.errorMsg = "El usuario no tiene procesos habilitados";
-            } else {
-              // this.router.navigate(['/landing']);
-              this.goToLandingFrigorifico();
-            }
-          }, 50);
 
-        // setTimeout(() => {
-        //   this.goToLandingFrigorifico();
-        // }, 250);
+          // setTimeout(() => {
+          //  if(procesosHabilitados.length == 0){
+          //     this.errorScans = true;
+          //     this.resetLogin();
+          //     this.errorMsg = "El usuario no tiene procesos habilitados";
+          //   } else {
+          //     // this.router.navigate(['/landing']);
+          //     this.goToLandingFrigorifico();
+          //   }
+          // }, 50);
+
 
       },
         (error: HttpErrorResponse) => {

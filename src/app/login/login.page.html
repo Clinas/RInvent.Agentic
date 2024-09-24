@@ -40,20 +40,20 @@
 
       <!-- LOGIN CON USUARIO Y PASSWORD -->
       <ion-row  *ngIf="loginWithUsrPass">
-        <ion-col>
+        <ion-col size="12">
           <ion-input #inputUser id="inputUser"
           placeholder="Usuario" class="col-login-input" [(ngModel)]="loginUser"
           [inputmode]="'none'" type="text" [disabled]="offlineMode || resolvingReq"></ion-input>
         </ion-col>
         </ion-row>
         <ion-row *ngIf="loginWithUsrPass">
-        <ion-col>
-          <ion-input placeholder="Password"  class="col-login-input" id="inputPassword" [(ngModel)]="loginPassword"
+        <ion-col size="12">
+          <ion-input placeholder="Password"  class="col-login-input"#inputPassword id="inputPassword" [(ngModel)]="loginPassword"
           [inputmode]="'none'" type="password" [disabled]="offlineMode || resolvingReq"></ion-input>
         </ion-col>
       </ion-row>
       <ion-row class="ion-text-right" *ngIf="loginWithUsrPass">
-        <ion-col>
+        <ion-col size="12">
           <ion-button (click) = "doLogin()" color="primary" [disabled]="offlineMode || resolvingReq || loginPassword == '' || loginUser == ''">
             INGRESAR
           </ion-button>
