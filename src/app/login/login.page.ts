@@ -12,7 +12,6 @@ import { Mensajes } from '../utils/mensajes';
 import { AlertController } from '@ionic/angular';
 
 
-
 // Servicios para verificar conexiones a internet
 // Pegando a la API
 // import { VerificarConexionService } from '../services/verificar-conexion.service';
@@ -27,6 +26,9 @@ import {
   LensFacing,
 } from '@capacitor-mlkit/barcode-scanning';
 import { DialogService } from '@app/barcode-scanning/dialog/dialog.service';
+
+import { Operator } from '../interfaces/operator.interface';
+import { OperatorService } from '@app/services/operator.services';
 
 @Component({
   selector: 'app-login',
@@ -43,7 +45,7 @@ export class LoginPage implements OnInit {
   scannedOperator: string = "";
   loginUser: string= "";
   loginPassword: string= "";
-  operatorData: any;
+  operatorData!: Operator ;
   errorScans: boolean = false;
   errorMsg: string = "";
   resolvingReq: boolean = false;
@@ -65,6 +67,7 @@ export class LoginPage implements OnInit {
     private activatedRoute: ActivatedRoute,
     private alertController: AlertController,
     private readonly dialogService: DialogService,
+    private operatorService: OperatorService,
   ) { }
 
   ngOnInit() {
@@ -186,8 +189,10 @@ export class LoginPage implements OnInit {
       menuMarcas: false,
       menuColectada: false,
       menuColectadaSinPedido: false,
+      menuConsultaPedidos: false,
     }
     localStorage.setItem('operator',JSON.stringify(this.operatorData));
+    this.operatorService.setOperator(this.operatorData);
   }
 
   goToSplashConfig() {
@@ -295,6 +300,7 @@ export class LoginPage implements OnInit {
             .map(([key, value]) => key);
 
           localStorage.setItem('operator',JSON.stringify(this.operatorData));
+          this.operatorService.setOperator(this.operatorData);
 
           // El delay es para darle tiempo que limpie el modelo, sino si vuelvo al login tengo variables sucias
           // Si tengo un solo proceso habilitado voy directamente a ese proceso

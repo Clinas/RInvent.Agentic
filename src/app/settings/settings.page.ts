@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { Storage } from '@ionic/storage-angular';
 import { AlertController } from '@ionic/angular';
+import { OperatorService } from '@app/services/operator.services';
 
 @Component({
   selector: 'app-settings',
@@ -11,9 +12,9 @@ import { AlertController } from '@ionic/angular';
 export class SettingsPage implements OnInit {
 
   urlAPI: string = "";
-  useWifi: boolean = true; // Por defecto por ahora
-  useMobile: boolean = true; // Por defecto por ahora
-  lectorMode: boolean = true; // Por defecto por ahora
+  useWifi: boolean = true;
+  useMobile: boolean = true;
+  lectorMode: boolean = true;
   loginWithUsrPass: boolean = false;
   offlineMode: boolean = false;
   debugMode: boolean = false;
@@ -27,16 +28,17 @@ export class SettingsPage implements OnInit {
     private router: Router,
     private storage: Storage,
     private alertController: AlertController,
+    private operatorService: OperatorService,
     ) {
   }
 
   ngOnInit() {
-    this.operator = JSON.parse(localStorage.getItem('operator') || "");
+    // this.operator = JSON.parse(localStorage.getItem('operator') || "");
+    this.operator = this.operatorService.getOperator();
   }
 
   ionViewDidEnter(){
     this.getSettings();
-    // alert(JSON.stringify(this.operator));
   }
 
   // POPUPS para alertas
@@ -45,9 +47,6 @@ export class SettingsPage implements OnInit {
       message: 'Ajustes guardados correctamente',
       cssClass​:'alertSuccess',
       backdropDismiss: false,
-      // buttons: [{
-      //   text: 'OK'
-      // }],
     });
     await alert.present();
 
