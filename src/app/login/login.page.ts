@@ -89,17 +89,7 @@ export class LoginPage implements OnInit {
   }
 
   getAppName() {
-    if (this.platform.is('android')) {
-
-      // Traigo el nombre de la aplicación de strings.xml
-      App.getInfo().then(obj => {
-        this.appName = obj.name;
-      }).catch(error => {
-        console.error('Error al obtener el nombre de la aplicación', error);
-      });
-    } else {
-      // Lógica para otras plataformas
-    }
+    this.appName = "ReInvent";
   }
 
   ngOnDestroy(){
