@@ -44,14 +44,14 @@
           <ion-col size="12">
             <ion-input #inputUser id="inputUser"
             placeholder="Usuario" class="col-login-input" [(ngModel)]="loginUser"
-            [inputmode]="'none'" type="text" [disabled]="offlineMode || resolvingReq"></ion-input>
+            [inputmode]="'text'" type="text" [disabled]="offlineMode || resolvingReq"></ion-input>
           </ion-col>
           </ion-row>
           <ion-row>
           <ion-col size="12">
             <ion-input #inputPassword id="inputPassword"
             placeholder="Password"  class="col-login-input" [(ngModel)]="loginPassword"
-            [inputmode]="'none'" type="password" [disabled]="offlineMode || resolvingReq"></ion-input>
+            [inputmode]="'text'" type="password" [disabled]="offlineMode || resolvingReq"></ion-input>
           </ion-col>
         </ion-row>
         <ion-row class="ion-text-right" *ngIf="loginWithUsrPass">
