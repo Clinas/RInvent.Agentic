@@ -249,9 +249,9 @@ export class LoginPage implements OnInit {
 
     let postData = {
       "mod_codigo": 11,
-      "codigo": this.scannedOperator,
-      "username": this.loginUser,
-      "password": this.loginPassword,
+      "codigo": this.scannedOperator.trim(),
+      "username": this.loginUser.trim(),
+      "password": this.loginPassword.trim(),
     };
     this.errorScans = false;
     this.resolvingReq = true;
