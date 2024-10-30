@@ -33,7 +33,7 @@
     --appHeaderBg:  #B7312C;
     --appHeaderFontColor: white;
     --appHeaderFontSize: 30px;
-    --inputFontSize: 32px;
+    --inputFontSize: 28px;
     --inputTitleFontSize: 18px;
     --inputTitleColor: black;
 
@@ -365,7 +365,7 @@ ion-item[itemLogin]{
   background-color:  white;
   border: 1px solid rgb(92, 0, 0);
   border-radius: 10px;
-  margin-top: 75%;
+  margin-top: 50%;
 }
 
 #rowBienvenida{
@@ -403,7 +403,17 @@ ion-item[itemLogin]{
   font-size: var(--inputFontSize);
 }
 
-  #inputUser{
+  #inputUser,  #inputPassword{
+    color: black;
+    background-color: white;
+    border: 1px solid black;
+    text-align: center;
+    font-family: var(--appFontFamily);
+    font-size: var(--inputFontSize);
+    border-radius: 5px;
+  }
+
+  .col-login-input{
     color: black;
     background-color: lightgray;
     text-align: center;

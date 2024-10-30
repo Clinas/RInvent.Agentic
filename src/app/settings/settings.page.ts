@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { Storage } from '@ionic/storage-angular';
 import { AlertController } from '@ionic/angular';
+import { OperatorService } from '@app/services/operator.services';
 
 @Component({
   selector: 'app-settings',
@@ -11,9 +12,10 @@ import { AlertController } from '@ionic/angular';
 export class SettingsPage implements OnInit {
 
   urlAPI: string = "";
-  useWifi: boolean = true; // Por defecto por ahora
-  useMobile: boolean = true; // Por defecto por ahora
-  lectorMode: boolean = true; // Por defecto por ahora
+  useWifi: boolean = true;
+  useMobile: boolean = true;
+  lectorMode: boolean = true;
+  loginWithUsrPass: boolean = false;
   offlineMode: boolean = false;
   debugMode: boolean = false;
   colectoraMode: boolean = false;
@@ -26,27 +28,25 @@ export class SettingsPage implements OnInit {
     private router: Router,
     private storage: Storage,
     private alertController: AlertController,
+    private operatorService: OperatorService,
     ) {
   }
 
   ngOnInit() {
-    this.operator = JSON.parse(localStorage.getItem('operator') || "");
+    // this.operator = JSON.parse(localStorage.getItem('operator') || "");
+    this.operator = this.operatorService.getOperator();
   }
 
   ionViewDidEnter(){
     this.getSettings();
-    // alert(JSON.stringify(this.operator));
   }
-  
+
   // POPUPS para alertas
   async presentAlertSaveSettingsOk() {
     const alert = await this.alertController.create({
       message: 'Ajustes guardados correctamente',
       cssClass​:'alertSuccess',
       backdropDismiss: false,
-      // buttons: [{
-      //   text: 'OK'
-      // }],
     });
     await alert.present();
 
@@ -102,19 +102,20 @@ export class SettingsPage implements OnInit {
     this.router.navigate(['/login']);
   }
 
-  
+
 
   async getSettings(){
     try {
 
       // USO  "PLATFORM"
-      this.urlAPI =  localStorage.getItem('urlAPI') || ""; 
+      this.urlAPI =  localStorage.getItem('urlAPI') || "";
 
      // USO "STORAGE"
       this.storage.create();
-      // this.useWifi = await this.storage.get('useWifi');  
+      // this.useWifi = await this.storage.get('useWifi');
       // this.useMobile = await this.storage.get('useMobile');
       this.lectorMode = await this.storage.get('lectorMode');
+      this.loginWithUsrPass =  await this.storage.get('loginWithUsrPass');
       this.offlineMode = await this.storage.get('offlineMode');
       this.debugMode = await this.storage.get('debugMode');
 
@@ -129,13 +130,14 @@ export class SettingsPage implements OnInit {
     try {
 
       // USO  "PLATFORM"
-      localStorage.setItem('urlAPI',this.urlAPI.trim()); 
- 
+      localStorage.setItem('urlAPI',this.urlAPI.trim());
+
        // USO "STORAGE"
       this.storage.create();
       this.storage.set('useWifi',this.useWifi);
       this.storage.set('useMobile',this.useMobile);
       this.storage.set('lectorMode',this.lectorMode);
+      this.storage.set('loginWithUsrPass', this.loginWithUsrPass);
       this.storage.set('offlineMode',this.offlineMode);
       this.storage.set('debugMode',this.debugMode);
       this.storage.set('colectoraMode',this.colectoraMode);
@@ -160,4 +162,5 @@ export class SettingsPage implements OnInit {
       this.presentAlertNoApiUrl();
     }
   }
+
 }

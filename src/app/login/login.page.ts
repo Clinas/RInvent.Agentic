@@ -12,7 +12,6 @@ import { Mensajes } from '../utils/mensajes';
 import { AlertController } from '@ionic/angular';
 
 
-
 // Servicios para verificar conexiones a internet
 // Pegando a la API
 // import { VerificarConexionService } from '../services/verificar-conexion.service';
@@ -28,6 +27,9 @@ import {
 } from '@capacitor-mlkit/barcode-scanning';
 import { DialogService } from '@app/barcode-scanning/dialog/dialog.service';
 
+import { Operator } from '../interfaces/operator.interface';
+import { OperatorService } from '@app/services/operator.services';
+
 @Component({
   selector: 'app-login',
   templateUrl: './login.page.html',
@@ -39,8 +41,11 @@ export class LoginPage implements OnInit {
   offlineMode = false;
   colectoraMode = false;
   lectorMode = false;
+  loginWithUsrPass: boolean = false;
   scannedOperator: string = "";
-  operatorData: any;
+  loginUser: string= "";
+  loginPassword: string= "";
+  operatorData!: Operator ;
   errorScans: boolean = false;
   errorMsg: string = "";
   resolvingReq: boolean = false;
@@ -62,6 +67,7 @@ export class LoginPage implements OnInit {
     private activatedRoute: ActivatedRoute,
     private alertController: AlertController,
     private readonly dialogService: DialogService,
+    private operatorService: OperatorService,
   ) { }
 
   ngOnInit() {
@@ -107,10 +113,14 @@ export class LoginPage implements OnInit {
     this.debugMode = await this.storage.get('debugMode');
     this.colectoraMode = await this.storage.get('colectoraMode')? true : false;
     this.lectorMode = await this.storage.get('lectorMode')? true : false ;
+    this.loginWithUsrPass = await this.storage.get('loginWithUsrPass')? true : false ;
     this.offlineMode = await this.storage.get('offlineMode')? true : false ;
 
     localStorage.setItem('actualProcess', "login");
     this.appVersion = Versiones.VERSION_CORTA;
+
+    this.loginUser = "";
+    this.loginPassword = "";
 
 
     //Negrada para irse al escaneo con camara?
@@ -148,6 +158,8 @@ export class LoginPage implements OnInit {
 
   resetLogin(){
     this.scannedOperator = "";
+    this.loginUser = "";
+    this.loginPassword = "";
     this.inputHidden.setFocus(); // Honeywell
 
     setTimeout(()=>{
@@ -167,8 +179,10 @@ export class LoginPage implements OnInit {
       menuMarcas: false,
       menuColectada: false,
       menuColectadaSinPedido: false,
+      menuConsultaPedidos: false,
     }
     localStorage.setItem('operator',JSON.stringify(this.operatorData));
+    this.operatorService.setOperator(this.operatorData);
   }
 
   goToSplashConfig() {
@@ -216,12 +230,18 @@ export class LoginPage implements OnInit {
   //   INSERT INTO procesos(proc_codigo, proc_denom)  VALUES (710702, 'Nuevo inventario - ReInvent' );
   //   INSERT INTO procesos(proc_codigo, proc_denom)  VALUES (710703, 'Colectada - ReInvent' );
 
-  doLogin(){
+  async doLogin(){
 
+   // TODO: llamar al codificar del login
+    if(this.loginWithUsrPass){
+      this.scannedOperator = "";
+    }
 
     let postData = {
       "mod_codigo": 11,
-      "codigo": this.scannedOperator,
+      "codigo": this.scannedOperator.trim(),
+      "username": this.loginUser.trim(),
+      "password": this.loginPassword.trim(),
     };
     this.errorScans = false;
     this.resolvingReq = true;
@@ -270,6 +290,7 @@ export class LoginPage implements OnInit {
             .map(([key, value]) => key);
 
           localStorage.setItem('operator',JSON.stringify(this.operatorData));
+          this.operatorService.setOperator(this.operatorData);
 
           // El delay es para darle tiempo que limpie el modelo, sino si vuelvo al login tengo variables sucias
           // Si tengo un solo proceso habilitado voy directamente a ese proceso
