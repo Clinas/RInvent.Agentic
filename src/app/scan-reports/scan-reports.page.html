@@ -90,7 +90,7 @@
                 {{ detalle.inv_fecha }}
               </ion-col>
               <ion-col size="5">
-                {{ detalle.numeroScanner}}
+                {{ detalle.pro_identif }}
               </ion-col>
               <ion-col size="2">
                 {{ detalle.inv_camara }}
@@ -148,7 +148,7 @@
           <ion-grid>
             <ion-row size="12">
               <ion-col size="5">
-                {{ detalle.numeroScanner}}
+                {{ detalle.pro_identif }}
               </ion-col>
               <ion-col size="7">
                 {{ detalle.pro_marca }}
@@ -203,7 +203,7 @@
           <ion-grid>
             <ion-row size="12">
               <ion-col size="5">
-                {{ detalle.producto.numeroScanner }}
+                {{ detalle.producto.pro_identif? detalle.producto.pro_identif : detalle.producto.numeroScanner }}
               </ion-col>
               <ion-col size="3">
                 {{ detalle.cue_codigo }}

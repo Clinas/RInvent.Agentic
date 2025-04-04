@@ -259,6 +259,7 @@ export class InventarioPage implements OnInit {
           "numeroScanner": this.scannedResult,
           "inv_camara": this.selectedCId,
           "art_denom": "",
+          "art_codigo": 0,
           "pro_kilos": 0,
           "pro_numero": 0,
           "pro_item": 0,
@@ -302,7 +303,7 @@ export class InventarioPage implements OnInit {
 
         // Genero datos para el post a inventario
         this.scannedArtDenom = res.art_denom;
-        this.scannedArtCodigo = this.scannedResult; // Para mostrarlo en la tarjeta de resultado
+        this.scannedArtCodigo = res.art_codigo; // Para mostrarlo en la tarjeta de resultado
         // this.scannedArtResult = this.scannedResult; // Para mostrarlo en la tarjeta de resultado
         this.scannedProKilos= res.pro_kilos;
         this.scannedProNumber = res.pro_numero;
@@ -315,9 +316,11 @@ export class InventarioPage implements OnInit {
             "numeroScanner": this.scannedResult,
             "inv_camara": this.selectedCId,
             "art_denom": this.scannedArtDenom,
+            "art_codigo": this.scannedArtCodigo,
             "pro_kilos": this.scannedProKilos,
             "pro_numero": this.scannedProNumber,
             "pro_item": this.scannedProItem,
+            "pro_identif": res.pro_identif,
           },
           "fri_codigo": this.friCodigo
         };
@@ -360,6 +363,7 @@ export class InventarioPage implements OnInit {
         "numeroScanner": this.scannedResult,
         "inv_camara": this.selectedCId,
         "art_denom": this.scannedArtDenom,
+        "art_codigo": this.scannedArtCodigo,
         "pro_kilos": this.scannedProKilos,
       },
       "fri_codigo": this.friCodigo
@@ -428,7 +432,7 @@ export class InventarioPage implements OnInit {
 
   resetProduct(){
     this.scannedArtDenom = "S/D",
-    this.scannedArtCodigo = this.scannedResult;
+    this.scannedArtCodigo = this.scannedArtCodigo;
     this.scannedProNumber = 0;
     this.scannedProItem = 0;
     this.scannedProKilos = 0;

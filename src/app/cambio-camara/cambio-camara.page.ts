@@ -67,6 +67,7 @@ export class CambioCamaraPage implements OnInit {
   scannedArtResult : string = "";
   scannedProNumber: number = 0;
   scannedProItem: number = 0;
+  scannedProIdentif: number = 0;
   scannedProKilos: number = 0;
   resolvingScan: boolean = false;
   storageObj: string = "camaraObj";
@@ -256,6 +257,7 @@ export class CambioCamaraPage implements OnInit {
           "numeroScanner": this.scannedResult,
           "inv_camara": this.selectedCId,
           "art_denom": "",
+          "art_codigo":0,
           "pro_kilos": 0,
           "pro_numero": 0,
           "pro_item": 0,
@@ -311,6 +313,7 @@ export class CambioCamaraPage implements OnInit {
         this.scannedProKilos= res.pro_kilos;
         this.scannedProNumber = res.pro_numero;
         this.scannedProItem = res.pro_item;
+        this.scannedProIdentif = res.pro_identif;
 
 
         let inventarioData = {
@@ -324,6 +327,7 @@ export class CambioCamaraPage implements OnInit {
             "pro_kilos": this.scannedProKilos,
             "pro_numero": this.scannedProNumber,
             "pro_item": this.scannedProItem,
+            "pro_identif": this.scannedProIdentif,
             "fri_codigo": this.friCodigo
           }
         };
