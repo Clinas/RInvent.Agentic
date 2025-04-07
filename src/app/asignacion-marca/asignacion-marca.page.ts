@@ -273,6 +273,7 @@ export class AsignacionMarcaPage implements OnInit {
           "numeroScanner": this.scannedResult,
           "inv_camara": this.selectedCId,
           "art_denom": "",
+          "art_codigo": 0,
           "pro_kilos": 0,
           "pro_numero": 0,
           "pro_item": 0,
@@ -325,7 +326,7 @@ export class AsignacionMarcaPage implements OnInit {
 
         // Genero datos para el post a inventario
         this.scannedArtDenom = res.art_denom;
-        this.scannedArtCodigo = this.scannedResult; // Para mostrarlo en la tarjeta de resultado
+        this.scannedArtCodigo = res.art_codigo; // Para mostrarlo en la tarjeta de resultado
         // this.scannedArtResult = this.scannedResult; // Para mostrarlo en la tarjeta de resultado
         this.scannedProKilos= res.pro_kilos;
         this.scannedProNumber = res.pro_numero;
@@ -340,11 +341,13 @@ export class AsignacionMarcaPage implements OnInit {
             "numeroScanner": this.scannedResult,
             "inv_camara": this.selectedCId,
             "art_denom": this.scannedArtDenom,
+            "art_codigo": this.scannedArtCodigo,
             "pro_kilos": this.scannedProKilos,
             "pro_numero": this.scannedProNumber,
             "pro_item": this.scannedProItem,
             "pro_marca": this.marca,
-            "fri_codigo": this.friCodigo
+            "fri_codigo": this.friCodigo,
+            "pro_identif": res.pro_identif,
           }
         };
         this.marcaService.addStorageData(this.actualProcessTag,this.actualProcessDateTime,inventarioData);
@@ -407,6 +410,7 @@ export class AsignacionMarcaPage implements OnInit {
         "numeroScanner": this.scannedResult,
         "inv_camara": this.selectedCId,
         "art_denom": this.scannedArtDenom,
+        "art_codigo": this.scannedArtCodigo,
         "pro_kilos": this.scannedProKilos,
         "pro_marca": this.marca,
         "fri_codigo": this.friCodigo

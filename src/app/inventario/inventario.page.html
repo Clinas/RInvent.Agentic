@@ -90,8 +90,10 @@
 
           <ion-card [color]="prodExiste == true ? 'success' : 'danger'" *ngIf="scannedResult"  class="ion-margin">
             <ion-text  style="margin: 5px;">
-              <h1 class="infoScanCode"> {{scannedResult}} </h1>
-              <h2 class="infoScanDetail"> {{codeInfo.art_denom}} </h2>
+              <h1 class="infoScanCode">
+                {{  codeInfo.pro_identif ? codeInfo.pro_identif+"-"+codeInfo.art_codigo+'-'+codeInfo.pro_kilos : scannedResult }}
+              </h1>
+              <h2 class="infoScanDetail"> {{codeInfo.art_denom}}  {{ codeInfo.pro_identif ? ' - '+codeInfo.pro_kilos+' kg' : ''}}</h2>
               <h2 class="infoScanDetail"> {{scannedArtResult}} </h2>
             </ion-text>
           </ion-card>

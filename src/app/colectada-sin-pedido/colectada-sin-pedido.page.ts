@@ -304,6 +304,8 @@ export class ColectadaSinPedidoPage implements OnInit {
             "cole_camion": this.camion,
             "cole_marca": this.marca,
             "ped_fecha": this.scanDate.split("T")[0],
+            "pro_identif": res.pro_identif
+
           },
           "fri_codigo": this.friCodigo
         };
