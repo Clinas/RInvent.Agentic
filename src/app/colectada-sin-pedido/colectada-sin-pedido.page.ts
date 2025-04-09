@@ -85,6 +85,7 @@ export class ColectadaSinPedidoPage implements OnInit {
   marca: string = "";
   maxCalendarDate: any; // Parametrizables desde API?
   minCalendarDate: any; // Parametrizables desde API?
+  showManualInput: boolean = false;
 
   constructor(
     private httpC: HttpClientService,
@@ -126,7 +127,7 @@ export class ColectadaSinPedidoPage implements OnInit {
         // LIMPIAR OBJETO
     // this.localStorageService.clearObjectData(this.storageObj);
     ////
-
+    this.showManualInput = false;
     this.cliente = "";
     this.sucursal = "";
     this.camion = "";
@@ -205,6 +206,9 @@ export class ColectadaSinPedidoPage implements OnInit {
   }
 
   async getCodeData(){
+    if(this.showManualInput == true){
+      this.showManualInput = false;
+    }
     this.inputHidden.setFocus(); // Honeywell
     this.codeInfo.art_denom = "S/D";
     this.prodExiste = false;
@@ -338,6 +342,11 @@ export class ColectadaSinPedidoPage implements OnInit {
   } catch (error) {
     this.debugService.ifDebugMode(Mensajes.DEBUG_API_ERROR+"escaneos: "+JSON.stringify(error));
   }
+  }
+
+  toggleManualInput(){
+    this.codeText = '';
+    this.showManualInput = !this.showManualInput;
   }
 
   insertarColectada( colectadaData: any){
