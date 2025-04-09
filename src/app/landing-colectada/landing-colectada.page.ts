@@ -309,29 +309,78 @@ export class LandingColectadaPage implements OnInit {
   }
 
   // Obtengo fecha del calendario para enviarlo a la pantalla de escaneo como parametro y llamo funcion custom de formateo
+  // Dejo el codigo por si saslta probelmas con la funcion de formateo, borrar en la proxima version
+  // setScanDateFrom() {
+  //   this.formattedDateFrom = this.formatCustomDate(this.scanDateFrom, "dd/MM/yyyy", 'en-US');
+  //   this.dateToDisabled = false;
+  //   localStorage.setItem("formattedDateFrom", this.scanDateFrom);
+
+  // }
+
+  // setScanDateTo() {
+  //   this.formattedDateTo = this.formatCustomDate(this.scanDateTo, "dd/MM/yyyy", 'en-US');
+  //   localStorage.setItem("formattedDateTo", this.scanDateTo);
+  // }
+
   setScanDateFrom() {
-    this.formattedDateFrom = this.formatCustomDate(this.scanDateFrom, "dd/MM/yyyy", 'en-US');
+    if (this.scanDateFrom) {
+      const fecha = new Date(this.scanDateFrom);
+      this.formattedDateFrom = this.formatFecha(fecha);
     this.dateToDisabled = false;
     localStorage.setItem("formattedDateFrom", this.scanDateFrom);
-
+    }
   }
 
   setScanDateTo() {
-    this.formattedDateTo = this.formatCustomDate(this.scanDateTo, "dd/MM/yyyy", 'en-US');
-    localStorage.setItem("formattedDateTo", this.scanDateTo);
+    if (this.scanDateTo) {
+      const fecha = new Date(this.scanDateTo);
+      this.formattedDateTo = this.formatFecha(fecha);
+      localStorage.setItem("formattedDateTo", this.scanDateTo);
+    }
   }
+
+  formatFecha(fecha: Date): string {
+    const dia = String(fecha.getDate()).padStart(2, '0');
+    const mes = String(fecha.getMonth() + 1).padStart(2, '0'); // Los meses van de 0 a 11
+    const año = fecha.getFullYear();
+    return `${dia}/${mes}/${año}`;
+  }
+
+
 
   // TODO: revisar por que se pincha despues de seleccionar un par de veces
-  recalcDates(){
+  recalcDates() {
+    const fechaDesde = new Date(this.scanDateFrom);
+    const hoy = new Date();
 
-    // La nueva fecha minima del "hasta" deberia ser la fecha seleccionada y el maximo 30 dias mas
-    this.maxCalendarDateTo =  new Date(new Date(this.formattedDateFrom).setMonth(new Date(this.scanDateFrom).getMonth()+1)).toISOString();
-    this.minCalendarDateTo =  new Date(this.formattedDateFrom).toISOString();
+    // Normalizamos horas
+    fechaDesde.setHours(0, 0, 0, 0);
+    hoy.setHours(0, 0, 0, 0);
 
-    this.scanDateTo= this.maxCalendarDateTo;
-    this.setScanDateTo();
-    // alert(this.minCalendarDateTo+" - "+this.maxCalendarDateTo);
+    // Siempre el mínimo es la fecha seleccionada en "Desde"
+    this.minCalendarDateTo = fechaDesde.toISOString();
+
+    // Calcular diferencia en días entre hoy y la fecha desde
+    const diferenciaMs = hoy.getTime() - fechaDesde.getTime();
+    const diferenciaDias = Math.floor(diferenciaMs / (1000 * 60 * 60 * 24));
+
+    if (diferenciaDias <= 30) {
+      // Si está dentro de los últimos 30 días → máximo = mañana
+      const mañana = new Date(hoy);
+      mañana.setDate(mañana.getDate() + 1);
+      this.maxCalendarDateTo = mañana.toISOString();
+    } else {
+      // Si la fecha desde es más de 30 días atrás → máximo = fechaDesde + 1 mes
+      const fechaMax = new Date(fechaDesde);
+      fechaMax.setMonth(fechaMax.getMonth() + 1);
+      this.maxCalendarDateTo = fechaMax.toISOString();
+    }
+
+    // Establecer fecha "hasta" por defecto igual al máximo permitido
+    this.scanDateTo = this.maxCalendarDateTo;
+    this.setScanDateTo(); // Formatea si lo necesitás
   }
+
 
 
   formatCustomDate(date: string, format: string = "dd/MM/yyyy", tz: 'en-US'): string {
