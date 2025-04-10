@@ -344,11 +344,6 @@ export class ColectadaSinPedidoPage implements OnInit {
   }
   }
 
-  toggleManualInput(){
-    this.codeText = '';
-    this.showManualInput = !this.showManualInput;
-  }
-
   insertarColectada( colectadaData: any){
     let postData = {
       "tag": new Date(),
@@ -502,5 +497,12 @@ export class ColectadaSinPedidoPage implements OnInit {
       //this.codigos.push(result.data.barcode.rawValue);
     });
   }
+
+
+  toggleManualInput(){
+    this.codeText = '';
+    this.showManualInput = !this.showManualInput;
+  }
+
 
 }

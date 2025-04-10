@@ -128,7 +128,7 @@
               <!-- BLOQUE INPUT MANUAL EN MODO GATILLO -->
                <ion-row *ngIf="showManualInput == true  && cliente && sucursal && camion && resolvingScan == false">
                 <ion-col size="10">
-              <ion-input #scanManualSearch [placeholder]="!cliente || !sucursal  ? 'Seleccione cámara' : 'Cargar código'"
+              <ion-input #scanManualSearch [placeholder]="!cliente || !sucursal  ? 'Seleccione opciones' : 'Cargar código'"
               [(ngModel)]="codeText" [inputmode]="'text'"></ion-input>
                 </ion-col>
 
