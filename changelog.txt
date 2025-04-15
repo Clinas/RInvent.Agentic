@@ -1,3 +1,8 @@
+rinvent-v1..4.2Beta (17-07-2024)
+-Detalle de pro_identif en el listado de productos del detalle de pedido (Como Centura)
+-Ingreso manual de codigos en modo gatillo
+-Informacion de correlativos con formato art-pro_identif-kilos en la lectura de codigos de todos los procesos
+
 rinvent-v1.3Beta (17-07-2024)
 -Manejo de escaneos en la HONEYWELL
 -Navegacion a cambio de frigorifico
