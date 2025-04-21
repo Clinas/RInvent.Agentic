@@ -252,6 +252,7 @@ export class ColectadaPage implements OnInit {
   }
 
   async getCodeData(){
+    this.codeInfo = {};
     this.codeInfo.art_denom = "S/D";
     this.prodExiste = false;
     this.resolvingScan = true;

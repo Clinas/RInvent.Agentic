@@ -218,6 +218,7 @@ export class CambioCamaraPage implements OnInit {
   async getCodeData(){
     // alert(await this.storage.get("offlineMode"));
 
+    this.codeInfo = {};
     this.scannedArtResult = "";
     this.codeInfo.art_denom = "S/D";
     this.prodExiste = false;
