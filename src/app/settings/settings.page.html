@@ -17,6 +17,11 @@
     </ion-item>
 
     <ion-item>
+      <ion-icon slot="start" name="key"> </ion-icon>
+      <ion-checkbox  justify="start" [(ngModel)]="showUltimoColectado" >Ver último colectado</ion-checkbox>
+    </ion-item>
+
+    <ion-item>
       <ion-icon slot="start" name="cloud-offline-outline"></ion-icon>
       <ion-checkbox justify="start" [(ngModel)]="offlineMode">Modo Offline</ion-checkbox>
     </ion-item>

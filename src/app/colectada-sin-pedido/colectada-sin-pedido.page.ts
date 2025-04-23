@@ -47,6 +47,7 @@ export class ColectadaSinPedidoPage implements OnInit {
   // TODO: definir tipos de variables
   scannedResult : any ;
   codeInfo: any;
+  codeInfoLastSuccess: any = {};
   errorMessage: any;
   codeText: any;
   scanDate: any;
@@ -59,6 +60,7 @@ export class ColectadaSinPedidoPage implements OnInit {
   allScans: any;
   allScansObj: any;
   colectoraMode: boolean = false;
+  showUltimoColectado: boolean = false;
   lectorMode: any;
   prodExiste: boolean = true;
 
@@ -137,6 +139,7 @@ export class ColectadaSinPedidoPage implements OnInit {
     this.actualProcessDateTime = localStorage.getItem("actualProcessDateTime") || "";
     this.offlineMode = await this.storage.get("offlineMode");
     this.colectoraMode = await this.storage.get('colectoraMode')? true : false;
+    this.showUltimoColectado = await this.storage.get('showUltimoColectado')? true : false;
     this.lectorMode = await this.storage.get('lectorMode')? true : false ;
     this.errorsToday =  this.localStorageService.getScansQttyByObjStatusDate(this.storageObj);
     this.scanDate =  new Date(new Date().setDate(new Date().getDate())).toISOString();
@@ -292,6 +295,8 @@ export class ColectadaSinPedidoPage implements OnInit {
         this.scannedProNumber = res.pro_numero;
         this.scannedProItem = res.pro_item;
 
+
+
         let colectadaData = {
           "procesado": true,
           "resultado": "",
@@ -377,11 +382,14 @@ export class ColectadaSinPedidoPage implements OnInit {
       if(res.procesado === false){
       this.scannedArtResult = res.alertas[0];
       }
+
       this.scannedArtResult = res.detalles[0].resultado;
       this.resolvingScan = false;
 
+
       // Valído que no tenga mensaje en la respuesta (si no tengo esta todo ok) e inserto en el objeto del local storage
       if(this.scannedArtResult == ""){
+        this.codeInfoLastSuccess = res.detalles[0].detalle.producto;
         this.colectadaSinPedidoService.addStorageData(this.actualProcessTag,this.actualProcessDateTime,colectadaData);
       }
 

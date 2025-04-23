@@ -16,6 +16,7 @@ export class SettingsPage implements OnInit {
   useMobile: boolean = true;
   lectorMode: boolean = true;
   loginWithUsrPass: boolean = false;
+  showUltimoColectado: boolean = false;
   offlineMode: boolean = false;
   debugMode: boolean = false;
   colectoraMode: boolean = false;
@@ -116,6 +117,7 @@ export class SettingsPage implements OnInit {
       // this.useMobile = await this.storage.get('useMobile');
       this.lectorMode = await this.storage.get('lectorMode');
       this.loginWithUsrPass =  await this.storage.get('loginWithUsrPass');
+      this.showUltimoColectado =  await this.storage.get('showUltimoColectado');
       this.offlineMode = await this.storage.get('offlineMode');
       this.debugMode = await this.storage.get('debugMode');
 
@@ -138,6 +140,7 @@ export class SettingsPage implements OnInit {
       this.storage.set('useMobile',this.useMobile);
       this.storage.set('lectorMode',this.lectorMode);
       this.storage.set('loginWithUsrPass', this.loginWithUsrPass);
+      this.storage.set('showUltimoColectado', this.showUltimoColectado);
       this.storage.set('offlineMode',this.offlineMode);
       this.storage.set('debugMode',this.debugMode);
       this.storage.set('colectoraMode',this.colectoraMode);
