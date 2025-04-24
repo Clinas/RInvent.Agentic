@@ -125,6 +125,8 @@ export class ColectadaSinPedidoPage implements OnInit {
     // Para poner el foco en el campo de busqueda al iniciar la app y termina de iniciallizar, no es lo mismo que el ngOnInit()
    async ionViewDidEnter() {
 
+    this.codeInfoLastSuccess = {};
+
         // LIMPIAR OBJETO
     // this.localStorageService.clearObjectData(this.storageObj);
     ////
