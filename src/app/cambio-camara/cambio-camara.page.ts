@@ -73,6 +73,7 @@ export class CambioCamaraPage implements OnInit {
   storageObj: string = "camaraObj";
   errorsToday: number = 0;
   friCodigo: number = 0;
+  showManualInput: boolean = false;
 
   constructor(
     private httpC: HttpClientService,
@@ -113,6 +114,7 @@ export class CambioCamaraPage implements OnInit {
 
     // Para poner el foco en el campo de busqueda al iniciar la app y termina de iniciallizar, no es lo mismo que el ngOnInit()
    async ionViewDidEnter() {
+    this.showManualInput = false;
 
         // LIMPIAR OBJETO
         // this.localStorageService.clearObjectData(this.storageObj);
@@ -216,6 +218,9 @@ export class CambioCamaraPage implements OnInit {
 
   // 90602628000
   async getCodeData(){
+    if(this.showManualInput == true){
+      this.showManualInput = false;
+    }
     // alert(await this.storage.get("offlineMode"));
 
     this.codeInfo = {};
@@ -486,6 +491,11 @@ export class CambioCamaraPage implements OnInit {
         this.getCodeData();
         //this.codigos.push(result.data.barcode.rawValue);
       });
+    }
+
+    toggleManualInput(){
+      this.codeText = '';
+      this.showManualInput = !this.showManualInput;
     }
 
 
