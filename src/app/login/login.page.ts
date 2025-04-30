@@ -95,7 +95,7 @@ export class LoginPage implements OnInit {
   }
 
   getAppName() {
-    this.appName = "ReInvent";
+    this.appName = "RInvent";
   }
 
   ngOnDestroy(){
@@ -225,10 +225,10 @@ export class LoginPage implements OnInit {
 
 
   // PERMISOS MENUES
-  // INSERT INTO procesos(proc_codigo, proc_denom)  VALUES (710700, 'Cambio camara - ReInvent' );
-  //   INSERT INTO procesos(proc_codigo, proc_denom)  VALUES (710701, 'Cambio marca - ReInvent' );
-  //   INSERT INTO procesos(proc_codigo, proc_denom)  VALUES (710702, 'Nuevo inventario - ReInvent' );
-  //   INSERT INTO procesos(proc_codigo, proc_denom)  VALUES (710703, 'Colectada - ReInvent' );
+  // INSERT INTO procesos(proc_codigo, proc_denom)  VALUES (710700, 'Cambio camara - RInvent' );
+  //   INSERT INTO procesos(proc_codigo, proc_denom)  VALUES (710701, 'Cambio marca - RInvent' );
+  //   INSERT INTO procesos(proc_codigo, proc_denom)  VALUES (710702, 'Nuevo inventario - RInvent' );
+  //   INSERT INTO procesos(proc_codigo, proc_denom)  VALUES (710703, 'Colectada - RInvent' );
 
   async doLogin(){
 
@@ -351,6 +351,18 @@ export class LoginPage implements OnInit {
 
   refreshModel(){
     this.cdRef.detectChanges();
+  }
+
+  onKeydown(event: KeyboardEvent) {
+    if (event.key !== 'Enter') {
+      // Capturamos la tecla presionada (mientras no sea "Enter")
+      if(event.key!="Unidentified" && event.key != undefined) this.scannedOperator += event.key;
+    } else {
+      // Al presionar "Enter", manejamos la entrada y reseteamos el valor
+      // this.handleInput(this.codeText);
+      // this.scannedOperator = this.scannedOperator;
+      this.onScannedOperatorChange();
+    }
   }
 
 }
