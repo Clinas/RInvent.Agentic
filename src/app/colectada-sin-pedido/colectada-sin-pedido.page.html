@@ -108,6 +108,11 @@
             <ion-input #scanManualSearch [placeholder]="!cliente || !sucursal ? 'Seleccione cliente y sucursal' : 'Leer código'"
              [(ngModel)]="codeText" [inputmode]="'none'" (ngModelChange)="getCodeData()" *ngIf="lectorMode == true"
               [disabled]="!cliente || !sucursal   || !camion ||  resolvingScan == true"></ion-input>
+              <ion-icon *ngIf="lectorMode == true  && cliente && sucursal && camion && resolvingScan == false"
+              name="keypad-outline" (click)="toggleManualInput()"
+              ></ion-icon>
+
+
               <ion-input #scanManualSearch [placeholder]="!cliente || !sucursal  ? 'Seleccione cámara' : 'Leer código'"
               [(ngModel)]="codeText" [inputmode]="'text'" *ngIf="lectorMode == false"
                [disabled]="!cliente || !sucursal  || !camion  || resolvingScan == true"></ion-input>
@@ -118,6 +123,20 @@
           <ion-icon slot="start" name="search"> </ion-icon>
             BUSCAR
          </ion-button>
+
+
+              <!-- BLOQUE INPUT MANUAL EN MODO GATILLO -->
+               <ion-row *ngIf="showManualInput == true  && cliente && sucursal && camion && resolvingScan == false">
+                <ion-col size="10">
+              <ion-input #scanManualSearch [placeholder]="!cliente || !sucursal  ? 'Seleccione opciones' : 'Cargar código'"
+              [(ngModel)]="codeText" [inputmode]="'text'"></ion-input>
+                </ion-col>
+
+               <ion-col size="2" style="margin-top: 15px;" >
+               <ion-icon name="return-down-forward-outline" color="success" (click)="getCodeData()"></ion-icon>
+               </ion-col>
+              </ion-row>
+               <!-- FIN BLOQUE INPUT MANUAL -->
 
           <ion-card [color]="prodExiste == true ? scannedArtResult =='' ? 'success' : 'warning' : 'danger'" *ngIf="scannedResult"  class="ion-margin">
             <ion-text  style="margin: 5px;">

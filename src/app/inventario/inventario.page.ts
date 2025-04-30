@@ -74,6 +74,7 @@ export class InventarioPage implements OnInit {
   storageObj: string = "inventarioObj";
   errorsToday: number = 0;
   friCodigo: number = 0;
+  showManualInput: boolean = false;
 
   constructor(
     private httpC: HttpClientService,
@@ -110,6 +111,8 @@ export class InventarioPage implements OnInit {
 
     // Para poner el foco en el campo de busqueda al iniciar la app y termina de iniciallizar, no es lo mismo que el ngOnInit()
    async ionViewDidEnter() {
+
+    this.showManualInput = false;
 
         // LIMPIAR OBJETO
     // this.localStorageService.clearObjectData(this.storageObj);
@@ -226,6 +229,10 @@ export class InventarioPage implements OnInit {
   }
 
   async getCodeData(){
+    if(this.showManualInput == true){
+      this.showManualInput = false;
+    }
+    this.codeInfo = {};
     this.codeInfo.art_denom = "S/D";
     this.prodExiste = false;
     this.resolvingScan = true;
@@ -437,6 +444,12 @@ export class InventarioPage implements OnInit {
     this.scannedProItem = 0;
     this.scannedProKilos = 0;
   }
+
+  toggleManualInput(){
+    this.codeText = '';
+    this.showManualInput = !this.showManualInput;
+  }
+
 
 }
 

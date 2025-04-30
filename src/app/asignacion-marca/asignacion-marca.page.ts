@@ -75,6 +75,7 @@ export class AsignacionMarcaPage implements OnInit {
   errorsToday: number = 0;
   marca: string = "";
   friCodigo: number = 0;
+  showManualInput: boolean = false;
 
 
   constructor(
@@ -117,6 +118,7 @@ export class AsignacionMarcaPage implements OnInit {
 
     // Para poner el foco en el campo de busqueda al iniciar la app y termina de iniciallizar, no es lo mismo que el ngOnInit()
    async ionViewDidEnter() {
+    this.showManualInput = false;
 
     // LIMPIAR OBJETO
     // this.localStorageService.clearObjectData(this.storageObj);
@@ -232,9 +234,12 @@ export class AsignacionMarcaPage implements OnInit {
 
   // 90602628000
   async getCodeData(){
-    // alert(await this.storage.get("offlineMode"));
+    if(this.showManualInput == true){
+      this.showManualInput = false;
+    }
 
 
+    this.codeInfo = {};
     this.codeInfo.art_denom = "S/D";
     this.prodExiste = false;
     this.resolvingScan = true;
@@ -499,6 +504,10 @@ export class AsignacionMarcaPage implements OnInit {
         });
       }
 
+      toggleManualInput(){
+        this.codeText = '';
+        this.showManualInput = !this.showManualInput;
+      }
 
 }
 
