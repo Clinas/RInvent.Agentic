@@ -88,9 +88,9 @@
       <ion-card-content>
 
           <!-- BUSQUEDA POR CLIENTE -->
-        <ion-row style="align-items: center; text-align: left;" *ngIf="qttyPedidos > 0">
+        <ion-row style="align-items: center; text-align: left;">
           <ion-col size="8">
-            <ion-input 
+            <ion-input
             style="background-color: white; color: red; height: 20px !important; padding-left: 10px; border-radius: 5px;" [inputmode]="'text'"
             placeholder="Filtrar por cliente"  [disabled]="listPedidos.length == 0"  [(ngModel)] = "clientFilter"></ion-input>
           </ion-col>
