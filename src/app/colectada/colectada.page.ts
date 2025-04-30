@@ -90,6 +90,7 @@ export class ColectadaPage implements OnInit {
   marca: string = "";
   kilosPedidos: number = 0;
   kilosColectados: number = 0;
+  showManualInput: boolean = false;
 
   constructor(
     private httpC: HttpClientService,
@@ -130,6 +131,7 @@ export class ColectadaPage implements OnInit {
 
     // Para poner el foco en el campo de busqueda al iniciar la app y termina de iniciallizar, no es lo mismo que el ngOnInit()
    async ionViewDidEnter() {
+    this.showManualInput = false;
     // this.camion = "";
     this.marca = "";
     this.actualProcess = localStorage.getItem("actualProcess") || "";
@@ -252,6 +254,9 @@ export class ColectadaPage implements OnInit {
   }
 
   async getCodeData(){
+    if(this.showManualInput == true){
+      this.showManualInput = false;
+    }
     this.codeInfo.art_denom = "S/D";
     this.prodExiste = false;
     this.resolvingScan = true;
@@ -540,6 +545,10 @@ insertarPedido(){
     });
   }
 
+  toggleManualInput(){
+    this.codeText = '';
+    this.showManualInput = !this.showManualInput;
+  }
 
 }
 
