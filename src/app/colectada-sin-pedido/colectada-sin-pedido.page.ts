@@ -209,6 +209,7 @@ export class ColectadaSinPedidoPage implements OnInit {
     if(this.showManualInput == true){
       this.showManualInput = false;
     }
+    this.codeInfo = {};
     this.inputHidden.setFocus(); // Honeywell
     this.codeInfo.art_denom = "S/D";
     this.prodExiste = false;

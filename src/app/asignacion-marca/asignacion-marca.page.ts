@@ -234,11 +234,12 @@ export class AsignacionMarcaPage implements OnInit {
 
   // 90602628000
   async getCodeData(){
-    // alert(await this.storage.get("offlineMode"));
     if(this.showManualInput == true){
       this.showManualInput = false;
     }
 
+
+    this.codeInfo = {};
     this.codeInfo.art_denom = "S/D";
     this.prodExiste = false;
     this.resolvingScan = true;

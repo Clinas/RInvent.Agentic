@@ -232,6 +232,7 @@ export class InventarioPage implements OnInit {
     if(this.showManualInput == true){
       this.showManualInput = false;
     }
+    this.codeInfo = {};
     this.codeInfo.art_denom = "S/D";
     this.prodExiste = false;
     this.resolvingScan = true;
