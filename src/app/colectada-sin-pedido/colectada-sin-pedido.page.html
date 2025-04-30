@@ -147,6 +147,18 @@
               <h2 class="infoScanDetail"> {{scannedArtResult}} </h2>
             </ion-text>
           </ion-card>
+
+          <ion-card color="medium" *ngIf="showUltimoColectado &&  codeInfoLastSuccess.pro_identif"  class="ion-margin">
+            <ion-text  style="margin: 0px;">
+              <!-- <h2 class="infoScanTitle">
+                Último correlativo colectado
+              </h2> -->
+              <h1 class="infoScanCode">
+                {{ codeInfoLastSuccess.pro_identif+"-"+codeInfoLastSuccess.art_codigo+'-'+codeInfoLastSuccess.pro_kilos}}
+              </h1>
+              <h2 class="infoScanDetail"> {{codeInfoLastSuccess.art_denom}}  {{ codeInfoLastSuccess.pro_identif ? ' - '+codeInfoLastSuccess.pro_kilos+' kg' : ''}}</h2>
+            </ion-text>
+          </ion-card>
     </ion-card-content>
   </ion-card>
   </ion-content>
