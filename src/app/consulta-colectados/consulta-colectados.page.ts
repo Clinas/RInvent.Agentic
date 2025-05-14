@@ -81,6 +81,8 @@ export class ConsultaColectadosPage implements OnInit {
 opcionesColectados: any;
 selectedOption: string = "";
 
+selectedTab: string = 'detalles';
+
 // Lista agrupada por fechas
 public groupedData: { [key: string]: any[] } = {};
 public expandedGroups: { [key: string]: boolean } = {};
