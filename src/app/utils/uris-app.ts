@@ -20,7 +20,7 @@ export class Uris {
     public static readonly URI_GET_PEDIDOS_BY_DATE: string  = "pedido/consulta";
     public static readonly URI_PEDIDO: string  = "Colectora/con-pedido";
 
-    public static readonly URI_GET_COLECTADOS_BY_DATE: string  = "colectora/consulta";
+    public static readonly URI_GET_COLECTADOS_BY_DATE: string  = "colectora/consulta-plana";
     public static readonly URI_COLECTADA_CON_PEDIDO: string  = "Colectora/con-pedido";
     public static readonly URI_COLECTADA_SIN_PEDIDO: string  = "Colectora/sin-pedido";
 

@@ -83,9 +83,14 @@ selectedOption: string = "";
 
 selectedTab: string = 'detalles';
 
+groupedFechaCuenta: any = [];
+groupedCamion: any = [];
+
+
 // Lista agrupada por fechas
-public groupedData: { [key: string]: any[] } = {};
-public expandedGroups: { [key: string]: boolean } = {};
+groupedData: { [key: string]: any[] } = {};
+expandedGroups: { [key: string]: boolean } = {};
+expandedFechas: { [fecha: string]: boolean } = {};
 
 
   constructor(
@@ -191,6 +196,9 @@ public expandedGroups: { [key: string]: boolean } = {};
       this.router.navigate(['/consulta-colectado-detalle/'+this.selectedPedido.ped_numero], { queryParams: { pedido:  JSON.stringify(this.selectedPedido) }});
   }
 
+  goToDetalleColectadoCamion(){
+    this.router.navigate(['/consulta-colectado-camion-detalle/'+this.selectedPedido.ped_numero], { queryParams: { pedido:  JSON.stringify(this.selectedPedido) }});
+}
 
   async getPedidos(){
 
@@ -216,6 +224,8 @@ public expandedGroups: { [key: string]: boolean } = {};
       this.listPedidos = res;
       this.qttyPedidos = res.length;
       this.groupByFecha();
+      this.groupedFechaCuenta = this.groupByFechaCuenta(this.listPedidos);
+      this.groupedCamion = this.groupByFechaYCamion(this.listPedidos);
     },
     (error: HttpErrorResponse) => {
       console.log(JSON.stringify(error));
@@ -225,6 +235,11 @@ public expandedGroups: { [key: string]: boolean } = {};
   setPedido(pedido: any){
     this.selectedPedido = pedido;
     this.goToDetalleColectado();
+  }
+
+  setPedidoCamion(pedido: any){
+    this.selectedPedido = pedido;
+    this.goToDetalleColectadoCamion();
   }
 
   // Obtengo fecha del calendario para enviarlo a la pantalla de escaneo como parametro y llamo funcion custom de formateo
@@ -320,6 +335,63 @@ public expandedGroups: { [key: string]: boolean } = {};
 
 
   // Metodos para agrupar resultados por fecha
+
+  groupByFechaCuenta(pedidos: any[]): any {
+    const result: any = {};
+
+    pedidos.forEach(pedido => {
+      const fecha = pedido.cole_fecha;
+      const cuenta = pedido.cue_codigo;
+      if (!result[fecha]) {
+        result[fecha] = {};
+      }
+
+      if (!result[fecha][cuenta]) {
+        result[fecha][cuenta] = {
+          cue_codigo: cuenta,
+          cue_denom: pedido.cue_denom,
+          pedidos: [],
+          totalKilos: 11
+        };
+      }
+
+      result[fecha][cuenta].pedidos.push(pedido);
+
+      // Acumular en el total de kilos de la cuenta
+      result[fecha][cuenta].totalKilos += pedido.pro_kilos;
+    });
+
+    return result;
+  }
+
+  groupByFechaYCamion(data: any[]): any {
+    const grouped: { [fecha: string]: { [camion: string]: { pedidos: any[], totalKilos: number } } } = {};
+
+    data.forEach(item => {
+      const fecha = item.cole_fecha;
+      const camion = item.cole_camion;
+      const kilos = item.pro_kilos || 0;
+
+      if (!grouped[fecha]) {
+        grouped[fecha] = {};
+      }
+
+      if (!grouped[fecha][camion]) {
+        grouped[fecha][camion] = {
+          pedidos: [],
+          totalKilos: 0
+        };
+      }
+
+      grouped[fecha][camion].pedidos.push(item);
+      grouped[fecha][camion].totalKilos += kilos;
+    });
+
+    return grouped;
+  }
+
+
+
   groupByFecha() {
     this.clearOrderedData();
     this.listPedidos.forEach((item: { cole_fecha: any; }) => {
@@ -333,17 +405,53 @@ public expandedGroups: { [key: string]: boolean } = {};
     });
   }
 
-  toggleGroup(fecha: string) {
-    this.expandedGroups[fecha] = !this.expandedGroups[fecha];
-  }
+  // toggleGroup(fecha: string) {
+  //   this.expandedGroups[fecha] = !this.expandedGroups[fecha];
+  // }
 
-  objectKeys(obj: any): string[] {
-    return Object.keys(obj);
-  }
+  // objectKeys(obj: any): string[] {
+  //   return Object.keys(obj);
+  // }
 
   clearOrderedData(){
     this.groupedData = {};
+    this.groupedCamion = {};
+    this.groupedFechaCuenta = {};
     this.expandedGroups = {};
+  }
+
+
+  // Agrupamientos nuevos
+  objectKeys(obj: any): string[] {
+    return obj ? Object.keys(obj) : [];
+  }
+
+
+  getTotalPedidosPorFecha(fecha: string): number {
+    let total = 0;
+    const cuentas = this.groupedFechaCuenta[fecha];
+    for (let cuenta of Object.keys(cuentas)) {
+      total += cuentas[cuenta].pedidos.length;
+    }
+    return total;
+  }
+
+  calcularkilosByPedidos(pedidos: any[]): number {
+    let total = 0;
+    pedidos.forEach(p => {
+      if (p.detalle && Array.isArray(p.detalle)) {
+        total += p.detalle.reduce((sum: any, d: { det_kilos: any; }) => sum + (d.det_kilos || 0), 0);
+      }
+    });
+    return total;
+  }
+
+  toggleGroup(key: string) {
+    this.expandedGroups[key] = !this.expandedGroups[key];
+  }
+
+  toggleGroupFecha(fecha: string) {
+    this.expandedFechas[fecha] = !this.expandedFechas[fecha];
   }
 
 }

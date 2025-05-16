@@ -1,0 +1,179 @@
+
+<ion-header collapse="fade" color="dark">
+  <ion-toolbar>
+    <ion-row>
+      <ion-col size="8">
+        <ion-item>
+          <ion-title>DETALLES COLECTADO</ion-title>
+        </ion-item>
+      </ion-col>
+      <ion-col size="4">
+        <ion-item>
+          <ion-icon slot="end" name="cloud-offline" *ngIf="offlineMode" color="danger"></ion-icon>
+        </ion-item>
+      </ion-col>
+    </ion-row>
+  </ion-toolbar>
+</ion-header>
+
+
+<!-- TODO: Menu para configurar conexion (uso de wifi y datos) y configuraciones generales (URL de la API, etc)-->
+<!-- VER LOCAL STORAGE para guardar configs-->
+<ion-content [fullscreen]="true" color="light">
+
+    <!-- TARJETA DEL SCANNER-->
+<!--TODO: la fecha no puede ser mayor que hoy - deberia tener el limite menor?-->
+<ion-card>
+  <ion-card-content>
+    <ion-row size="12">
+      <ion-col size="7">
+        <ion-item>
+          <ion-icon name="receipt-sharp"></ion-icon>
+          {{ pedidoInProcess.ped_numero > 0?pedidoInProcess.ped_numero : "Sin nro pedido" }}
+        </ion-item>
+      </ion-col>
+      <ion-col size="5">
+        <ion-item>
+          <ion-icon name="bus-outline"></ion-icon>
+            {{ pedidoInProcess.cole_camion}}
+        </ion-item>
+    </ion-col>
+    </ion-row>
+
+    <ion-row>
+      <ion-col>
+        <ion-item>
+          <ion-icon name="storefront-sharp"></ion-icon>
+            {{ clienteDenom }}
+        </ion-item>
+      </ion-col>
+    </ion-row>
+  </ion-card-content>
+</ion-card>
+
+<ion-row>
+  <ion-col size="6">
+    <ion-card color="dark" (click)="toggleColectados()">
+      <ion-card-content style="display: flex; align-items: center">
+        <ion-grid style="margin: -10px;">
+          <ion-row>
+            <ion-col size="8">
+            Pedidos: {{ detallePedido.length }}
+          </ion-col>
+          <ion-col size="2">
+            <ion-icon  size="small"
+              [name]="expandedColectados == true ? 'chevron-up' : 'chevron-down'"></ion-icon>
+            </ion-col>
+          </ion-row>
+          <ion-row>
+            <ion-col size="12" class="detalleIconosAlignMiddle">
+            <ion-icon name="scale-outline"></ion-icon>
+            {{ kilosPedidos | number }}
+          </ion-col>
+
+          </ion-row>
+        </ion-grid>
+      </ion-card-content>
+    </ion-card>
+  </ion-col>
+
+  <ion-col size="6">
+    <ion-card color="success" (click)="togglePedidos()">
+      <ion-card-content style="display: flex; align-items: center;">
+        <ion-grid style="margin: -10px;">
+          <ion-row>
+            <ion-col size="8">
+              Prods: {{ detalleColectado.length }}
+            </ion-col>
+            <ion-col size="2">
+              <ion-icon size="small"
+              [name]="expandedPedidos ? 'chevron-up' : 'chevron-down'"
+              style="margin-left: auto; margin-right: 5px;">
+              </ion-icon>
+            </ion-col>
+          </ion-row>
+          <ion-row>
+            <ion-col size="12"  class="detalleIconosAlignMiddle">
+              <ion-icon name="scale-outline"></ion-icon>
+              {{ KilosColectados | number }}
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-card-content>
+    </ion-card>
+  </ion-col>
+</ion-row>
+
+<ion-card>
+  <ion-card-content>
+    <ion-row >
+      <ion-col size="3">
+        ART.
+      </ion-col>
+      <ion-col size="7">
+        DETALLE / CAMION
+      </ion-col>
+      <ion-col size="2">
+        PESO
+      </ion-col>
+    </ion-row>
+  </ion-card-content>
+</ion-card>
+
+<div *ngIf="expandedColectados">
+
+<ion-card *ngFor="let pedido of detallePedido" color="dark">
+  <ion-row style="height: 40px;">
+    <ion-col size="3" class="pedidoDetalle">
+      {{ pedido.art_codigo }}
+    </ion-col>
+    <ion-col size="7" class="pedidoDetalle">
+      {{ pedido.art_denom }}
+    </ion-col>
+    <ion-col size="2" class="pedidoDetalle">
+      {{ pedido.pedd_kilos }} Kg
+    </ion-col>
+  </ion-row>
+
+  <!-- <ion-row style="height: 40px;">
+    <ion-col  class="pedidoMensaje">UNIDADES PEDIDAS: {{ pedido.pedd_canuni  }}</ion-col>
+  </ion-row> -->
+</ion-card>
+</div>
+
+<div *ngIf="expandedPedidos">
+
+<ion-card *ngFor="let pedido of detalleColectado" color="success">
+  <ion-row style="height: 40px;">
+    <ion-col size="3" class="pedidoDetalle">
+      {{ pedido.pro_numero }}
+    </ion-col>
+    <ion-col size="9" class="pedidoDetalle">
+      {{ pedido.art_denom }}
+    </ion-col>
+
+  </ion-row>
+  <ion-row style="height: 40px; margin-bottom: 8px;">
+    <ion-col size="3"  class="pedidoDetalle">
+      <ion-icon name="bus-outline"></ion-icon>
+      {{ pedido.cole_camion }}
+    </ion-col>
+    <ion-col size="9" class="pedidoDetalle">
+      <ion-icon name="scale-outline"></ion-icon>
+      {{ pedido.pro_kilos }}
+    </ion-col>
+  </ion-row>
+  <!-- <ion-row style="height: 40px;">
+    <ion-col  class="pedidoMensaje">UNIDADES PEDIDAS: {{ pedido.pedd_canuni  }}</ion-col>
+  </ion-row> -->
+</ion-card>
+</div>
+
+</ion-content>
+
+
+<ion-footer>
+  <ion-button (click)="goToConsultaColectados()" expand="block" class="ion-margin" color="primary">
+  Volver
+</ion-button>
+</ion-footer>
