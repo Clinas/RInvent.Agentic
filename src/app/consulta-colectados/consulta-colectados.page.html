@@ -123,101 +123,126 @@
     </ion-toolbar>
 
   <!-- LISTA AGRUPADA POR CUENTA-->
-    <ng-container *ngIf="selectedTab === 'detalles'">
-      <div *ngFor="let fecha of objectKeys(groupedFechaCuenta)">
-        <ion-item button (click)="toggleGroup(fecha)" color="light">
-          <ion-label>
-            {{ fecha | date: 'dd / MM / yyyy' }}
-          </ion-label>
-          <ion-badge slot="end" color="success">
-            {{ getTotalPedidosPorFecha(fecha) }}
-          </ion-badge>
-          <ion-icon [name]="expandedGroups[fecha] ? 'chevron-up' : 'chevron-down'" slot="end"></ion-icon>
-        </ion-item>
+   <ng-container *ngIf="selectedTab === 'detalles'">
+  <!-- iterar fechas -->
+  <div *ngFor="let fecha of objectKeys(groupedFechaCuenta)">
+    <!-- cabecera de fecha (colapsable) -->
+    <ion-item button (click)="toggleGroup(fecha)" color="medium">
+      <ion-label>{{ fecha | date:'dd / MM / yyyy' }}</ion-label>
 
-        <div *ngIf="expandedGroups[fecha]">
-          <div *ngFor="let cuenta of objectKeys(groupedFechaCuenta[fecha])">
-            <ion-card (click)="setPedido(groupedFechaCuenta[fecha][cuenta])">
-              <ion-card-content>
-                <ion-row>
-                  <ion-col size="8">
-                    {{ groupedFechaCuenta[fecha][cuenta].cue_denom }}
-                  </ion-col>
-                  <ion-col size="2">
-                    <ion-icon name="receipt-outline"></ion-icon>
-                    {{ groupedFechaCuenta[fecha][cuenta].pedidos.length }}
-                  </ion-col>
-                  <ion-col size="2">
-                    <ion-icon name="scale-outline"></ion-icon>
-                    {{ groupedFechaCuenta[fecha][cuenta].totalKilos }}
-                  </ion-col>
-                </ion-row>
-              </ion-card-content>
-            </ion-card>
-          </div>
-        </div>
+      <!-- total kilos de la fecha -->
+      <!-- <ion-badge slot="end" color="tertiary"> -->
+        <b>{{ groupedFechaCuenta[fecha].totalKilosFecha }} KGs</b>
+      <!-- </ion-badge> -->
+
+      <!-- total de pedidos de la fecha -->
+      <!-- <ion-badge slot="end" color="success">
+        {{ getTotalPedidosPorFecha(fecha) }}
+      </ion-badge> -->
+
+      <ion-icon
+        [name]="expandedGroups[fecha] ? 'chevron-up' : 'chevron-down'"
+        slot="end">
+      </ion-icon>
+    </ion-item>
+
+    <!-- contenido de la fecha -->
+    <div *ngIf="expandedGroups[fecha]">
+      <!-- iterar cuentas dentro de la fecha -->
+      <div *ngFor="let cuenta of objectKeys(groupedFechaCuenta[fecha].cuentas)">
+
+        <ion-card (click)="setPedido(groupedFechaCuenta[fecha].cuentas[cuenta])">
+          <ion-card-content>
+            <ion-row>
+              <ion-col size="8">
+                {{ groupedFechaCuenta[fecha].cuentas[cuenta].cue_denom }}
+              </ion-col>
+
+              <!-- cantidad de pedidos -->
+              <ion-col size="2">
+                <ion-icon name="receipt-outline"></ion-icon>
+                {{ groupedFechaCuenta[fecha].cuentas[cuenta].pedidos.length }}
+              </ion-col>
+
+              <!-- kilos de la cuenta -->
+              <ion-col size="2">
+                <ion-icon name="scale-outline"></ion-icon>
+                {{ groupedFechaCuenta[fecha].cuentas[cuenta].totalKilos }}
+              </ion-col>
+            </ion-row>
+          </ion-card-content>
+        </ion-card>
+
       </div>
-    </ng-container>
+    </div>
+  </div>
+</ng-container>
 
 
   <!-- LISTA AGRUPADA POR TOTALES-->
   <ng-container *ngIf="selectedTab === 'totales'">
-    <div *ngFor="let fecha of objectKeys(groupedCamion)">
-      <!-- Ítem de Fecha colapsable -->
-      <ion-item button (click)="toggleGroupFecha(fecha)" color="medium">
-        <ion-label>
-          <strong>Fecha:</strong> {{ fecha | date: 'dd / MM / yyyy' }}
-        </ion-label>
-        <ion-icon
-          [name]="expandedFechas[fecha] ? 'chevron-up' : 'chevron-down'"
-          slot="end">
-        </ion-icon>
-      </ion-item>
+  <div *ngFor="let fecha of objectKeys(groupedCamion)">
+    <!-- Ítem de Fecha colapsable -->
+    <ion-item button (click)="toggleGroupFecha(fecha)" color="medium">
+      <ion-label>
+        {{ fecha | date: 'dd / MM / yyyy' }}
+      </ion-label>
+      <!-- <ion-badge slot="end" color="tertiary"> -->
+        <b>{{ groupedCamion[fecha].totalKilos }} KGs</b>
+      <!-- </ion-badge> -->
+      <ion-icon
+        [name]="expandedFechas[fecha] ? 'chevron-up' : 'chevron-down'"
+        slot="end">
+      </ion-icon>
+    </ion-item>
 
-      <!-- Contenido si la fecha está expandida -->
-      <div *ngIf="expandedFechas[fecha]">
-        <!-- Lista de camiones por fecha -->
-        <div *ngFor="let camion of objectKeys(groupedCamion[fecha])">
-          <!-- Ítem de Camión colapsable -->
-          <ion-item button (click)="toggleGroup(fecha + '_' + camion)" color="light">
-            <ion-label>
-              Camión: {{ camion }} - {{ groupedCamion[fecha][camion].totalKilos }} KGs
-            </ion-label>
-            <ion-badge slot="end" color="success">
-              {{ groupedCamion[fecha][camion].pedidos.length }}
-            </ion-badge>
-            <ion-icon
-              [name]="expandedGroups[fecha + '_' + camion] ? 'chevron-up' : 'chevron-down'"
-              slot="end">
-            </ion-icon>
-          </ion-item>
+    <!-- Contenido si la fecha está expandida -->
+    <div *ngIf="expandedFechas[fecha]">
+      <!-- Lista de camiones por fecha -->
+      <div *ngFor="let camion of objectKeys(groupedCamion[fecha].camiones)" >
+        <!-- Ítem de Camión colapsable -->
+        <ion-item  color="light">
+          <ion-label   (click)="setPedidoCamion(groupedCamion[fecha].camiones[camion])">
+            Camión: {{ camion }} - {{ groupedCamion[fecha].camiones[camion].totalKilos }} KGs
+          </ion-label>
+          <ion-badge slot="end" color="success">
+            {{ groupedCamion[fecha].camiones[camion].pedidos.length }}
+          </ion-badge>
+          <ion-icon
+            button
+            (click)="toggleGroup(fecha + '_' + camion)"
+            [name]="expandedGroups[fecha + '_' + camion] ? 'chevron-up' : 'chevron-down'"
+            slot="end">
+          </ion-icon>
+        </ion-item>
 
-          <!-- Lista de pedidos si el camión está expandido -->
-          <div *ngIf="expandedGroups[fecha + '_' + camion]">
-            <ion-card *ngFor="let pedido of groupedCamion[fecha][camion].pedidos" (click)="setPedidoCamion(pedido)">
-              <ion-card-content>
-                <ion-row>
-                  <ion-col size="6">{{ pedido.cue_denom }}</ion-col>
-                  <ion-col size="6">
-                    {{ pedido.cole_fecha | date: 'dd / MM / yyyy' }}
-                  </ion-col>
-                </ion-row>
-                <ion-row>
-                  <ion-col size="6">
-                    Pedido: {{ pedido.ped_numero > 0 ? pedido.ped_numero : 'S/D' }}
-                  </ion-col>
-                  <ion-col size="6" class="detalleIconosAlignMiddle">
-                    <ion-icon name="scale-outline"></ion-icon>
-                    {{ pedido.pro_kilos }}
-                  </ion-col>
-                </ion-row>
-              </ion-card-content>
-            </ion-card>
-          </div>
+        <!-- Lista de pedidos si el camión está expandido -->
+        <div *ngIf="expandedGroups[fecha + '_' + camion]">
+          <ion-card *ngFor="let pedido of groupedCamion[fecha].camiones[camion].pedidos">
+            <ion-card-content>
+              <ion-row>
+                <ion-col size="6">{{ pedido.cue_denom }}</ion-col>
+                <ion-col size="6">
+                  {{ pedido.cole_fecha | date: 'dd / MM / yyyy' }}
+                </ion-col>
+              </ion-row>
+              <ion-row>
+                <ion-col size="6">
+                  Pedido: {{ pedido.ped_numero > 0 ? pedido.ped_numero : 'S/D' }}
+                </ion-col>
+                <ion-col size="6" class="detalleIconosAlignMiddle">
+                  <ion-icon name="scale-outline"></ion-icon>
+                  {{ pedido.pro_kilos }}
+                </ion-col>
+              </ion-row>
+            </ion-card-content>
+          </ion-card>
         </div>
       </div>
     </div>
-  </ng-container>
+  </div>
+</ng-container>
+
 
 
 

@@ -26,74 +26,39 @@
 <ion-card>
   <ion-card-content>
     <ion-row size="12">
-      <ion-col size="7">
-        <ion-item>
-          <ion-icon name="receipt-sharp"></ion-icon>
-          {{ pedidoInProcess.ped_numero > 0?pedidoInProcess.ped_numero : "Sin nro pedido" }}
-        </ion-item>
-      </ion-col>
-      <ion-col size="5">
+      <ion-col size="4">
         <ion-item>
           <ion-icon name="bus-outline"></ion-icon>
-            {{ pedidoInProcess.cole_camion}}
+            {{ detalleColectado[0].cole_camion}}
         </ion-item>
     </ion-col>
-    </ion-row>
-
-    <ion-row>
-      <ion-col>
-        <ion-item>
-          <ion-icon name="storefront-sharp"></ion-icon>
-            {{ clienteDenom }}
-        </ion-item>
-      </ion-col>
+    <ion-col size="4">
+      <ion-item>
+        <ion-icon name="bookmark-outline"></ion-icon>
+        {{ detalleColectado.length }}
+      </ion-item>
+    </ion-col>
+    <ion-col size="4">
+      <ion-item>
+      <ion-icon name="scale-outline"></ion-icon>
+      {{ KilosColectados | number }}
+      </ion-item>
+    </ion-col>
     </ion-row>
   </ion-card-content>
 </ion-card>
 
-<ion-row>
-  <ion-col size="6">
-    <ion-card color="dark" (click)="toggleColectados()">
-      <ion-card-content style="display: flex; align-items: center">
-        <ion-grid style="margin: -10px;">
-          <ion-row>
-            <ion-col size="8">
-            Pedidos: {{ detallePedido.length }}
-          </ion-col>
-          <ion-col size="2">
-            <ion-icon  size="small"
-              [name]="expandedColectados == true ? 'chevron-up' : 'chevron-down'"></ion-icon>
-            </ion-col>
-          </ion-row>
-          <ion-row>
-            <ion-col size="12" class="detalleIconosAlignMiddle">
-            <ion-icon name="scale-outline"></ion-icon>
-            {{ kilosPedidos | number }}
-          </ion-col>
-
-          </ion-row>
-        </ion-grid>
-      </ion-card-content>
-    </ion-card>
-  </ion-col>
-
-  <ion-col size="6">
-    <ion-card color="success" (click)="togglePedidos()">
+<!-- <ion-row>
+  <ion-col size="12">
+    <ion-card color="success" >
       <ion-card-content style="display: flex; align-items: center;">
         <ion-grid style="margin: -10px;">
           <ion-row>
-            <ion-col size="8">
-              Prods: {{ detalleColectado.length }}
+            <ion-col size="4">
+              <ion-icon name="bookmark-outline"></ion-icon>
+              {{ detalleColectado.length }}
             </ion-col>
-            <ion-col size="2">
-              <ion-icon size="small"
-              [name]="expandedPedidos ? 'chevron-up' : 'chevron-down'"
-              style="margin-left: auto; margin-right: 5px;">
-              </ion-icon>
-            </ion-col>
-          </ion-row>
-          <ion-row>
-            <ion-col size="12"  class="detalleIconosAlignMiddle">
+            <ion-col size="6"  class="detalleIconosAlignMiddle">
               <ion-icon name="scale-outline"></ion-icon>
               {{ KilosColectados | number }}
             </ion-col>
@@ -102,70 +67,47 @@
       </ion-card-content>
     </ion-card>
   </ion-col>
-</ion-row>
+</ion-row> -->
 
 <ion-card>
   <ion-card-content>
     <ion-row >
+      <ion-col size="4">
+        PRODUCTO
+      </ion-col>
+      <ion-col size="5">
+        DETALLES
+      </ion-col>
       <ion-col size="3">
-        ART.
-      </ion-col>
-      <ion-col size="7">
-        DETALLE / CAMION
-      </ion-col>
-      <ion-col size="2">
         PESO
       </ion-col>
     </ion-row>
   </ion-card-content>
 </ion-card>
 
-<div *ngIf="expandedColectados">
 
-<ion-card *ngFor="let pedido of detallePedido" color="dark">
-  <ion-row style="height: 40px;">
-    <ion-col size="3" class="pedidoDetalle">
-      {{ pedido.art_codigo }}
-    </ion-col>
-    <ion-col size="7" class="pedidoDetalle">
-      {{ pedido.art_denom }}
-    </ion-col>
-    <ion-col size="2" class="pedidoDetalle">
-      {{ pedido.pedd_kilos }} Kg
-    </ion-col>
-  </ion-row>
-
-  <!-- <ion-row style="height: 40px;">
-    <ion-col  class="pedidoMensaje">UNIDADES PEDIDAS: {{ pedido.pedd_canuni  }}</ion-col>
-  </ion-row> -->
-</ion-card>
-</div>
-
-<div *ngIf="expandedPedidos">
+<div>
 
 <ion-card *ngFor="let pedido of detalleColectado" color="success">
   <ion-row style="height: 40px;">
+    <ion-col size="9" class="pedidoDetalle">
+      <b>{{ pedido.pro_numero }}</b>
+    </ion-col>
     <ion-col size="3" class="pedidoDetalle">
-      {{ pedido.pro_numero }}
-    </ion-col>
-    <ion-col size="9" class="pedidoDetalle">
-      {{ pedido.art_denom }}
-    </ion-col>
-
-  </ion-row>
-  <ion-row style="height: 40px; margin-bottom: 8px;">
-    <ion-col size="3"  class="pedidoDetalle">
-      <ion-icon name="bus-outline"></ion-icon>
-      {{ pedido.cole_camion }}
-    </ion-col>
-    <ion-col size="9" class="pedidoDetalle">
       <ion-icon name="scale-outline"></ion-icon>
       {{ pedido.pro_kilos }}
     </ion-col>
+
   </ion-row>
-  <!-- <ion-row style="height: 40px;">
-    <ion-col  class="pedidoMensaje">UNIDADES PEDIDAS: {{ pedido.pedd_canuni  }}</ion-col>
-  </ion-row> -->
+  <ion-row style="height: 45px; margin-bottom: 8px;">
+        <ion-col size="12" class="pedidoDetalle">
+      {{ pedido.art_denom }}
+    </ion-col>
+    <ion-col size="121"  class="pedidoDetalle">
+      {{ pedido.cue_denom }}
+    </ion-col>
+
+  </ion-row>
 </ion-card>
 </div>
 

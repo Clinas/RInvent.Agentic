@@ -60,12 +60,46 @@ export class ConsultaColectadoCamionDetallePage implements OnInit {
 
     // Para poner el foco en el campo de busqueda al iniciar la app y termina de iniciallizar, no es lo mismo que el ngOnInit()
   async ionViewDidEnter() {
-    this.nroPedido = this.pedidoInProcess.pedidos[0].ped_numero;
-    this.clienteDenom = this.pedidoInProcess.cue_denom;
+//     {
+//   "pedidos": [
+//     {
+//       "cue_codigo": 1332,
+//       "csuc_numero": 0,
+//       "cole_fecha": "2025-05-16",
+//       "ped_numero": 0,
+//       "cue_denom": "MATAS CALAMANTE MIGUEL ENRIQUE",
+//       "csuc_domicilio": "AV LIBERT. 648",
+//       "cole_marca": "",
+//       "pro_numero": 1138671,
+//       "pro_item": 0,
+//       "art_denom": "RES CAPON",
+//       "pro_kilos": 97,
+//       "cole_camion": 3
+//     },
+//     {
+//       "cue_codigo": 1332,
+//       "csuc_numero": 0,
+//       "cole_fecha": "2025-05-16",
+//       "ped_numero": 0,
+//       "cue_denom": "MATAS CALAMANTE MIGUEL ENRIQUE",
+//       "csuc_domicilio": "AV LIBERT. 648",
+//       "cole_marca": "",
+//       "pro_numero": 1139077,
+//       "pro_item": 0,
+//       "art_denom": "RES CAPON",
+//       "pro_kilos": 99,
+//       "cole_camion": 3
+//     }
+//   ],
+//   "totalKilos": 196
+// }
+    console.log(JSON.stringify( this.detalleColectado));
+    // this.nroPedido = this.pedidoInProcess.pedidos[0].ped_numero;
+    // this.clienteDenom = this.pedidoInProcess.cue_denom;
 
-    if(this.nroPedido != "0"){
-      this.getPedido();
-    }
+    // if(this.nroPedido != "0"){
+    //   this.getPedido();
+    // }
 
   }
 
