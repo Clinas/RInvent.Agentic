@@ -174,8 +174,10 @@
       <!-- Lista de camiones por fecha -->
       <div *ngFor="let camion of objectKeys(groupedCamion[fecha].camiones)" >
         <!-- Ítem de Camión colapsable -->
+         <ion-card>
         <ion-item  color="light">
-          <ion-label   (click)="setPedidoCamion(groupedCamion[fecha].camiones[camion])">
+          <ion-label   (click)="setPedidoCamion(groupedCamion[fecha].camiones[camion])"
+          style="color:darkgray">
             Camión: {{ camion }} - {{ groupedCamion[fecha].camiones[camion].totalKilos }} KGs
           </ion-label>
           <ion-badge slot="end" color="success">
@@ -184,10 +186,11 @@
           <ion-icon
             button
             (click)="toggleGroup(fecha + '_' + camion)"
-            [name]="expandedGroups[fecha + '_' + camion] ? 'chevron-up' : 'chevron-down'"
+            [name]="expandedGroups[fecha + '_' + camion] ? 'remove-outline' : 'add-outline'"
             slot="end">
           </ion-icon>
         </ion-item>
+        </ion-card>
 
         <!-- Lista de pedidos si el camión está expandido -->
         <div *ngIf="expandedGroups[fecha + '_' + camion]">
