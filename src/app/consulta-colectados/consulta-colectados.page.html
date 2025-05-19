@@ -176,13 +176,15 @@
         <!-- Ítem de Camión colapsable -->
          <ion-card>
         <ion-item  color="light">
-          <ion-label   (click)="setPedidoCamion(groupedCamion[fecha].camiones[camion])"
-          style="color:darkgray">
-            Camión: {{ camion }} - {{ groupedCamion[fecha].camiones[camion].totalKilos }} KGs
+          <ion-label   (click)="setPedidoCamion(groupedCamion[fecha].camiones[camion])"  style="color:darkgray">
+            Camión: {{ camion }}
           </ion-label>
           <ion-badge slot="end" color="success">
             {{ groupedCamion[fecha].camiones[camion].pedidos.length }}
           </ion-badge>
+          <ion-label   (click)="setPedidoCamion(groupedCamion[fecha].camiones[camion])"  style="color:darkgray">
+          {{ groupedCamion[fecha].camiones[camion].totalKilos }} KGs
+          </ion-label>
           <ion-icon
             button
             (click)="toggleGroup(fecha + '_' + camion)"
