@@ -62,8 +62,6 @@
             </ion-col>
 
             <ion-col size="6">
-              <!-- <ion-item><ion-icon slot="start" name="calendar"> </ion-icon></ion-item> -->
-              <!-- <ion-label>Hasta:</ion-label> -->
               <ion-label class="ion-label-bold">Fin:</ion-label>
               <ion-input
               [(ngModel)]="formattedDateTo" id="dateTo" [readonly]="true" class="labelsOptionsScan"></ion-input>
@@ -79,27 +77,10 @@
                   (ionChange) = "setScanDateTo(); closeDateTimePicker();"
                   placeholder="Fecha Hasta"
                   ></ion-datetime>
-                  <!-- [disabled] = "dateToDisabled" -->
-
                 </ng-template>
               </ion-popover>
             </ion-col>
           </ion-row>
-
-          <!-- BUSQEUDA POR CLIENTE - SIN DEFINIR -->
-          <!-- <ion-row>
-            <ion-col size="8">
-              <ion-input style="background-color: white; color: red; height: 20px !important; padding-left: 10px;" [inputmode]="'text'"
-              placeholder="Filtrar por cliente"  [disabled]="listPedidos.length == 0"  [(ngModel)] = "clientFilter"></ion-input>
-            </ion-col>
-            <ion-col size="2">
-              <ion-icon name="search" style="font-size: 48px;" (click) = "clientFilterLocal()" color="primary"></ion-icon>
-            </ion-col>
-            <ion-col size="2">
-              <ion-icon name="close" style="font-size: 48px;" (click) = "clearFilterLocal()" color="danger"></ion-icon>
-            </ion-col>
-          </ion-row> -->
-
         </ion-grid>
       </ion-item>
       <ion-button (click)="getPedidos()"
@@ -128,18 +109,10 @@
   <div *ngFor="let fecha of objectKeys(groupedFechaCuenta)">
     <!-- cabecera de fecha (colapsable) -->
     <ion-item button (click)="toggleGroup(fecha)" color="medium">
-      <ion-label>{{ fecha | date:'dd / MM / yyyy' }}</ion-label>
-
-      <!-- total kilos de la fecha -->
-      <!-- <ion-badge slot="end" color="tertiary"> -->
+      <ion-label>
+        <b>{{ fecha | date:'dd / MM / yyyy' }}</b>
+      </ion-label>
         <b>{{ groupedFechaCuenta[fecha].totalKilosFecha }} KGs</b>
-      <!-- </ion-badge> -->
-
-      <!-- total de pedidos de la fecha -->
-      <!-- <ion-badge slot="end" color="success">
-        {{ getTotalPedidosPorFecha(fecha) }}
-      </ion-badge> -->
-
       <ion-icon
         [name]="expandedGroups[fecha] ? 'chevron-up' : 'chevron-down'"
         slot="end">
@@ -185,7 +158,7 @@
     <!-- Ítem de Fecha colapsable -->
     <ion-item button (click)="toggleGroupFecha(fecha)" color="medium">
       <ion-label>
-        {{ fecha | date: 'dd / MM / yyyy' }}
+        <b>{{ fecha | date: 'dd / MM / yyyy' }}</b>
       </ion-label>
       <!-- <ion-badge slot="end" color="tertiary"> -->
         <b>{{ groupedCamion[fecha].totalKilos }} KGs</b>
@@ -242,20 +215,10 @@
     </div>
   </div>
 </ng-container>
-
-
-
-
-  </ion-list>
-
+</ion-list>
 </ion-content>
 
 <ion-footer>
-  <!-- <ion-button (click)="goToDetalleColectado()" expand="block" class="ion-margin" color="success "
-  [disabled]="selectedPedido == ''">
-    Detalles de {{selectedPedido.ped_numero > 0?  selectedPedido.ped_numero : selectedPedido.cue_denom }}
-    <ion-icon name="receipt-outline"></ion-icon>
-  </ion-button> -->
   <ion-button (click)="goToLanding()" expand="block" class="ion-margin" color="primary">
     Inicio
   </ion-button>
