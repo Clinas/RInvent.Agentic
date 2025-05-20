@@ -2,12 +2,12 @@
 <ion-header collapse="fade" color="dark">
   <ion-toolbar>
     <ion-row>
-      <ion-col size="8">
+      <ion-col size="9">
         <ion-item>
-          <ion-title>DETALLES COLECTADO</ion-title>
+          <ion-title>DETALLES POR CAMION</ion-title>
         </ion-item>
       </ion-col>
-      <ion-col size="4">
+      <ion-col size="3">
         <ion-item>
           <ion-icon slot="end" name="cloud-offline" *ngIf="offlineMode" color="danger"></ion-icon>
         </ion-item>
@@ -51,44 +51,58 @@
 <ion-card>
   <ion-card-content>
     <ion-row >
-      <ion-col size="4">
-        PRODUCTO
+      <ion-col size="4" class="ion-text-start">
+        ARTICULO
       </ion-col>
-      <ion-col size="5">
+      <ion-col size="8">
         DETALLES
       </ion-col>
-      <ion-col size="3">
-        PESO
-      </ion-col>
+
     </ion-row>
   </ion-card-content>
 </ion-card>
 
 
-<div>
-
-<ion-card *ngFor="let pedido of detalleColectado" color="success">
-  <ion-row style="height: 40px;">
-    <ion-col size="9" class="pedidoDetalle">
-      <b>{{ pedido.pro_numero }}</b>
-    </ion-col>
-    <ion-col size="3" class="pedidoDetalle">
-      <ion-icon name="scale-outline"></ion-icon>
-      {{ pedido.pro_kilos }}
-    </ion-col>
-
-  </ion-row>
-  <ion-row style="height: 45px; margin-bottom: 8px;">
-        <ion-col size="12" class="pedidoDetalle">
-      {{ pedido.art_denom }}
-    </ion-col>
-    <ion-col size="121"  class="pedidoDetalle">
-      {{ pedido.cue_denom }}
-    </ion-col>
-
-  </ion-row>
-</ion-card>
-</div>
+  <!-- <div>
+    <ion-card *ngFor="let pedido of detalleColectado" color="success">
+      <ion-row style="height: 40px;">
+        <ion-col size="3" class="pedidoDetalle">
+          <b>{{ pedido.pro_numero }}</b>
+        </ion-col>
+        <ion-col size="6" class="pedidoDetalle">
+          <b>{{ pedido.art_denom }}</b>
+        </ion-col>
+        <ion-col size="3" class="pedidoDetalle">
+          <ion-icon name="scale-outline"></ion-icon>
+          {{ pedido.pro_kilos }}
+        </ion-col>
+      </ion-row>
+    </ion-card>
+  </div> -->
+    <div>
+      <!-- [{"art_codigo":11,"art_denom":"RES CAPON","cantidad":2,"totalKilos":196,"items" -->
+    <ion-card *ngFor="let articulo of groupedArticulos" color="success">
+      <ion-row style="height: 40px;">
+        <ion-col size="3" class="pedidoDetalle">
+          <b>{{ articulo.art_codigo }}</b>
+        </ion-col>
+        <ion-col size="9" class="pedidoDetalle">
+          <b>{{ articulo.art_denom }}</b>
+        </ion-col>
+        </ion-row>
+        <ion-row>
+          <ion-col size="3"> </ion-col>
+        <ion-col size="3" class="pedidoDetalle">
+          <ion-icon name="bookmark-outline"></ion-icon>
+          {{ articulo.cantidad }}
+        </ion-col>
+                <ion-col size="3" class="pedidoDetalle">
+          <ion-icon name="scale-outline"></ion-icon>
+          {{ articulo.totalKilos }}
+        </ion-col>
+      </ion-row>
+    </ion-card>
+  </div>
 </ion-content>
 
 <ion-footer class="ion-bg-dark">
