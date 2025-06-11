@@ -178,7 +178,7 @@
             SUCURSAL
           </ion-col>
               <ion-col *ngIf="detailError.length>0 && (actualProcess =='colectada-sin-pedido')" size="1">
-             <ion-checkbox  (ionChange)="checkAllEdit()" style="transform: scale(1.5); margin-left: -1px;" [(ngModel)]="checkAll"></ion-checkbox>
+             <ion-checkbox  (ionChange)="checkAllEditColectado()" style="transform: scale(1.5); margin-left: -1px;" [(ngModel)]="checkAll"></ion-checkbox>
           </ion-col>
         </ion-row>
         </ion-grid>

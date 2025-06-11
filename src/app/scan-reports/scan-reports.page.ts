@@ -449,7 +449,6 @@ export class ScanReportsPage implements OnInit {
       );
     }
 
-// alert(index);
     if (index === -1) {
 
       // No existe, lo agrego
@@ -495,5 +494,27 @@ export class ScanReportsPage implements OnInit {
   });
 }
 
+  checkAllEditColectado() {
+    this.detailError.forEach((detalle: {
+      producto: any; checked: boolean; numeroScanner: any;
+    }) => {
+      detalle.checked = this.checkAll;
 
+      if (detalle.checked) {
+        // Agregar si no está ya
+        const yaExiste = this.editList.some((e: {
+          producto: any; numeroScanner: any;
+          }) => e.producto.numeroScanner === detalle.producto.numeroScanner);
+
+        if (!yaExiste) {
+          this.editList.push(detalle);
+        }
+      } else {
+        // Eliminar si existe
+        this.editList = this.editList.filter((e: {
+          producto: any; numeroScanner: any;
+          }) => e.producto.numeroScanner !== detalle.producto.numeroScanner);
+      }
+    });
+  }
 }
