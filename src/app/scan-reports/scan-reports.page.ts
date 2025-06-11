@@ -7,6 +7,7 @@ import { finalize } from 'rxjs';
 import { HttpClientService } from '@app/services/htttp-client.service';
 import { Uris } from '@app/utils/uris-app';
 import { LocalStorageService } from '@app/services/local-storage.service';
+import { CamarasService } from '@app/services/camaras.service';
 
 @Component({
   selector: 'app-scan-reports',
@@ -39,6 +40,13 @@ export class ScanReportsPage implements OnInit {
   actualURI: any;
   onlyPendants: boolean = true;
 
+  editList: any = [];
+  listadoCamaras: any = [];
+  localStorageCamaras: any;
+  camaraGeneral: number = -1;
+  checkAll: boolean = false;
+
+
   constructor(
     private router: Router,
     private activatedRoute: ActivatedRoute,
@@ -47,6 +55,8 @@ export class ScanReportsPage implements OnInit {
     private httpC: HttpClientService,
     private localStorageService: LocalStorageService,
     private storage: Storage,
+    private camarasService: CamarasService,
+
   ) { }
 
   async ngOnInit() {
@@ -60,6 +70,9 @@ export class ScanReportsPage implements OnInit {
     this.detailError = [];
     this.detailSuccess = [];
     this.syncDisabled = true;
+
+  this.editList = [];
+
 
     // Traigo las URI para la api
     this.uriGETEscaneos = localStorage.getItem('uriGETEscaneos') || "";
@@ -79,16 +92,26 @@ export class ScanReportsPage implements OnInit {
   async ionViewDidEnter(){
     this.offlineMode = await this.storage.get("offlineMode");
     this.actualProcess = localStorage.getItem("actualProcess") || "";
+    this.listadoCamaras = await this.camarasService.getCamaras();
+        if( this.listadoCamaras == undefined){
+      console.log("Sin internet, obtengo camaras del loal storage");
+      this.localStorageCamaras = localStorage.getItem('localStorageCamaras');
+      let localStorageCamaras = JSON.parse(this.localStorageCamaras);
+      this.listadoCamaras = this.camarasService.generateCamarasList(localStorageCamaras);
+    }
+
 
     this.selectedDateAndTag = "";
     this.detailError = [];
     this.detailSuccess = [];
+    this.editList = [];
     this.totalScansError = 0;
     this.totalScansSuccess = 0;
     this.filterError = true;
     this.onlyPendants = true;
-   this. checkSyncStatus();
-   this.refreshModel();
+    this.camaraGeneral = -1;
+    this. checkSyncStatus();
+    this.refreshModel();
   }
 
   setDatesList(){
@@ -108,6 +131,10 @@ export class ScanReportsPage implements OnInit {
     this.presentAlertConfirmDelete();
   }
 
+    confirmDeleteNotSynced(){
+    this.presentAlertConfirmDeleteNotSynced();
+  }
+
   generateSuccessErrorBadges(){
     // console.log(this.localStorageService.getObjectData(this.storageObj));
     // console.log(this.filteredObjError);
@@ -116,13 +143,14 @@ export class ScanReportsPage implements OnInit {
       this.filteredObjError.forEach((obj: { total: number; detalles: any }) => {
 
         obj.detalles.forEach((element: any) => {
-
           // La fecha existe solo para inventario y cambio de camara
           if(element.detalle.inv_fecha){
             let fecha = element.detalle.inv_fecha.split("T")
             element.detalle.inv_fecha = fecha[0];
           }
           element.detalle.resultado = element.resultado;
+          element.detalle.procesado = element.procesado;
+          element.detalle.checked = false;
           this.detailError.push(element.detalle);
         });
       this.totalScansError +=  obj.total;
@@ -233,6 +261,61 @@ export class ScanReportsPage implements OnInit {
     await alert.present();
   }
 
+  async presentAlertConfirmDeleteNotSynced() {
+    const alert = await this.alertController.create({
+      message: 'Se eliminara los escaneos pendientes, continuar?',
+      cssClass​:'alertDanger',
+      backdropDismiss: true,
+      buttons: [
+        {
+          text: 'Cancelar',
+          role: 'cancel',
+          cssClass: 'secondary',
+          handler: () => {
+          }
+        },
+        {
+          text: 'Aceptar',
+          handler: () => {
+            // console.log(this.storageObj);return;
+            if(this.storageObj != 'colectadaSinPedidoObj'){
+              this.localStorageService.deleteNotSync(this.storageObj, this.editList);
+            }else{
+              this.localStorageService.deleteNotSyncColectado(this.storageObj, this.editList);
+            }
+            this.resetEdit();
+          }
+        }
+      ]
+    });
+    await alert.present();
+  }
+
+  async presentAlertConfirmCambioCamara() {
+    const alert = await this.alertController.create({
+      message: 'se modificarán las cámaras de los elementos seleccionados, continuar?',
+      cssClass​:'alertDanger',
+      backdropDismiss: true,
+      buttons: [
+        {
+          text: 'Cancelar',
+          role: 'cancel',
+          cssClass: 'secondary',
+          handler: () => {
+          }
+        },
+        {
+          text: 'Aceptar',
+          handler: () => {
+            this.localStorageService.updateMasivoCamaras(this.storageObj, this.editList,this.camaraGeneral)
+            this.resetEdit();
+          }
+        }
+      ]
+    });
+    await alert.present();
+  }
+
   // FIN POPUPS
 
   goToOrigin() {
@@ -325,6 +408,8 @@ export class ScanReportsPage implements OnInit {
     this.filteredObjSuccess = this.localStorageService.filterObjectByProcessedByDateTime(this.storageObj, true,this.selectedDateAndTag);
     // console.log(JSON.stringify(this.filteredObjError));
     // console.log(JSON.stringify(this.filteredObjSuccess));
+    this.editList = [];
+    this.checkAll = false;
 
     this.generateSuccessErrorBadges();
     this.checkSyncStatus();
@@ -350,6 +435,65 @@ export class ScanReportsPage implements OnInit {
   refreshModel(){
     this.cdRef.detectChanges();
   }
+
+  addToEditList(detalle: any){
+    let index: number;
+
+    if(this.actualProcess != 'colectada-sin-pedido'){
+      index = this.editList.findIndex((item: { numeroScanner: any; inv_camara: any }) =>
+      item.numeroScanner === detalle.numeroScanner && item.inv_camara === detalle.inv_camara
+    );
+    }else{
+      index = this.editList.findIndex((item: { producto: any; csuc_numero: any }) =>
+      item.producto.numeroScanner === detalle.producto.numeroScanner && item.csuc_numero === detalle.csuc_numero
+      );
+    }
+
+// alert(index);
+    if (index === -1) {
+
+      // No existe, lo agrego
+      detalle.checked = true;
+      this.editList.push(detalle);
+    } else {
+
+      // Ya existe, lo elimino
+      detalle.checked = false;
+      this.editList.splice(index, 1);
+    }
+
+    // Si esta todo selecconado selecciono el check all, sino no
+    if(this.editList.length == this.detailError.length){
+      this.checkAll = true;
+    }else{
+      this.checkAll = false;
+    }
+
+  }
+
+  resetEdit(){
+    this.editList = [];
+    this.setDatesList();
+    this.getScansByDate();
+  }
+
+
+  checkAllEdit() {
+    this.detailError.forEach((detalle: { checked: boolean; numeroScanner: any; }) => {
+    detalle.checked = this.checkAll;
+
+    if (detalle.checked) {
+      // Agregar si no está ya
+      const yaExiste = this.editList.some((e: { numeroScanner: any; }) => e.numeroScanner === detalle.numeroScanner);
+      if (!yaExiste) {
+        this.editList.push(detalle);
+      }
+    } else {
+      // Eliminar si existe
+      this.editList = this.editList.filter((e: { numeroScanner: any; }) => e.numeroScanner !== detalle.numeroScanner);
+    }
+  });
+}
 
 
 }

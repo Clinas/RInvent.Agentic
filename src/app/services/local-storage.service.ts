@@ -439,6 +439,96 @@ export class LocalStorageService {
     this.savePedidos("colectadaObj",obj);
   }
 
+deleteNotSync(object: string, elements: any[]) {
+  let datos = localStorage.getItem(object) || "[]";
+  let obj = JSON.parse(datos);
+
+    const isSameDetalle = (a: any, b: any) =>
+    a.inv_fecha.split('T')[0] === b.inv_fecha &&
+    a.numeroScanner === b.numeroScanner &&
+    a.inv_camara === b.inv_camara &&
+    a.pro_numero === b.pro_numero &&
+    a.pro_item === b.pro_item;
+
+  // Eliminamos los detalles que estén en elements
+  let cleanObject = obj.map((objeto: any) => {
+    const detallesFiltrados = objeto.detalles.filter((detalle: any) =>
+      !elements.some((e: any) => isSameDetalle(detalle.detalle, e))
+    );
+    return { ...objeto, detalles: detallesFiltrados };
+  })
+  // Quitamos objetos vacíos (sin detalles)
+  .filter((objeto: any) => objeto.detalles.length > 0);
+
+  // Guardamos
+  localStorage.setItem(object, JSON.stringify(cleanObject));
+}
+
+deleteNotSyncColectado(object: string, elements: any[]) {
+  let datos = localStorage.getItem(object) || "[]";
+  let obj = JSON.parse(datos);
+
+  console.log(JSON.stringify(elements));
+
+     const  isSameDetalle = (a: any, b: any) =>
+      a.ped_fecha === b.ped_fecha &&
+      a.producto.numeroScanner === b.producto.numeroScanner &&
+      a.cole_camion === b.cole_camion &&
+      a.csuc_numero === b.csuc_numero &&
+      a.cue_codigo === b.cue_codigo;
+
+
+  // Eliminamos los detalles que estén en elements
+  let cleanObject = obj.map((objeto: any) => {
+    const detallesFiltrados = objeto.detalles.filter((detalle: any) =>
+      !elements.some((e: any) => isSameDetalle(detalle.detalle, e))
+    );
+    return { ...objeto, detalles: detallesFiltrados };
+  })
+  // Quitamos objetos vacíos (sin detalles)
+  .filter((objeto: any) => objeto.detalles.length > 0);
+
+  // Guardamos
+  localStorage.setItem(object, JSON.stringify(cleanObject));
+}
+
+
+
+updateMasivoCamaras(object: string, elements: any[], newCamara: number) {
+  let datos = localStorage.getItem(object) || "[]";
+  let obj = JSON.parse(datos);
+
+  console.log("Elementos para actualizar:", JSON.stringify(elements));
+  console.log("Nueva cámara:", newCamara);
+
+  const isSameDetalle = (a: any, b: any) =>
+    a.inv_fecha.split('T')[0] === b.inv_fecha &&
+    a.numeroScanner === b.numeroScanner &&
+    a.pro_numero === b.pro_numero &&
+    a.pro_item === b.pro_item;
+
+  const updatedObject = obj.map((objeto: any) => {
+    const detallesActualizados = objeto.detalles.map((detalle: any) => {
+      const match = elements.find((e: any) => isSameDetalle(detalle.detalle, e));
+      if (match) {
+        return {
+          ...detalle,
+          detalle: {
+            ...detalle.detalle,
+            inv_camara: newCamara // asignar la nueva cámara
+          }
+        };
+      }
+      return detalle;
+    });
+
+    return { ...objeto, detalles: detallesActualizados };
+  });
+
+  localStorage.setItem(object, JSON.stringify(updatedObject));
+}
+
+
 }
 
 
