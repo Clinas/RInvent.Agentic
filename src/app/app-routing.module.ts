@@ -111,7 +111,16 @@ const routes: Routes = [
   {
     path: 'consulta-colectado-detalle/:pedido',
     loadChildren: () => import('./consulta-colectado-detalle/consulta-colectado-detalle.module').then( m => m.ConsultaColectadoDetallePageModule)
-  }
+  },
+  {
+    path: 'consulta-colectado-camion-detalle',
+    loadChildren: () => import('./consulta-colectado-camion-detalle/consulta-colectado-camion-detalle.module').then( m => m.ConsultaColectadoCamionDetallePageModule)
+  },
+  {
+    path: 'consulta-colectado-camion-detalle/:pedido',
+    loadChildren: () => import('./consulta-colectado-camion-detalle/consulta-colectado-camion-detalle.module').then( m => m.ConsultaColectadoCamionDetallePageModule)
+  },
+
 
 ];
 
