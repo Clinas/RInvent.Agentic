@@ -54,14 +54,13 @@ export class ConsultaColectadoDetallePage implements OnInit {
 
     // TODO: si viene un pedido que no sea cero traer el detalle con el endpoiunt de pedidos
     this.detallePedido = [];
-    this.detalleColectado = this.pedidoInProcess.detalle;
+    this.detalleColectado = this.pedidoInProcess.pedidos;
 
     }
 
     // Para poner el foco en el campo de busqueda al iniciar la app y termina de iniciallizar, no es lo mismo que el ngOnInit()
   async ionViewDidEnter() {
-
-    this.nroPedido = this.pedidoInProcess.ped_numero;
+    this.nroPedido = this.pedidoInProcess.pedidos[0].ped_numero;
     this.clienteDenom = this.pedidoInProcess.cue_denom;
 
     if(this.nroPedido != "0"){
@@ -71,6 +70,7 @@ export class ConsultaColectadoDetallePage implements OnInit {
   }
 
   async getPedido(){
+    alert(this.nroPedido);
     this.httpC.get(Uris.URI_PEDIDO, this.nroPedido)
 
     .subscribe( res => {

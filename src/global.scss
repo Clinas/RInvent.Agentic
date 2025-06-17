@@ -474,9 +474,9 @@ ion-item[itemLogin]{
     height: 1px;
   }
 
-
-
-
-
+.dark-gray-card {
+  --background: darkgray; /* Esto afecta el fondo */
+  color: white; /* Opcional: para que el texto se vea bien */
+}
 
 

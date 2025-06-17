@@ -1,0 +1,136 @@
+
+<ion-header collapse="fade" color="dark">
+  <ion-toolbar>
+    <ion-row>
+      <ion-col size="9">
+        <ion-item>
+          <ion-title>DETALLES POR CAMION</ion-title>
+        </ion-item>
+      </ion-col>
+      <ion-col size="3">
+        <ion-item>
+          <ion-icon slot="end" name="cloud-offline" *ngIf="offlineMode" color="danger"></ion-icon>
+        </ion-item>
+      </ion-col>
+    </ion-row>
+  </ion-toolbar>
+</ion-header>
+
+
+<!-- TODO: Menu para configurar conexion (uso de wifi y datos) y configuraciones generales (URL de la API, etc)-->
+<!-- VER LOCAL STORAGE para guardar configs-->
+<ion-content [fullscreen]="true" color="light">
+
+    <!-- TARJETA DEL SCANNER-->
+<!--TODO: la fecha no puede ser mayor que hoy - deberia tener el limite menor?-->
+<ion-card>
+  <ion-card-content>
+    <ion-row size="12">
+      <ion-col size="4">
+        <ion-item>
+          <ion-icon name="bus-outline"></ion-icon>
+            {{ detalleColectado[0].cole_camion}}
+        </ion-item>
+    </ion-col>
+    <ion-col size="4">
+      <ion-item>
+        <ion-icon name="cube-outline"></ion-icon>
+        {{ detalleColectado.length }}
+      </ion-item>
+    </ion-col>
+    <ion-col size="4">
+      <ion-item>
+      <ion-icon name="scale-outline"></ion-icon>
+      {{ KilosColectados | number }}
+      </ion-item>
+    </ion-col>
+    </ion-row>
+  </ion-card-content>
+</ion-card>
+
+<ion-card>
+  <ion-card-content>
+    <ion-row >
+      <ion-col size="4" class="ion-text-start">
+        ARTICULO
+      </ion-col>
+      <ion-col size="8">
+        DETALLES
+      </ion-col>
+
+    </ion-row>
+  </ion-card-content>
+</ion-card>
+
+
+  <!-- <div>
+    <ion-card *ngFor="let pedido of detalleColectado" color="success">
+      <ion-row style="height: 40px;">
+        <ion-col size="3" class="pedidoDetalle">
+          <b>{{ pedido.pro_numero }}</b>
+        </ion-col>
+        <ion-col size="6" class="pedidoDetalle">
+          <b>{{ pedido.art_denom }}</b>
+        </ion-col>
+        <ion-col size="3" class="pedidoDetalle">
+          <ion-icon name="scale-outline"></ion-icon>
+          {{ pedido.pro_kilos }}
+        </ion-col>
+      </ion-row>
+    </ion-card>
+  </div> -->
+    <div>
+      <!-- [{"art_codigo":11,"art_denom":"RES CAPON","cantidad":2,"totalKilos":196,"items" -->
+    <ion-card *ngFor="let articulo of groupedArticulos" class="dark-gray-card" (click)="toggleGroup(articulo)">
+      <ion-icon [name]="expandedArticulos[articulo.art_codigo] ? 'chevron-up' : 'chevron-down'"
+        style="position: absolute; right: 0; padding: 10px; transition: transform 0.2s;" color="black">
+      </ion-icon>
+      <ion-row style="height: 40px;">
+        <ion-col size="3" class="pedidoDetalle">
+          <b>{{ articulo.art_codigo }}</b>
+        </ion-col>
+        <ion-col size="9" class="pedidoDetalle">
+          <b>{{ articulo.art_denom }}</b>
+        </ion-col>
+        </ion-row>
+        <ion-row>
+          <ion-col size="3"> </ion-col>
+        <ion-col size="3" class="pedidoDetalle">
+          <ion-icon name="cube-outline"></ion-icon>
+          {{ articulo.cantidad }}
+        </ion-col>
+                <ion-col size="3" class="pedidoDetalle">
+          <ion-icon name="scale-outline"></ion-icon>
+          {{ articulo.totalKilos }}
+        </ion-col>
+      </ion-row>
+
+        <!-- Mostrar los pedidos si está expandido -->
+    <div *ngIf="expandedArticulos[articulo.art_codigo]">
+      <ion-card *ngFor="let pedido of articulo.items">
+        <ion-card-content>
+          <ion-row>
+            <ion-col size="6">{{ pedido.cue_denom }}</ion-col>
+            <ion-col size="6">{{ pedido.cole_fecha | date: 'dd / MM / yyyy' }}</ion-col>
+          </ion-row>
+          <ion-row>
+            <ion-col size="6">Pedido: {{ pedido.ped_numero > 0 ? pedido.ped_numero : 'S/D' }}</ion-col>
+            <ion-col size="6" class="detalleIconosAlignMiddle">
+              <ion-icon name="scale-outline"></ion-icon> {{ pedido.pro_kilos }}
+            </ion-col>
+          </ion-row>
+        </ion-card-content>
+      </ion-card>
+    </div>
+    </ion-card>
+  </div>
+
+</ion-content>
+
+<ion-footer class="ion-bg-dark">
+  <ion-toolbar>
+    <ion-button (click)="goToConsultaColectados()" expand="block" class="ion-margin" color="primary">
+      Volver
+    </ion-button>
+  </ion-toolbar>
+</ion-footer>
