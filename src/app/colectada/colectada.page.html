@@ -196,10 +196,11 @@
 
   <ion-card *ngFor="let pedido of pedidoInProcess.detalleColectado.slice(-5).reverse()">
     <ion-row class="rowProdPedido">
-      <ion-col class="pedidoDetalle" size="10">
-        <!-- {{pedido.detalle.art_denom}} -->
-        {{ pedido.detalle.art_denom ? pedido.detalle.art_denom : pedido.detalle.numeroScanner }} ({{ pedido.detalle.pro_kilos ? pedido.detalle.pro_kilos : 0 }} Kg)
-      </ion-col>
+      <ion-col class="pedidoDetalle" size="10" class="center-vertical ellipsis-text">
+        {{ pedido.detalle.art_denom
+          ? pedido.detalle.pro_identif + ' - ' + (pedido.detalle.pro_kilos || 0) + ' Kg - ' + pedido.detalle.art_denom
+          : pedido.detalle.numeroScanner }}
+        </ion-col>
       <ion-col class="pedidoDetalle" size="2">
 
 
