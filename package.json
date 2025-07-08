@@ -1,8 +1,8 @@
 {
-  "name": "barcodeScannerAngular15",
-  "version": "0.0.1",
-  "author": "Ionic Framework",
-  "homepage": "https://ionicframework.com/",
+  "name": "ng.rinvent.app",
+  "version": "1.5.1",
+  "author": "RI",
+  "homepage": "",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
