@@ -479,4 +479,15 @@ ion-item[itemLogin]{
   color: white; /* Opcional: para que el texto se vea bien */
 }
 
+.center-vertical {
+  display: flex;
+  align-items: center;  // centra verticalmente
+  height: 100%;         // necesario si el padre tiene altura definida
+}
 
+.ellipsis-text {
+  color: black;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
