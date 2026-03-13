@@ -6,6 +6,7 @@ import { Mensajes } from '@app/utils/mensajes';
 import { Uris } from '@app/utils/uris-app';
 import { DebugService } from '@app/services/debug.service';
 import { HttpClientService } from '@app/services/http-client.service';
+import { take } from 'rxjs';
 
 @Component({
   selector: 'app-consulta-colectado-detalle',
@@ -17,10 +18,9 @@ export class ConsultaColectadoCamionDetallePage implements OnInit {
 
   // Colectada
   pedido: string = '';
-  pedidoInProcess: any;
+  colectadas: any;
   nroPedido: string = '';
   clienteDenom: string = '';
-  detallePedido: any;
   detalleColectado: any;
   colectado: any;
 
@@ -38,23 +38,19 @@ export class ConsultaColectadoCamionDetallePage implements OnInit {
   ) {}
 
   async ngOnInit() {
-    this.activatedRoute.queryParams.subscribe((queryParams) => {
-      const pedidoRaw = queryParams['pedido'];
+    this.activatedRoute.queryParams.pipe(take(1)).subscribe((queryParams) => {
+      const data = queryParams['pedido'];
 
-      if (pedidoRaw) {
+      if (data) {
         try {
-          this.pedidoInProcess = JSON.parse(pedidoRaw);
+          this.colectadas = JSON.parse(data);
 
-          this.detallePedido = [];
-          this.detalleColectado = this.pedidoInProcess?.pedidos || [];
-
-          console.log('Detalle Colectado:', this.detalleColectado);
+          this.detalleColectado = this.colectadas?.pedidos || [];
 
           // 3. Agrupamos solo si tenemos datos
           if (this.detalleColectado.length > 0) {
             this.colectado = this.detalleColectado[0];
             this.groupByArticulo(this.detalleColectado);
-            console.log('Agrupados:', this.groupedArticulos);
           }
         } catch (error) {
           console.error('Error al procesar el pedido de la URL', error);
@@ -62,9 +58,6 @@ export class ConsultaColectadoCamionDetallePage implements OnInit {
       }
     });
   }
-
-  // Para poner el foco en el campo de busqueda al iniciar la app y termina de iniciallizar, no es lo mismo que el ngOnInit()
-  async ionViewDidEnter() {}
 
   goToConsultaColectados() {
     this.router.navigate(['/consulta-colectados']);
