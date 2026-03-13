@@ -16,29 +16,25 @@ export class PedidoRechazadosPage implements OnInit {
   pedido: string = "";
   pedidoInProcess: any;
   offlineMode: any;
-  colectoraMode: any
   lectorMode: any;
   nroPedido: any;
-  clienteDenom: any;    
+  clienteDenom: any;
   storageObj: string = "colectadaObj";
   detallePedido: any;
-    
-    constructor(private router: Router, 
-      private activatedRoute: ActivatedRoute, 
+
+    constructor(private router: Router,
+      private activatedRoute: ActivatedRoute,
       private storage: Storage,
       private localStorageService: LocalStorageService,
       private alertController: AlertController,
       private colectadaService: ColectadaService,
       private cdRef:ChangeDetectorRef,
-      ) 
+      )
       { }
 
   async ngOnInit() {
-     // Inicializo el storage
      await this.storage.create();
-    // this.pedido = this.activatedRoute.snapshot.paramMap.get('pedido') || "";
-    // this.pedidoInProcess =this.localStorageService.getPedidoById(this.storageObj, this.pedido);
-    // this.detallePedido = this.pedidoInProcess.detalleColectado;
+
   }
 
   async ionViewWillEnter() {
@@ -46,10 +42,9 @@ export class PedidoRechazadosPage implements OnInit {
     this.pedidoInProcess =this.localStorageService.getPedidoById(this.storageObj, this.pedido);
     this.detallePedido = this.pedidoInProcess.detalleColectado;
   }
-    
+
   async ionViewDidEnter() {
     this.offlineMode = await this.storage.get("offlineMode");
-    this.colectoraMode = await this.storage.get('colectoraMode')? true : false;
     this.lectorMode = await this.storage.get('lectorMode')? true : false ;
     if(this.activatedRoute.snapshot.paramMap.get('pedido')){
       this.nroPedido = this.pedidoInProcess.ped_numero;
@@ -83,7 +78,7 @@ export class PedidoRechazadosPage implements OnInit {
           },
           {
             text: 'Cancelar',
-            cssClass: 'alertSuccess', 
+            cssClass: 'alertSuccess',
             handler: () => {
               alert.dismiss();
             }

@@ -13,19 +13,18 @@ export class PedidoColectadosPage implements OnInit {
   pedido: string = "";
   pedidoInProcess: any;
   offlineMode: any;
-  colectoraMode: any
   lectorMode: any;
   nroPedido: any;
-  clienteDenom: any;    
+  clienteDenom: any;
   storageObj: string = "colectadaObj";
   detallePedido: any;
-    
-    constructor(private router: Router, 
-      private activatedRoute: ActivatedRoute, 
+
+    constructor(private router: Router,
+      private activatedRoute: ActivatedRoute,
       private storage: Storage,
     private localStorageService: LocalStorageService,
 
-        ) 
+        )
       { }
 
   async ngOnInit() {
@@ -42,10 +41,9 @@ export class PedidoColectadosPage implements OnInit {
     this.pedidoInProcess =this.localStorageService.getPedidoById(this.storageObj, this.pedido);
     this.detallePedido = this.pedidoInProcess.detalleColectado;
   }
-    
+
   async ionViewDidEnter() {
     this.offlineMode = await this.storage.get("offlineMode");
-    this.colectoraMode = await this.storage.get('colectoraMode')? true : false;
     this.lectorMode = await this.storage.get('lectorMode')? true : false ;
     if(this.activatedRoute.snapshot.paramMap.get('pedido')){
       this.nroPedido = this.pedidoInProcess.ped_numero;

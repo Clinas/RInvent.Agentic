@@ -1,4 +1,4 @@
-  /*
+/*
   * App Global CSS
   * ----------------------------------------------------------------------------
   * Put style rules here that you want to apply globally. These styles are for
@@ -9,159 +9,162 @@
   * https://ionicframework.com/docs/layout/global-stylesheets
   */
 
-  /* Core CSS required for Ionic components to work properly */
-  @import "@ionic/angular/css/core.css";
+/* Core CSS required for Ionic components to work properly */
+@import "@ionic/angular/css/core.css";
 
-  /* Basic CSS for apps built with Ionic */
-  @import "@ionic/angular/css/normalize.css";
-  @import "@ionic/angular/css/structure.css";
-  @import "@ionic/angular/css/typography.css";
-  @import '@ionic/angular/css/display.css';
+/* Basic CSS for apps built with Ionic */
+@import "@ionic/angular/css/normalize.css";
+@import "@ionic/angular/css/structure.css";
+@import "@ionic/angular/css/typography.css";
+@import "@ionic/angular/css/display.css";
 
-  /* Optional CSS utils that can be commented out */
-  @import "@ionic/angular/css/padding.css";
-  @import "@ionic/angular/css/float-elements.css";
-  @import "@ionic/angular/css/text-alignment.css";
-  @import "@ionic/angular/css/text-transformation.css";
-  @import "@ionic/angular/css/flex-utils.css";
+/* Optional CSS utils that can be commented out */
+@import "@ionic/angular/css/padding.css";
+@import "@ionic/angular/css/float-elements.css";
+@import "@ionic/angular/css/text-alignment.css";
+@import "@ionic/angular/css/text-transformation.css";
+@import "@ionic/angular/css/flex-utils.css";
 
-  :root {
+:root {
+  // GENERAL
+  --appFontFamily: Arial, Helvetica, sans-serif;
+  --appHeaderBg: #b7312c;
+  --appHeaderFontColor: white;
+  --appHeaderFontSize: 30px;
+  --inputFontSize: 28px;
+  --inputTitleFontSize: 18px;
+  --inputTitleColor: black;
 
+  // LOGIN
+  --bgLogin: #b7312c;
+  --bgHeader: #b7312c;
+  --titleColor: #b7312c;
+  --titleFontsize: 20px;
 
-    // GENERAL
-    --appFontFamily: Arial, Helvetica, sans-serif;
-    --appHeaderBg:  #B7312C;
-    --appHeaderFontColor: white;
-    --appHeaderFontSize: 30px;
-    --inputFontSize: 28px;
-    --inputTitleFontSize: 18px;
-    --inputTitleColor: black;
+  //HOME
+  --optionColor: black;
+  --optionFontSize: 12px;
+  --actionTitleColor: black;
+  --actionTitleFontSize: 19px;
+  --actionColor: black;
+  --actionFontSize: 17px;
+}
 
-   // LOGIN
-    --bgLogin: #B7312C;
-    --bgHeader: #B7312C;
-    --titleColor: #B7312C;
-    --titleFontsize: 20px;
+ion-item {
+  --highlight-height: 0 !important;
+  --highlight-color-focused: transparent !important;
+  --highlight-color-invalid: transparent !important;
+}
 
-    //HOME
-    --optionColor: black;
-    --optionFontSize: 12px;
-    --actionTitleColor: black;
-    --actionTitleFontSize: 19px;
-    --actionColor: black;
-    --actionFontSize: 17px;
-    --msgLeerCodigoColor: black;
-    --msgLeerCodigoFontSize: 20px;
+ion-input {
+  --border-color: #ccc !important; /* Change the border color when not focused */
+  --placeholder-color: #999 !important; /* Change the placeholder color */
+}
 
-    // RECEPCION
-    --productDetailTitleColor: black;
-    --productDetailTitleFontSize: 16px;
-    --productDetailTextColor: black;
-    --productDetailTextFontSize: 18px;
-    --productDetailCajasTextColor: black;
-    --productDetailCajasFontSize: 40px;
-    --productDetailCajasLongFontSize: 20px;
+ion-input:focus {
+  --border-color: #ff0000 !important; /* Change the border color when focused */
+}
+ion-content {
+  --background: #f8f8f8; /* Replace #f8f8f8 with your desired background color */
+}
 
-    // LISTADO
-    --gridTitleFontSize: 16px;
-    --gridElementFontSize: 17px;
-    --ion-color-bgpalletslist: #D8AA69;
+ion-col[align-center] {
+  text-align: center;
+}
 
-  }
+ion-col[align-left] {
+  text-align: left;
+}
 
-  body.scanner-active {
-    --background: transparent;
-    --ion-background-color: transparent;
-  }
+ion-col[align-right] {
+  text-align: right;
+}
 
+ion-col[justified] {
+  text-align: justify;
+}
 
-  ion-item {
-    --highlight-height: 0 !important;
-    --highlight-color-focused: transparent !important;
-    --highlight-color-invalid: transparent !important;
-  }
+/*Color toolbar*/
+ion-toolbar {
+  //--background: #4d997d;
+  font-family: Verdana, Geneva, Tahoma, sans-serif;
+}
 
-  ion-input {
-    --border-color: #ccc !important; /* Change the border color when not focused */
-    --placeholder-color: #999 !important; /* Change the placeholder color */
-  }
+ion-title {
+  font-size: 18px;
+}
 
-  ion-input:focus {
-    --border-color: #ff0000 !important; /* Change the border color when focused */
-  }
-  ion-content {
-    --background: #f8f8f8; /* Replace #f8f8f8 with your desired background color */
-  }
-
-  ion-col[align-center]{
-    text-align: center;
-  }
-
-  ion-col[align-left]{
-    text-align: left;
-  }
-
-  ion-col[align-right]{
-    text-align: right;
-  }
-
-  ion-col[justified]{
-    text-align: justify;
-  }
-
-  /*Color toolbar*/
-  ion-toolbar {
-    //--background: #4d997d;
-    font-family: Verdana, Geneva, Tahoma, sans-serif;
-    }
-
-    ion-title{
-      font-size: 18px;
-    }
-
-  /*Color de fondo del contenido --> SI DEFINO ESTO SE ROMPE LA TRASPARENCIA DE LA CAMARA Y NO LA MUESTRA*/
-  /* ion-content{
+/*Color de fondo del contenido --> SI DEFINO ESTO SE ROMPE LA TRASPARENCIA DE LA CAMARA Y NO LA MUESTRA*/
+/* ion-content{
     --ion-background-color:#AA6231;
   }*/
-  ion-icon {
-    font-size: 30px;
-    margin-left: 5px;
-    margin-right: 5px;
-  }
+ion-icon {
+  font-size: 30px;
+  margin-left: 5px;
+  margin-right: 5px;
+}
 
-  ion-text ion-input {
-    font-family: Verdana, Geneva, Tahoma, sans-serif;
-  }
+ion-text ion-input {
+  font-family: Verdana, Geneva, Tahoma, sans-serif;
+}
 
-  .titleSettings{
-    font-family: Verdana, Geneva, Tahoma, sans-serif;
-    font-size: 14px;
-    color:orangered;
-  }
+.titleSettings {
+  font-family: Verdana, Geneva, Tahoma, sans-serif;
+  font-size: 14px;
+  color: orangered;
+}
 
-  .menuItem{
-    font-family: Verdana, Geneva, Tahoma, sans-serif !important;
-    font-size: 14px !important;
-    color:white !important;
-    //color:orangered !important;
-  }
+.menuItem {
+  font-family: Verdana, Geneva, Tahoma, sans-serif !important;
+  font-size: 14px !important;
+  color: white !important;
+  //color:orangered !important;
+}
 
-  .maxWidth {
+.maxWidth {
   max-width: 100% !important;
   width: 100% !important;
   padding-left: 0 !important;
+}
+
+/* SOLO para el item del scanner */
+.scanner-item {
+  ion-input.scanner-input {
+    border: 2px solid #ccc;
+    border-radius: 6px;
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+
+    --placeholder-color: #777;
+    --placeholder-opacity: 1;
   }
 
-  // --> INFO ESCANEO
-
-  .infoManualDiv{
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
+  ion-input.scanner-input.has-focus {
+    border-color: #7cfc00;
+    box-shadow: 0 0 6px rgba(124, 252, 0, 0.6);
+    --placeholder-color: #000;
   }
 
-  .infoScanContent{
+  ion-input {
+    --padding-start: 10px !important;
+  }
+
+  ion-icon {
+    padding-left: 10px;
+  }
+}
+
+// --> INFO ESCANEO
+
+.infoManualDiv {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+}
+
+.infoScanContent {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -169,123 +172,125 @@
   background-color: white;
   font-weight: bold;
   opacity: 0.8;
-  visibility:hidden;
+  visibility: hidden;
   // border: 2px solid green;
   box-shadow: 0 2px 10px black;
-  }
+}
 
-  .infoScanBarcodeResult{
-    color: black !important;
-    font-size: 40px;
-    text-align: center;
-    font-family: Verdana, Geneva, Tahoma, sans-serif;
-  }
+.infoScanBarcodeResult {
+  color: black !important;
+  font-size: 40px;
+  text-align: center;
+  font-family: Verdana, Geneva, Tahoma, sans-serif;
+}
 
-  .infoScanDenom{
-    color: black !important;
-    font-size: 25px;
-    text-align: center;
-    font-family: Verdana, Geneva, Tahoma, sans-serif;
-  }
+.infoScanDenom {
+  color: black !important;
+  font-size: 25px;
+  text-align: center;
+  font-family: Verdana, Geneva, Tahoma, sans-serif;
+}
 
-  .infoScanTitle{
-    color: black !important;
-    font-size: 15;
-    text-align: center;
-    font-family: Verdana, Geneva, Tahoma, sans-serif;
-  }
+.infoScanTitle {
+  color: black !important;
+  font-size: 15;
+  text-align: center;
+  font-family: Verdana, Geneva, Tahoma, sans-serif;
+}
 
-  .infoScanCode{
-    color: black !important;
-    font-size: 15;
-    text-align: center;
-    font-family: Verdana, Geneva, Tahoma, sans-serif;
-  }
+.infoScanCode {
+  color: black !important;
+  font-size: 15;
+  text-align: center;
+  font-family: Verdana, Geneva, Tahoma, sans-serif;
+}
 
-  .infoScanDetail{
+.infoScanDetail {
+  color: black;
+  font-size: 15px;
+  text-align: center;
+  font-family: Verdana, Geneva, Tahoma, sans-serif;
+}
+
+// <-- FIN INFO ESCANEO
+
+.alertSuccess {
+  --background: white;
+  .alert-message {
     color: black;
-    font-size: 15px;
     text-align: center;
-    font-family: Verdana, Geneva, Tahoma, sans-serif;
   }
-
-  // <-- FIN INFO ESCANEO
-
-  .alertSuccess {
-    --background: white;
-    .alert-message{
-      color: black;
-      text-align:  center;
-    }
+}
+.alertDanger {
+  --background: black;
+  .alert-message {
+    color: orangered;
+    text-align: center;
   }
-  .alertDanger {
-    --background: black;
-    .alert-message{
-      color: orangered;
-      text-align:  center;
-    }
-  }
-  .okButtonAlertSuccess{
-    color: black;
-  }
+}
+.okButtonAlertSuccess {
+  color: black;
+}
 
-  .labelsOptionsScan {
-    --placeholder-color:red;
-    font-size: 15px;
-    font-family: Verdana, Geneva, Tahoma, sans-serif;
-  }
+.labelsOptionsScan {
+  --placeholder-color: red;
+  font-size: 15px;
+  font-family: Verdana, Geneva, Tahoma, sans-serif;
+}
 
-  .labelsOptionsFrigo {
-    font-size: 20px;
-    font-family: Verdana, Geneva, Tahoma, sans-serif;
-  }
+.labelsOptionsFrigo {
+  font-size: 20px;
+  font-family: Verdana, Geneva, Tahoma, sans-serif;
+}
 
-  .scroll-content { overflow-y:visible; }
+.scroll-content {
+  overflow-y: visible;
+}
 
-  .fontListadoScanner{
-    font-size: 14px !important;
-  }
+.fontListadoScanner {
+  font-size: 14px !important;
+}
 
-  .fontListadoHistorial{
-    font-size: 14px !important;
-  }
+.fontListadoHistorial {
+  font-size: 14px !important;
+}
 
-  .scanner-scan-list{
+.scanner-scan-list {
   height: 80%;
   position: relative;
   // bottom: -100px;
   opacity: 0;
   background-color: white;
-  }
+}
 
-  // --> POPUP SELECCION PRODUCTO
+// --> POPUP SELECCION PRODUCTO
 
-  #alert-select-product .alert-radio-label{
+#alert-select-product .alert-radio-label {
   color: red !important;
-  font-size:  14px !important;
+  font-size: 14px !important;
   white-space: normal;
-  line-height: 1.2
-  }
+  line-height: 1.2;
+}
 
-  #alert-select-product .ion-overlay-wrapper{
+#alert-select-product .ion-overlay-wrapper {
   width: 100% !important;
-  }
+}
 
-  #alert-select-product .alert-radio-label{
+#alert-select-product .alert-radio-label {
   padding-left: 32px !important;
-  }
+}
 
-  /* Estilo personalizado para el popup */
-  .custom-popup-seleccion-productos {
+/* Estilo personalizado para el popup */
+.custom-popup-seleccion-productos {
   --background: #000000; /* Color de fondo del popup */
   --border-radius: 8px; /* Radio de borde del popup */
-  margin-top:  -150px !important;
+  margin-top: -150px !important;
   // --box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2); /* Sombra del popup */
-  }
+}
 
-  // <-- FIN POPUP SELECCION PRODUCTO
+// <-- FIN POPUP SELECCION PRODUCTO
 
-.inputScan{
+.inputScan {
   font-size: 30px !important;
   text-align: center;
   // background-color: white;
@@ -298,11 +303,11 @@
   background-color: transparent !important;
 }
 
-.scanButton{
+.scanButton {
   height: 90px;
 }
 
-ion-button{
+ion-button {
   height: 45px;
 }
 
@@ -313,19 +318,19 @@ ion-button{
   --border-radius: 15px;
 }
 
-.custom-label-select-tags{
+.custom-label-select-tags {
   width: 40%;
   max-width: 40%;
   flex-basis: 40%;
 }
 
-.custom-select-tags{
+.custom-select-tags {
   width: 60%;
   max-width: 60%;
   flex-basis: 60%;
 }
 
-.rowProdPedido{
+.rowProdPedido {
   height: 40px;
   background-color: #999;
 }
@@ -343,12 +348,12 @@ ion-button{
   color: black;
 }
 
-.detalleIconosAlignMiddle{
+.detalleIconosAlignMiddle {
   display: flex;
   align-items: center;
 }
 
-.ion-label-bold{
+.ion-label-bold {
   font-weight: bold;
 }
 
@@ -361,41 +366,41 @@ ion-button{
 
 // LOGIN
 
-ion-item[itemLogin]{
+ion-item[itemLogin] {
   --background: transparent;
   --border-color: transparent;
   background-color: var(--bgLogin);
   height: 100%;
 }
 
-#gridBienvenida{
-  background-color:  white;
+#gridBienvenida {
+  background-color: white;
   border: 1px solid rgb(92, 0, 0);
   border-radius: 10px;
   margin-top: 50%;
 }
 
-#rowBienvenida{
+#rowBienvenida {
   color: var(--bgLogin);
   font-family: var(--appFontFamily);
   font-size: 40px;
   font-weight: bold;
 }
 
-#rowTxtBienvenida{
+#rowTxtBienvenida {
   color: black;
   font-size: 20px;
   font-family: var(--appFontFamily);
 }
 
-#rowNombreApp{
+#rowNombreApp {
   color: var(--bgLogin);
   font-family: var(--appFontFamily);
   font-size: 40px;
   font-weight: bold;
 }
 
-#rowVersionApp{
+#rowVersionApp {
   color: var(--bgLogin);
   font-family: var(--appFontFamily);
   font-size: 20px;
@@ -404,75 +409,75 @@ ion-item[itemLogin]{
   margin-top: -12px;
 }
 
-#rowCodigo{
+#rowCodigo {
   border: 1px solid black;
   border-radius: 5px;
   font-size: var(--inputFontSize);
 }
 
-  #inputUser,  #inputPassword{
-    color: black;
-    background-color: white;
-    border: 1px solid black;
-    text-align: center;
-    font-family: var(--appFontFamily);
-    font-size: var(--inputFontSize);
-    border-radius: 5px;
-  }
+#inputUser,
+#inputPassword {
+  color: black;
+  background-color: white;
+  border: 1px solid black;
+  text-align: center;
+  font-family: var(--appFontFamily);
+  font-size: var(--inputFontSize);
+  border-radius: 5px;
+}
 
-  .col-login-input{
-    color: black;
-    background-color: lightgray;
-    text-align: center;
-    font-family: var(--appFontFamily);
-    font-size: var(--inputFontSize);
-  }
+.col-login-input {
+  color: black;
+  background-color: lightgray;
+  text-align: center;
+  font-family: var(--appFontFamily);
+  font-size: var(--inputFontSize);
+}
 
-  .floating-icon-container {
-    position: absolute;
-    top: 30%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-  }
+.floating-icon-container {
+  position: absolute;
+  top: 30%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
 
-  .floating-icon {
-    display: inline-block;
-    font-size: 350px;
-    background-color:  var(--bgLogin);
-  }
+.floating-icon {
+  display: inline-block;
+  font-size: 350px;
+  background-color: var(--bgLogin);
+}
 
-  .titleFrigorifico{
-    color: white;
-    // background-color: red;
-    text-transform: uppercase;
-    font-weight: bold;
-  }
+.titleFrigorifico {
+  color: white;
+  // background-color: red;
+  text-transform: uppercase;
+  font-weight: bold;
+}
 
-  .middle-aligned {
-    display: flex;
-    align-items: center;
-    height: 100%; /* Ajusta según sea necesario */
-    justify-content: center;
-    text-align: center; /* Si también quieres centrar el texto horizontalmente */
-  }
+.middle-aligned {
+  display: flex;
+  align-items: center;
+  height: 100%; /* Ajusta según sea necesario */
+  justify-content: center;
+  text-align: center; /* Si también quieres centrar el texto horizontalmente */
+}
 
+// ESTILOS CAMPO OCULTO HONEYWELL
+.hidden-item-login {
+  --background: var(--bgLogin);
+  color: var(--bgLogin);
+  height: 1px;
+}
 
-  // ESTILOS CAMPO OCULTO HONEYWELL
-  .hidden-item-login {
-    --background: var(--bgLogin);
-    color:  var(--bgLogin);
-    height: 1px;
-  }
+.hidden-item-login #hiddenInput {
+  border: 1px solid var(--bgLogin);
+}
 
-  .hidden-item-login #hiddenInput{
-    border: 1px solid var(--bgLogin);
-  }
-
-  .hidden-item {
-    --background: white;
-    color:  white;
-    height: 1px;
-  }
+.hidden-item {
+  --background: white;
+  color: white;
+  height: 1px;
+}
 
 .dark-gray-card {
   --background: darkgray; /* Esto afecta el fondo */
@@ -481,8 +486,8 @@ ion-item[itemLogin]{
 
 .center-vertical {
   display: flex;
-  align-items: center;  // centra verticalmente
-  height: 100%;         // necesario si el padre tiene altura definida
+  align-items: center; // centra verticalmente
+  height: 100%; // necesario si el padre tiene altura definida
 }
 
 .ellipsis-text {
