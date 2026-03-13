@@ -50,7 +50,6 @@ export class ConsultaPedidosPage implements OnInit {
   allScans: any;
   allScansObj: any;
   localStorageCamaras: any;
-  colectoraMode: boolean = false;
   lectorMode: any;
   prodExiste: boolean = true;
 

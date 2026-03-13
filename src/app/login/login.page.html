@@ -1,97 +1,138 @@
 <ion-content [fullscreen]="true" scroll-y="false">
   <ion-item itemLogin>
-    <ion-icon name="settings-outline" style="position: absolute; top: 0; right: 0; margin: 10px; font-size: 40px;" (click)="goToSettings()"></ion-icon>
-    <ion-icon name="cloud-offline-outline" style="position: absolute; top: 0; right: 60px; margin-top: 10px; font-size: 40px;" *ngIf="offlineMode"></ion-icon>
+    <ion-icon
+      name="settings-outline"
+      style="
+        position: absolute;
+        top: 0;
+        right: 0;
+        margin: 10px;
+        font-size: 40px;
+      "
+      (click)="goToSettings()"
+    ></ion-icon>
+    <ion-icon
+      name="cloud-offline-outline"
+      style="
+        position: absolute;
+        top: 0;
+        right: 60px;
+        margin-top: 10px;
+        font-size: 40px;
+      "
+      *ngIf="offlineMode"
+    ></ion-icon>
     <!-- <ion-icon name="bug-outline" style="position: absolute; top: 0; left: -10px; margin-top: 10px; font-size: 40px;" *ngIf="debugMode"  (click)="disableDebug()"></ion-icon> -->
 
     <ion-grid id="gridBienvenida">
-
       <ion-row id="rowNombreApp">
-        <ion-col align-center>
-          {{ appName }}
-        </ion-col>
+        <ion-col align-center> {{ appName }} </ion-col>
       </ion-row>
 
       <ion-row id="rowVersionApp">
-        <ion-col align-center>
-          {{ appVersion }}
-        </ion-col>
+        <ion-col align-center> {{ appVersion }} </ion-col>
       </ion-row>
 
       <ion-row id="rowTxtBienvenida" *ngIf="!loginWithUsrPass">
-        <ion-col align-center>Lea su tarjeta de usuario para comenzar a operar</ion-col>
+        <ion-col align-center
+          >Lea su tarjeta de usuario para comenzar a operar</ion-col
+        >
       </ion-row>
 
       <ion-row *ngIf="!loginWithUsrPass">
         <ion-col [size]="lectorMode == true ? '12' : '9'">
-          <ion-input #inputUser id="inputUser" [(ngModel)]="scannedOperator"
-              [inputmode]="'none'" type="password" [disabled]="offlineMode || resolvingReq"
-              (ngModelChange)="onScannedOperatorChange()"></ion-input>
-          </ion-col>
-          <ion-col size="1" *ngIf = "!lectorMode" >
-            <!-- <ion-button (click) = "goToCameraScanner()" color="primary" [disabled]="offlineMode || resolvingReq">
+          <ion-input
+            #inputUser
+            id="inputUser"
+            [(ngModel)]="scannedOperator"
+            type="password"
+            [disabled]="offlineMode || resolvingReq"
+            [(ngModel)]="scannedOperator"
+            readonly
+            (keydown)="onScanKey($event)"
+          ></ion-input>
+        </ion-col>
+        <ion-col size="1" *ngIf="!lectorMode">
+          <!-- <ion-button (click) = "goToCameraScanner()" color="primary" [disabled]="offlineMode || resolvingReq">
               <ion-icon slot="end" color="light" name="barcode-outline"></ion-icon>
             </ion-button> -->
-            <ion-button (click) = "leerCodigo()" color="primary" [disabled]="offlineMode || resolvingReq">
-              <ion-icon slot="end" color="light" name="barcode-outline"></ion-icon>
-            </ion-button>
-          </ion-col>
+          <ion-button
+            (click)="leerCodigo()"
+            color="primary"
+            [disabled]="offlineMode || resolvingReq"
+          >
+            <ion-icon
+              slot="end"
+              color="light"
+              name="barcode-outline"
+            ></ion-icon>
+          </ion-button>
+        </ion-col>
       </ion-row>
 
       <!-- LOGIN CON USUARIO Y PASSWORD -->
-       <ion-grid *ngIf="loginWithUsrPass">
+      <ion-grid *ngIf="loginWithUsrPass">
         <ion-row>
           <ion-col size="12">
-            <ion-input #inputUser id="inputUser"
-            placeholder="Usuario" class="col-login-input" [(ngModel)]="loginUser"
-            [inputmode]="'text'" type="text" [disabled]="offlineMode || resolvingReq"></ion-input>
+            <ion-input
+              #inputUser
+              id="inputUser"
+              placeholder="Usuario"
+              class="col-login-input"
+              [(ngModel)]="loginUser"
+              [inputmode]="'text'"
+              type="text"
+              [disabled]="offlineMode || resolvingReq"
+            ></ion-input>
           </ion-col>
-          </ion-row>
-          <ion-row>
+        </ion-row>
+        <ion-row>
           <ion-col size="12">
-            <ion-input #inputPassword id="inputPassword"
-            placeholder="Password"  class="col-login-input" [(ngModel)]="loginPassword"
-            [inputmode]="'text'" type="password" [disabled]="offlineMode || resolvingReq"></ion-input>
+            <ion-input
+              #inputPassword
+              id="inputPassword"
+              placeholder="Password"
+              class="col-login-input"
+              [(ngModel)]="loginPassword"
+              [inputmode]="'text'"
+              type="password"
+              [disabled]="offlineMode || resolvingReq"
+            ></ion-input>
           </ion-col>
         </ion-row>
         <ion-row class="ion-text-right" *ngIf="loginWithUsrPass">
           <ion-col size="12">
-            <ion-button (click) = "doLogin()" color="primary" [disabled]="offlineMode || resolvingReq || loginPassword == '' || loginUser == ''">
+            <ion-button
+              (click)="doLogin()"
+              color="primary"
+              [disabled]="offlineMode || resolvingReq || loginPassword == '' || loginUser == ''"
+            >
               INGRESAR
             </ion-button>
           </ion-col>
         </ion-row>
-       </ion-grid>
-
+      </ion-grid>
 
       <ion-row>
         <ion-col>
           <ion-card color="danger" *ngIf="errorScans">
-            <ion-card-content class="ion-text-center">{{ errorMsg }}</ion-card-content>
+            <ion-card-content class="ion-text-center"
+              >{{ errorMsg }}</ion-card-content
+            >
           </ion-card>
         </ion-col>
       </ion-row>
-
-
-
     </ion-grid>
-
-
-
   </ion-item>
 
-    <!-- HONEYWELL -->
-  <ion-item class="hidden-item-login" >
+  <!-- HONEYWELL -->
+  <ion-item class="hidden-item-login">
     <ion-row>
-      <ion-input #inputHidden id="inputHidden"  [inputmode]="'none'"></ion-input>
+      <ion-input #inputHidden id="inputHidden" [inputmode]="'none'"></ion-input>
     </ion-row>
   </ion-item>
-
 
   <div class="floating-icon-container">
     <ion-icon name="person-circle-outline" class="floating-icon"></ion-icon>
   </div>
-
-
-
 </ion-content>

@@ -22,7 +22,6 @@ export class ConsultaColectadoDetallePage implements OnInit {
   syncedProducts: number = 0;
   outOfSyncBadgeColor: string = "success";
   offlineMode: boolean = false;
-  colectoraMode: boolean = false;
   lectorMode: any;
 
   // Colectada

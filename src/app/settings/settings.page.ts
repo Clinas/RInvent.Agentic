@@ -19,7 +19,6 @@ export class SettingsPage implements OnInit {
   showUltimoColectado: boolean = false;
   offlineMode: boolean = false;
   debugMode: boolean = false;
-  colectoraMode: boolean = false;
   buttonAlertSave: any;
   backButton: any;
   scannerDelay: number = 2;
@@ -121,7 +120,6 @@ export class SettingsPage implements OnInit {
       this.offlineMode = await this.storage.get('offlineMode');
       this.debugMode = await this.storage.get('debugMode');
 
-      this.colectoraMode = await this.storage.get('colectoraMode');
       this.scannerDelay = await this.storage.get('scannerDelay') > 0? await this.storage.get('scannerDelay') : this.scannerDelay * 1000;
     } catch (error) {
       // console.log(error);
@@ -143,7 +141,6 @@ export class SettingsPage implements OnInit {
       this.storage.set('showUltimoColectado', this.showUltimoColectado);
       this.storage.set('offlineMode',this.offlineMode);
       this.storage.set('debugMode',this.debugMode);
-      this.storage.set('colectoraMode',this.colectoraMode);
       this.storage.set('scannerDelay',this.scannerDelay);
       this.presentAlertSaveSettingsOk();
 

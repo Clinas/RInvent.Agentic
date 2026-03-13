@@ -1,4 +1,3 @@
-
 <ion-header collapse="fade" color="dark">
   <ion-toolbar>
     <ion-row>
@@ -9,10 +8,16 @@
         </ion-item>
       </ion-col>
       <ion-col size="6">
-
-        <ion-item (click)="goToScanReports()" >
-          <ion-icon slot="end" name="cloud-offline" *ngIf="offlineMode" color="danger"></ion-icon>
-          <ion-badge slot="end"  color="danger" style="font-size: 20px;">{{errorsToday}}</ion-badge>
+        <ion-item (click)="goToScanReports()">
+          <ion-icon
+            slot="end"
+            name="cloud-offline"
+            *ngIf="offlineMode"
+            color="danger"
+          ></ion-icon>
+          <ion-badge slot="end" color="danger" style="font-size: 20px"
+            >{{errorsToday}}</ion-badge
+          >
           <ion-icon slot="end" color="danger" name="sync-circle"></ion-icon>
         </ion-item>
       </ion-col>
@@ -20,70 +25,116 @@
   </ion-toolbar>
 </ion-header>
 
-
 <!-- TODO: Menu para configurar conexion (uso de wifi y datos) y configuraciones generales (URL de la API, etc)-->
 <!-- VER LOCAL STORAGE para guardar configs-->
 <ion-content [fullscreen]="true" color="light">
+  <!-- TARJETA DEL SCANNER-->
+  <!--TODO: la fecha no puede ser mayor que hoy - deberia tener el limite menor?-->
+  <ion-card>
+    <ion-card-content>
+      <ion-item>
+        <ion-icon name="bookmark"></ion-icon>
+        <ion-input
+          #inputMarca
+          placeholder="Marca"
+          [(ngModel)]="marca"
+          [inputmode]="'text'"
+          maxlength="5"
+        ></ion-input>
+      </ion-item>
+    </ion-card-content>
+  </ion-card>
 
-    <!-- TARJETA DEL SCANNER-->
-<!--TODO: la fecha no puede ser mayor que hoy - deberia tener el limite menor?-->
-<ion-card>
-  <ion-card-content>
-    <ion-item>
-      <ion-icon name="bookmark"></ion-icon>
-      <ion-input #inputMarca placeholder="Marca" [(ngModel)]="marca" [inputmode]="'text'" maxlength="5"></ion-input>
-    </ion-item>
-  </ion-card-content>
-</ion-card>
+  <!-- TARJETA DE CONSULTA MANUAL-->
+  <!-- TODO: Analizar si esto va a un popup o lo muestra en la misma pagina-->
+  <ion-card>
+    <ion-card-content>
+      <ion-item class="scanner-item ion-no-padding">
+        <!-- TODO: EL INPUT MODE DEBERIA SR NONE CUANDO NO ES MODO CELULAR -->
+        <ion-input
+          #scanManualSearch
+          *ngIf="lectorMode == true"
+          [disabled]="marca =='' || resolvingScan == true"
+          [placeholder]="marca == '' ? 'Ingrese marca' : scannerHasFocus? 'Leer código': 'Presione sobre este campo para leer.'"
+          [(ngModel)]="codeText"
+          class="scanner-input"
+          [class.has-focus]="scannerHasFocus"
+          readonly
+          (keydown)="onScanKey($event)"
+          (ionFocus)="onScanFocus()"
+          (ionBlur)="onScanBlur()"
+        ></ion-input>
+        <ion-icon
+          *ngIf="lectorMode == true  && marca !=''  && resolvingScan == false"
+          name="keypad-outline"
+          (click)="toggleManualInput()"
+        ></ion-icon>
 
-
-    <!-- TARJETA DE CONSULTA MANUAL-->
-    <!-- TODO: Analizar si esto va a un popup o lo muestra en la misma pagina-->
-    <ion-card>
-      <ion-card-content>
-        <ion-item>
-          <!-- TODO: EL INPUT MODE DEBERIA SR NONE CUANDO NO ES MODO CELULAR -->
-            <ion-input #scanManualSearch [placeholder]="marca == '' ? 'Ingrese marca' : 'Leer código'"
-             [(ngModel)]="codeText" [inputmode]="'none'" (ngModelChange)="getCodeData()" *ngIf="lectorMode == true"
-              [disabled]="marca =='' || resolvingScan == true"></ion-input>
-              <ion-icon *ngIf="lectorMode == true  && marca !=''  && resolvingScan == false"
-                name="keypad-outline" (click)="toggleManualInput()"></ion-icon>
-
-              <ion-input #scanManualSearch [placeholder]="marca == '' ? 'Ingrese marca' : 'Leer código'"
-              [(ngModel)]="codeText" [inputmode]="'text'" *ngIf="lectorMode == false"
-               [disabled]="marca == '' || resolvingScan == true"></ion-input>
-            <!-- <ion-input #scanManualSearch placeholder="Consultar Código" [(ngModel)]="codeText"
+        <ion-input
+          #scanManualSearch
+          [placeholder]="marca == '' ? 'Ingrese marca' : 'Leer código'"
+          [(ngModel)]="codeText"
+          [inputmode]="'text'"
+          *ngIf="lectorMode == false"
+          [disabled]="marca == '' || resolvingScan == true"
+        ></ion-input>
+        <!-- <ion-input #scanManualSearch placeholder="Consultar Código" [(ngModel)]="codeText"
             [inputmode]="'text'" *ngIf="lectorMode == false" [disabled]="resolvingScan == true"></ion-input> -->
-        </ion-item>
+      </ion-item>
 
-          <ion-button (click)="getCodeData()" expand="block" class="ion-margin" color="primary "  *ngIf="lectorMode == false"
-    [disabled]="!codeText">
-          <ion-icon slot="start" name="search"> </ion-icon>
-            BUSCAR
-         </ion-button>
+      <ion-button
+        (click)="getCodeData()"
+        expand="block"
+        class="ion-margin"
+        color="primary "
+        *ngIf="lectorMode == false"
+        [disabled]="!codeText"
+      >
+        <ion-icon slot="start" name="search"> </ion-icon>
+        BUSCAR
+      </ion-button>
 
-              <!-- BLOQUE INPUT MANUAL EN MODO GATILLO -->
-              <ion-row *ngIf="showManualInput == true  && marca !='' && resolvingScan == false">
-              <ion-col size="10">
-            <ion-input #scanManualSearch [placeholder]="marca !='' ? 'Seleccione opciones' : 'Cargar código'"
-            [(ngModel)]="codeText" [inputmode]="'text'"></ion-input>
-              </ion-col>
+      <!-- BLOQUE INPUT MANUAL EN MODO GATILLO -->
+      <ion-row
+        *ngIf="showManualInput == true  && marca !='' && resolvingScan == false"
+      >
+        <ion-col size="10">
+          <ion-input
+            #scanManualSearch
+            [placeholder]="marca !='' ? 'Seleccione opciones' : 'Cargar código'"
+            [(ngModel)]="codeText"
+            [inputmode]="'text'"
+          ></ion-input>
+        </ion-col>
 
-              <ion-col size="2" style="margin-top: 15px;" >
-              <ion-icon name="return-down-forward-outline" color="success" (click)="getCodeData()"></ion-icon>
-              </ion-col>
-            </ion-row>
-              <!-- FIN BLOQUE INPUT MANUAL -->
+        <ion-col size="2" style="margin-top: 15px">
+          <ion-icon
+            name="return-down-forward-outline"
+            color="success"
+            (click)="getCodeData()"
+          ></ion-icon>
+        </ion-col>
+      </ion-row>
+      <!-- FIN BLOQUE INPUT MANUAL -->
 
-          <ion-card [color]="prodExiste == true ? 'success' : 'danger'" *ngIf="scannedResult"  class="ion-margin">
-            <ion-text  style="margin: 5px;">
-              <h1 class="infoScanCode">
-                {{ codeInfo.pro_identif ? codeInfo.pro_identif+"-"+codeInfo.art_codigo+'-'+codeInfo.pro_kilos : scannedResult }}
-              </h1>
-              <h2 class="infoScanDetail"> {{codeInfo.art_denom}}  {{ codeInfo.pro_identif ? ' - '+codeInfo.pro_kilos+' kg' : ''}}</h2>
-              <h2 class="infoScanDetail"> {{scannedArtResult}} </h2>
-            </ion-text>
-          </ion-card>
+      <ion-card
+        [color]="prodExiste == true ? 'success' : 'danger'"
+        *ngIf="scannedResult"
+        class="ion-margin"
+      >
+        <ion-text style="margin: 5px">
+          <h1 class="infoScanCode">
+            {{ codeInfo.pro_identif ?
+            codeInfo.pro_identif+"-"+codeInfo.art_codigo+'-'+codeInfo.pro_kilos
+            : scannedResult }}
+          </h1>
+          <h2 class="infoScanDetail">
+            {{codeInfo.art_denom}} {{ codeInfo.pro_identif ? ' -
+            '+codeInfo.pro_kilos+' kg' : ''}}
+          </h2>
+          <h2 class="infoScanDetail">{{scannedArtResult}}</h2>
+        </ion-text>
+      </ion-card>
     </ion-card-content>
   </ion-card>
 </ion-content>
@@ -93,11 +144,22 @@
   *ngIf = "!lectorMode"  [disabled]="marca == '' || resolvingScan == true">
     <ion-icon name="barcode-outline" style="font-size: 100px;"></ion-icon>
   </ion-button> -->
-  <ion-button (click) = "leerCodigo()" expand="block" class="ion-margin scanButton" color="primary"
-  *ngIf = "!lectorMode"  [disabled]="marca == '' || resolvingScan == true">
-    <ion-icon name="barcode-outline" style="font-size: 100px;"></ion-icon>
+  <ion-button
+    (click)="leerCodigo()"
+    expand="block"
+    class="ion-margin scanButton"
+    color="primary"
+    *ngIf="!lectorMode"
+    [disabled]="marca == '' || resolvingScan == true"
+  >
+    <ion-icon name="barcode-outline" style="font-size: 100px"></ion-icon>
   </ion-button>
-  <ion-button (click)="goToLanding()" expand="block" class="ion-margin" color="primary">
-  Inicio
-</ion-button>
+  <ion-button
+    (click)="goToLanding()"
+    expand="block"
+    class="ion-margin"
+    color="primary"
+  >
+    Inicio
+  </ion-button>
 </ion-footer>
