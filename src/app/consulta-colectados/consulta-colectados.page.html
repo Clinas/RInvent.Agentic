@@ -31,7 +31,6 @@
             <ion-col size="12">
 
               <ion-item>
-                <!-- <ion-label>Seleccione una opción</ion-label> -->
                 <ion-select [(ngModel)]="selectedOption" placeholder="Seleccione una opción" interface="popover" >
                   <ion-select-option *ngFor="let option of opcionesColectados" [value]="option.value">
                     {{ option.desc }}
@@ -40,8 +39,7 @@
               </ion-item>
             </ion-col>
             <ion-col size="6">
-              <!-- <ion-item><ion-icon slot="start" name="calendar"> </ion-icon></ion-item> -->
-              <!-- <ion-label>Desde:</ion-label> -->
+
               <ion-label class="ion-label-bold">Inicio:</ion-label>
               <ion-input
               [(ngModel)]="formattedDateFrom" id="dateFrom" [readonly]="true" class="labelsOptionsScan"></ion-input>

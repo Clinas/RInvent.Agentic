@@ -1,12 +1,11 @@
 import { Injectable } from '@angular/core';
-import { HttpClientService } from './htttp-client.service';
+import { HttpClientService } from './http-client.service';
 import { Uris } from '@app/utils/uris-app';
 import { Storage } from '@ionic/storage-angular';
 import { UtilesService } from './utiles.service';
 
-
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class FrigorificosService {
   listadoFrigorificos: any;
@@ -15,14 +14,16 @@ export class FrigorificosService {
   constructor(
     private httpC: HttpClientService,
     private storage: Storage,
-    private utilesService: UtilesService
-  ) { }
+    private utilesService: UtilesService,
+  ) {}
 
   async getFrigorificos(): Promise<any> {
-    if(await this.storage.get("offlineMode") == true){
-      console.log("Modo offline, devuelvo Frigorificos del local storage");
+    if ((await this.storage.get('offlineMode')) == true) {
+      console.log('Modo offline, devuelvo Frigorificos del local storage');
       // alert("Modo offline, devuelvo Frigorificos del local storage");
-      this.localStorageFrigorificos = localStorage.getItem('localStorageFrigorificos');
+      this.localStorageFrigorificos = localStorage.getItem(
+        'localStorageFrigorificos',
+      );
       let localStorageFrigorificos = JSON.parse(this.localStorageFrigorificos);
       return this.generateFrigorificosList(localStorageFrigorificos);
     }
@@ -33,17 +34,20 @@ export class FrigorificosService {
       localStorage.setItem('localStorageFrigorificos', JSON.stringify(res));
       return this.generateFrigorificosList(res);
     } catch (error: any) {
-      alert("Error al Intentando obtener Frigorificos, por favor asegurese de conectarse al menos una vez a internet para almacenar datos localmente.");
+      alert(
+        'Error al Intentando obtener Frigorificos, por favor asegurese de conectarse al menos una vez a internet para almacenar datos localmente.',
+      );
     }
   }
 
-  generateFrigorificosList(arr: any){
+  generateFrigorificosList(arr: any) {
     this.listadoFrigorificos = [];
     arr['obj'].forEach((element: any) => {
-      element.fri_denom = this.utilesService.capitalizeFirstLetter(element.fri_denom);
+      element.fri_denom = this.utilesService.capitalizeFirstLetter(
+        element.fri_denom,
+      );
       this.listadoFrigorificos.push(element);
     });
     return this.listadoFrigorificos;
   }
-
 }

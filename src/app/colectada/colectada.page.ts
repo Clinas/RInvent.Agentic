@@ -7,7 +7,7 @@ import { formatDate } from '@angular/common';
 import { PopoverController } from '@ionic/angular';
 import { Vibration } from '@awesome-cordova-plugins/vibration/ngx';
 import { finalize } from 'rxjs';
-import { HttpClientService } from '@app/services/htttp-client.service';
+import { HttpClientService } from '@app/services/http-client.service';
 import { Uris } from '@app/utils/uris-app';
 import { LocalStorageService } from '@app/services/local-storage.service';
 import { DebugService } from '../services/debug.service';

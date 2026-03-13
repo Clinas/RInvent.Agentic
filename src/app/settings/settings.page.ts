@@ -102,8 +102,6 @@ export class SettingsPage implements OnInit {
     this.router.navigate(['/login']);
   }
 
-
-
   async getSettings(){
     try {
 
@@ -112,8 +110,7 @@ export class SettingsPage implements OnInit {
 
      // USO "STORAGE"
       this.storage.create();
-      // this.useWifi = await this.storage.get('useWifi');
-      // this.useMobile = await this.storage.get('useMobile');
+      
       this.lectorMode = await this.storage.get('lectorMode');
       this.loginWithUsrPass =  await this.storage.get('loginWithUsrPass');
       this.showUltimoColectado =  await this.storage.get('showUltimoColectado');
@@ -122,7 +119,7 @@ export class SettingsPage implements OnInit {
 
       this.scannerDelay = await this.storage.get('scannerDelay') > 0? await this.storage.get('scannerDelay') : this.scannerDelay * 1000;
     } catch (error) {
-      // console.log(error);
+      
     }
   }
 
