@@ -1,11 +1,10 @@
 import { Injectable } from '@angular/core';
-import { HttpClientService } from './htttp-client.service';
+import { HttpClientService } from './http-client.service';
 import { Uris } from '@app/utils/uris-app';
 import { Storage } from '@ionic/storage-angular';
 
-
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class CamarasService {
   listadoCamaras: any;
@@ -13,11 +12,11 @@ export class CamarasService {
 
   constructor(
     private httpC: HttpClientService,
-    private storage: Storage
-  ) { }
+    private storage: Storage,
+  ) {}
 
   async getCamaras(): Promise<any> {
-    if(await this.storage.get("offlineMode") == true){
+    if ((await this.storage.get('offlineMode')) == true) {
       // console.log("Modo offline, devuelvo camaras del local storage");
       // alert("Modo offline, devuelvo camaras del local storage");
       this.localStorageCamaras = localStorage.getItem('localStorageCamaras');
@@ -31,11 +30,13 @@ export class CamarasService {
       localStorage.setItem('localStorageCamaras', JSON.stringify(res));
       return this.generateCamarasList(res);
     } catch (error: any) {
-      alert("Error al Intentando obtener camaras, por favor asegurese de conectarse al menos una vez a internet para almacenar datos localmente.");
+      alert(
+        'Error al Intentando obtener camaras, por favor asegurese de conectarse al menos una vez a internet para almacenar datos localmente.',
+      );
     }
   }
 
-  generateCamarasList(arr: any){
+  generateCamarasList(arr: any) {
     this.listadoCamaras = [];
     arr['obj'].forEach((element: any) => {
       this.listadoCamaras.push(element);
@@ -43,5 +44,4 @@ export class CamarasService {
     // console.log(JSON.stringify(this.listadoCamaras));
     return this.listadoCamaras;
   }
-
 }

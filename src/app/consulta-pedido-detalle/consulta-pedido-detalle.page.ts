@@ -1,13 +1,7 @@
-import { ChangeDetectorRef, Component, OnInit, ViewChild } from '@angular/core';
-import { Storage } from '@ionic/storage-angular';
-import { MenuController } from '@ionic/angular';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { formatDate } from '@angular/common';
-import { PopoverController } from '@ionic/angular';
-import { AlertService } from '../services/alert.service';
-import { HttpClientService } from '@app/services/htttp-client.service';
-import { UtilesService } from '@app/services/utiles.service';
-import { DebugService } from '../services/debug.service';
+
 
 @Component({
   selector: 'app-consulta-pedido-detalle',
@@ -42,17 +36,16 @@ export class ConsultaPedidoDetallePage implements OnInit {
   constructor(
     private router: Router,
     private activatedRoute: ActivatedRoute,
-    ) {}
+  ) { }
 
-    async ngOnInit() {
-      // this.pedido = this.activatedRoute.snapshot.paramMap.get('pedido') || "";
+  async ngOnInit() {
 
-      this.activatedRoute.queryParams.subscribe(queryParams => {
-        this.pedidoInProcess = JSON.parse(queryParams['pedido']);
-      });
-    }
+    this.activatedRoute.queryParams.subscribe(queryParams => {
+      this.pedidoInProcess = JSON.parse(queryParams['pedido']);
+    });
+  }
 
-    // Para poner el foco en el campo de busqueda al iniciar la app y termina de iniciallizar, no es lo mismo que el ngOnInit()
+  // Para poner el foco en el campo de busqueda al iniciar la app y termina de iniciallizar, no es lo mismo que el ngOnInit()
   async ionViewDidEnter() {
     this.nroPedido = this.pedidoInProcess.ped_numero;
     this.clienteDenom = this.pedidoInProcess.cue_denom;
@@ -60,11 +53,13 @@ export class ConsultaPedidoDetallePage implements OnInit {
     this.detalleColectado = this.pedidoInProcess.detalleColectado;
   }
 
-  goToPedidoColectados(){
+  goToPedidoColectados() {
+    console.log('goToPedidoColectados - this.pedido', this.pedido);
     this.router.navigate(['/pedido-colectados', this.pedido]);
   }
 
-  goToPedidoRechazados(){
+  goToPedidoRechazados() {
+    console.log('goToPedidoColectados - this.pedido', this.pedido);
     this.router.navigate(['/pedido-rechazados', this.pedido]);
   }
 

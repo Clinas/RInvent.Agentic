@@ -7,7 +7,7 @@ import { formatDate } from '@angular/common';
 import { PopoverController } from '@ionic/angular';
 import { Vibration } from '@awesome-cordova-plugins/vibration/ngx';
 import { finalize, scan } from 'rxjs';
-import { HttpClientService } from '@app/services/htttp-client.service';
+import { HttpClientService } from '@app/services/http-client.service';
 import { Uris } from '@app/utils/uris-app';
 import { MarcaService } from '@app/services/marca.service';
 import { LocalStorageService } from '@app/services/local-storage.service';
@@ -406,8 +406,6 @@ export class AsignacionMarcaPage implements OnInit {
 
             this.scannedArtResult = '';
             if (res.ok === false) {
-              // console.log(res.alertas[0]);
-              // this.codeInfo.art_denom += "( "+ res.alertas[0] +" )";
               this.scannedArtResult = res.alertas[0];
             }
             this.scannedArtResult = res.resultado;

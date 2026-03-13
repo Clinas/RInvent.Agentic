@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectorRef, Component, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription, finalize } from 'rxjs';
-import { HttpClientService } from '@app/services/htttp-client.service';
+import { HttpClientService } from '@app/services/http-client.service';
 import { Storage } from '@ionic/storage-angular';
 import { DebugService } from '../services/debug.service';
 import { Versiones } from '../utils/versiones';
@@ -13,11 +13,17 @@ import { AlertController } from '@ionic/angular';
 
 // COMPONENTE BARCODE SCANNER
 import { BarcodeScanningModalComponent } from '@app/barcode-scanning/barcode-scanning-modal.component';
-import {  LensFacing } from '@capacitor-mlkit/barcode-scanning';
+import { LensFacing } from '@capacitor-mlkit/barcode-scanning';
 import { DialogService } from '@app/barcode-scanning/dialog/dialog.service';
 
 import { Operator } from '../interfaces/operator.interface';
 import { OperatorService } from '@app/services/operator.services';
+
+// PERMISOS MENUES
+// INSERT INTO procesos(proc_codigo, proc_denom)  VALUES (710700, 'Cambio camara - RInvent' );
+//   INSERT INTO procesos(proc_codigo, proc_denom)  VALUES (710701, 'Cambio marca - RInvent' );
+//   INSERT INTO procesos(proc_codigo, proc_denom)  VALUES (710702, 'Nuevo inventario - RInvent' );
+//   INSERT INTO procesos(proc_codigo, proc_denom)  VALUES (710703, 'Colectada - RInvent' );
 
 @Component({
   selector: 'app-login',
@@ -26,7 +32,7 @@ import { OperatorService } from '@app/services/operator.services';
 })
 export class LoginPage implements OnInit {
   @ViewChild('inputUser') inputUser: any;
-  @ViewChild('inputHidden') inputHidden: any; // Lo uso para cambio de foco en las honeywell
+
   offlineMode = false;
   lectorMode = false;
   loginWithUsrPass: boolean = false;
@@ -39,10 +45,9 @@ export class LoginPage implements OnInit {
   resolvingReq: boolean = false;
   debugMode: boolean = false;
   networkSubscriptionLocal: Subscription | undefined;
-  // appVersion: string = Version.APP_VERSION;
+
   appName: string = 'App Name';
   appVersion: string = '1.0';
-  testOperator: string = '';
 
   constructor(
     private router: Router,
@@ -95,8 +100,10 @@ export class LoginPage implements OnInit {
   async ionViewDidEnter() {
     this.errorMsg = '';
     this.errorScans = false;
-    this.errorMsg = '';
+    this.resolvingReq = false;
+
     this.resetLogin();
+
     this.debugMode = await this.storage.get('debugMode');
     this.lectorMode = (await this.storage.get('lectorMode')) ? true : false;
     this.loginWithUsrPass = (await this.storage.get('loginWithUsrPass'))
@@ -107,9 +114,6 @@ export class LoginPage implements OnInit {
     localStorage.setItem('actualProcess', 'login');
     this.appVersion = Versiones.VERSION_CORTA;
 
-    this.loginUser = '';
-    this.loginPassword = '';
-
     //Negrada para irse al escaneo con camara?
     if (this.activatedRoute.snapshot.paramMap.get('scannedCode')) {
       this.scannedOperator =
@@ -117,19 +121,12 @@ export class LoginPage implements OnInit {
       this.doLogin();
     }
 
-    this.resolvingReq = false;
-    // if(!await this.storage.get('localNet')){
-    //   this.verificarConexionLocal();
-    // }
-
     if (
       !localStorage.getItem('urlAPI') ||
       localStorage.getItem('urlAPI') == ''
     ) {
       this.presentAlertNoConnectionMethod();
     }
-
-    this.refreshModel();
   }
 
   async disableDebug() {
@@ -140,13 +137,12 @@ export class LoginPage implements OnInit {
     this.scannedOperator = '';
     this.loginUser = '';
     this.loginPassword = '';
-    this.inputHidden.setFocus(); // Honeywell
 
+    this.resetOperator();
+    
     setTimeout(() => {
       this.inputUser.setFocus();
-    }, 1300);
-    this.resetOperator();
-    this.refreshModel();
+    }, 50);
   }
 
   resetOperator() {
@@ -165,18 +161,9 @@ export class LoginPage implements OnInit {
     this.operatorService.setOperator(this.operatorData);
   }
 
-  goToSplashConfig() {
-    this.router.navigate(['/splash-config']);
-  }
-
   // Metodo para ir a la pantalla de settings usando el router
   goToSettings() {
-    // this.menuCtrl.close();
     this.router.navigate(['/settings']);
-  }
-
-  goToHome() {
-    this.doLogin();
   }
 
   goToLandingFrigorifico() {
@@ -195,18 +182,11 @@ export class LoginPage implements OnInit {
       },
     });
 
-    element.onDidDismiss().then(async (result: any) => {
-      this.scannedOperator = result.data.barcode.rawValue;
-      this.doLogin();
-      //this.codigos.push(result.data.barcode.rawValue);
-    });
-  }
+    const result = await element.onDidDismiss();
 
-  // PERMISOS MENUES
-  // INSERT INTO procesos(proc_codigo, proc_denom)  VALUES (710700, 'Cambio camara - RInvent' );
-  //   INSERT INTO procesos(proc_codigo, proc_denom)  VALUES (710701, 'Cambio marca - RInvent' );
-  //   INSERT INTO procesos(proc_codigo, proc_denom)  VALUES (710702, 'Nuevo inventario - RInvent' );
-  //   INSERT INTO procesos(proc_codigo, proc_denom)  VALUES (710703, 'Colectada - RInvent' );
+    this.scannedOperator = result.data.barcode.rawValue;
+    this.doLogin();
+  }
 
   doLogin() {
     // TODO: llamar al codificar del login
@@ -222,24 +202,17 @@ export class LoginPage implements OnInit {
     };
     this.errorScans = false;
     this.resolvingReq = true;
+
     try {
       this.httpClientService
         .postLogin(Uris.URI_LOGIN, postData)
-        .pipe(
-          finalize(() => {
-            setTimeout(() => {
-              this.resolvingReq = false;
-            }, 250);
-          }),
-        )
+        .pipe(finalize(() => (this.resolvingReq = false)))
         .subscribe({
           next: (res) => {
             this.debugService.ifDebugMode(
               Mensajes.DEBUG_GET_EXITOSO + 'login: ' + JSON.stringify(res),
               'INFO',
             );
-
-            this.resetOperator();
 
             this.operatorData = {
               fullName: res.opeDenom.toUpperCase(),
@@ -258,62 +231,40 @@ export class LoginPage implements OnInit {
               .filter(([key, value]) => value === true)
               .map(([key, value]) => key);
 
-            localStorage.setItem('operator', JSON.stringify(this.operatorData));
-            this.operatorService.setOperator(this.operatorData);
-
-            // El delay es para darle tiempo que limpie el modelo, sino si vuelvo al login tengo variables sucias
-            // Si tengo un solo proceso habilitado voy directamente a ese proceso
-            setTimeout(() => {
-              if (procesosHabilitados.length == 0) {
-                this.errorScans = true;
-                this.resetLogin();
-                this.errorMsg = 'El usuario no tiene procesos habilitados';
-              } else {
-                // this.router.navigate(['/landing']);
-                this.goToLandingFrigorifico();
-              }
-            }, 50);
-
-            // setTimeout(() => {
-            //   this.goToLandingFrigorifico();
-            // }, 250);
+            if (procesosHabilitados.length == 0) {
+              this.errorScans = true;
+              this.errorMsg = 'El usuario no tiene procesos habilitados';
+              this.resetLogin();
+            } else {
+              localStorage.setItem(
+                'operator',
+                JSON.stringify(this.operatorData),
+              );
+              this.operatorService.setOperator(this.operatorData);
+              this.goToLandingFrigorifico();
+            }
           },
           error: (error: HttpErrorResponse) => {
-            // alert(JSON.stringify(error));
-            if (error.status == 500) {
-              this.offlineMode = true;
-            } else {
-              this.offlineMode = false;
-            }
-
-            // this.alertService.vibrateError();
-            this.resetLogin();
-            this.resolvingReq = false;
             this.debugService.ifDebugMode(
               Mensajes.DEBUG_HTTP_ERROR + 'login: ' + JSON.stringify(error),
             );
+
+            this.errorMsg = this.httpClientService.handleHttpError(error);
+
+            this.resetLogin();
             this.errorScans = true;
-            if (error.status != 401 && error.status != 426) {
-              // console.log(JSON.stringify(error));
-              this.errorMsg =
-                'Ocurrió un error al intentar conectarse a la API, verifique que la configuración sea correcta.';
-            } else {
-              this.errorMsg = error.error;
-            }
           },
         });
     } catch (error) {
-      // this.alertService.vibrateError();
+      alert(error);
       this.resetLogin();
-      // alert(error);
+
+      this.errorScans = true;
       this.resolvingReq = false;
       this.debugService.ifDebugMode(
         Mensajes.DEBUG_API_ERROR + 'login: ' + JSON.stringify(error),
       );
-      this.errorScans = true;
-      this.errorMsg = 'Ha ocurrio un error al procesar la solicitud.';
-
-      // this.errorMsg = Mensajes.MENSAJE_API_ERROR;
+      this.errorMsg = 'Ha ocurrio un error inesperado al procesar la acción.';
     }
   }
 
@@ -328,12 +279,8 @@ export class LoginPage implements OnInit {
     }
 
     if (event.key.length === 1) {
-       if (event.key != 'Unidentified' && event.key != undefined)
-          this.scannedOperator += event.key;
+      if (event.key != 'Unidentified' && event.key != undefined)
+        this.scannedOperator += event.key;
     }
-  }
-
-  refreshModel() {
-    this.cdRef.detectChanges();
   }
 }

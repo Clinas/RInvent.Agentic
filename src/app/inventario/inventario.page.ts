@@ -7,7 +7,7 @@ import { formatDate } from '@angular/common';
 import { PopoverController } from '@ionic/angular';
 import { Vibration } from '@awesome-cordova-plugins/vibration/ngx';
 import { finalize } from 'rxjs';
-import { HttpClientService } from '@app/services/htttp-client.service';
+import { HttpClientService } from '@app/services/http-client.service';
 import { Uris } from '@app/utils/uris-app';
 import { CamarasService } from '@app/services/camaras.service';
 import { InventarioService } from '@app/services/inventario.service';
@@ -455,7 +455,6 @@ export class InventarioPage implements OnInit {
       (camara: { cam_codigo: any }) => camara.cam_codigo === this.selectedCId,
     );
     this.selectedCDenom = this.selectedCDenom.cam_denom;
-
   }
 
   onCamaraDismissed() {

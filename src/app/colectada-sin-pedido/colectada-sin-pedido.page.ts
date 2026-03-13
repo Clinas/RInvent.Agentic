@@ -1,13 +1,12 @@
 import { ChangeDetectorRef, Component, OnInit, ViewChild } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Storage } from '@ionic/storage-angular';
-import { MenuController } from '@ionic/angular';
 import { ActivatedRoute, Router } from '@angular/router';
 import { formatDate } from '@angular/common';
 import { PopoverController } from '@ionic/angular';
 import { Vibration } from '@awesome-cordova-plugins/vibration/ngx';
 import { finalize } from 'rxjs';
-import { HttpClientService } from '@app/services/htttp-client.service';
+import { HttpClientService } from '@app/services/http-client.service';
 import { Uris } from '@app/utils/uris-app';
 // import { CamarasService } from '@app/services/camaras.service';
 import { LocalStorageService } from '@app/services/local-storage.service';
@@ -39,21 +38,16 @@ export class ColectadaSinPedidoPage implements OnInit {
   scannedResult: any;
   codeInfo: any;
   codeInfoLastSuccess: any = {};
-  errorMessage: any;
   codeText: string = '';
   scanDate: any;
   formattedDate: any;
-  outOfSyncProducts: number = 0;
-  syncedProducts: number = 0;
-  outOfSyncBadgeColor: string = 'success';
   offlineMode: boolean = false;
-  sessionScans: any = [];
-  allScans: any;
-  allScansObj: any;
   showUltimoColectado: boolean = false;
   lectorMode: any;
   prodExiste: boolean = true;
   scannerHasFocus: boolean = false;
+  minDate!: string;
+  maxDate!: string;
 
   // NUEVO PROCESO
   actualProcess: string = '';
@@ -75,14 +69,12 @@ export class ColectadaSinPedidoPage implements OnInit {
   camion: any = '';
   sucursal: any = '';
   marca: string = '';
-  maxCalendarDate: any; // Parametrizables desde API?
-  minCalendarDate: any; // Parametrizables desde API?
+
   showManualInput: boolean = false;
 
   constructor(
     private httpC: HttpClientService,
     private storage: Storage,
-    private menuCtrl: MenuController,
     private router: Router,
     private popoverController: PopoverController,
     private cdRef: ChangeDetectorRef,
@@ -108,65 +100,19 @@ export class ColectadaSinPedidoPage implements OnInit {
 
   // Para poner el foco en el campo de busqueda al iniciar la app y termina de iniciallizar, no es lo mismo que el ngOnInit()
   async ionViewDidEnter() {
-    this.codeInfoLastSuccess = {};
+    this.resetState();
+    this.cargarDatosLocalStorage();
 
-    this.showManualInput = false;
-    this.cliente = '';
-    this.sucursal = '';
-    this.camion = '';
-    this.marca = '';
-    this.friCodigo = (await this.storage.get('selectedFrigorificoId')) || -1;
-    this.actualProcess = localStorage.getItem('actualProcess') || '';
-    this.actualProcessTag = localStorage.getItem('actualProcessTag') || '';
-    this.actualProcessDateTime =
-      localStorage.getItem('actualProcessDateTime') || '';
-    this.offlineMode = await this.storage.get('offlineMode');
-    this.showUltimoColectado = (await this.storage.get('showUltimoColectado'))
-      ? true
-      : false;
-    this.lectorMode = (await this.storage.get('lectorMode')) ? true : false;
+    this.scanDate = new Date().toISOString();
     this.errorsToday = this.localStorageService.getScansQttyByObjStatusDate(
       this.storageObj,
     );
-    this.scanDate = new Date(
-      new Date().setDate(new Date().getDate()),
-    ).toISOString();
+
     this.setScanDate();
-    setTimeout(() => {
-      this.maxCalendarDate = new Date(
-        new Date().setDate(new Date().getDate() + 1),
-      ).toISOString();
-      this.minCalendarDate = new Date(
-        new Date().setDate(new Date().getDate()),
-      ).toISOString();
+    this.calcularRangoFechas();
+    this.handleIncomingParams();
 
-      this.refreshModel();
-    }, 250);
-
-    if (this.activatedRoute.snapshot.paramMap.get('scannedCode')) {
-      setTimeout(() => {
-        this.codeText =
-          this.activatedRoute.snapshot.paramMap.get('scannedCode') ?? '';
-        this.cliente = Number(
-          this.activatedRoute.snapshot.paramMap.get('cliente')!,
-        );
-        this.camion = Number(
-          this.activatedRoute.snapshot.paramMap.get('camion')!,
-        );
-        this.sucursal = Number(
-          this.activatedRoute.snapshot.paramMap.get('sucursal')!,
-        );
-        // alert(this.cliente+this.camion+this.sucursal);
-        this.getCodeData();
-        this.refreshModel();
-      }, 250);
-    }
-
-    setTimeout(() => {
-      if (this.lectorMode) {
-        this.scanManualSearch.setFocus();
-      }
-    }, 250);
+    this.setInitialFocus();
   }
 
   ionViewWillEnter() {
@@ -177,15 +123,69 @@ export class ColectadaSinPedidoPage implements OnInit {
     this.refreshModel();
   }
 
+  private calcularRangoFechas() {
+    const hoy = new Date();
+
+    // El máximo es hoy (asumiendo que no pueden cargar fechas futuras)
+    this.maxDate = hoy.toISOString();
+
+    // El mínimo es hoy restándole un mes
+    const fechaMinima = new Date();
+    fechaMinima.setMonth(hoy.getMonth() - 1);
+    this.minDate = fechaMinima.toISOString();
+  }
+
+  private handleIncomingParams() {
+    const params = this.activatedRoute.snapshot.paramMap;
+    const scannedCode = params.get('scannedCode');
+
+    if (scannedCode) {
+      this.codeText = scannedCode;
+      // Usamos el operador + o Number() de forma limpia
+      this.cliente = Number(params.get('cliente') || 0);
+      this.camion = Number(params.get('camion') || 0);
+      this.sucursal = Number(params.get('sucursal') || 0);
+
+      // Ejecutamos la lógica de escaneo
+      this.getCodeData();
+      this.refreshModel();
+    }
+  }
+
+  private resetState() {
+    this.codeInfoLastSuccess = {};
+    this.showManualInput = false;
+    this.cliente = '';
+    this.sucursal = '';
+    this.camion = '';
+    this.marca = '';
+  }
+
+  async cargarDatosLocalStorage(): Promise<void> {
+    this.friCodigo = (await this.storage.get('selectedFrigorificoId')) || -1;
+    this.actualProcess = localStorage.getItem('actualProcess') || '';
+    this.actualProcessTag = localStorage.getItem('actualProcessTag') || '';
+    this.actualProcessDateTime =
+      localStorage.getItem('actualProcessDateTime') || '';
+    this.offlineMode = await this.storage.get('offlineMode');
+    this.showUltimoColectado = (await this.storage.get('showUltimoColectado'))
+      ? true
+      : false;
+    this.lectorMode = (await this.storage.get('lectorMode')) ? true : false;
+  }
+
+  private setInitialFocus() {
+    // Un solo timeout para asegurar que el DOM está listo para el foco
+    setTimeout(() => {
+      if (this.lectorMode && this.scanManualSearch) {
+        this.scanManualSearch.setFocus();
+      }
+    }, 300);
+  }
+
   // Metodo para actualizar el "scope", similaral $scope.$apply
   refreshModel() {
     this.cdRef.detectChanges();
-  }
-
-  // Metodo para ir a la pantalla de settings usando el router
-  goToSettings() {
-    this.menuCtrl.close();
-    this.router.navigate(['/settings']);
   }
 
   // Metodo para ir a la pantalla de reporte del scanner usando el router
@@ -227,170 +227,154 @@ export class ColectadaSinPedidoPage implements OnInit {
     }
   }
 
-  async getCodeData() {
-    if (this.showManualInput == true) {
-      this.showManualInput = false;
-    }
-    this.codeInfo = {};
-    this.inputHidden.setFocus(); // Honeywell
-    this.codeInfo.art_denom = 'S/D';
-    this.prodExiste = false;
-    this.resolvingScan = true;
-    if (this.codeText != '') {
-      this.vibration.vibrate([1001]);
-      this.scannedResult = this.codeText;
-    }
+  async getCodeData(): Promise<void> {
+    this.prepareForScan();
+
+    // 1. Validación de formato
     if (!this.isNumber(this.scannedResult)) {
-      this.resolvingScan = false;
-      this.codeInfo.art_denom = 'Formato inválido';
-      if (this.lectorMode) {
-        this.scanManualSearch.setFocus();
-      }
-      this.codeText = '';
-      this.refreshModel();
+      this.handleInvalidFormat();
       return;
     }
 
-    // Si estoy en modo offline agrego al listado sin pegarle a la API
-    if ((await this.storage.get('offlineMode')) === true) {
-      this.scannedResult = this.codeText;
-      this.codeInfo.art_denom = 'Producto agregado al listado a sincronizar';
-      this.prodExiste = true;
-      this.resolvingScan = false;
+    // 2. Lógica según conexión
+    const isOffline = (await this.storage.get('offlineMode')) === true;
 
-      let colectadaData = {
-        procesado: false,
-        resultado: '',
-        detalle: {
-          producto: {
-            numeroScanner: this.scannedResult,
-          },
-          cue_codigo: this.cliente,
-          csuc_numero: this.sucursal,
-          cole_camion: this.camion,
-          cole_marca: this.marca,
-          ped_fecha: this.scanDate.split('T')[0],
-        },
-        fri_codigo: this.friCodigo,
-      };
-
-      this.colectadaSinPedidoService.addStorageData(
-        this.actualProcessTag,
-        this.actualProcessDateTime,
-        colectadaData,
-      );
-      this.codeText = '';
-      this.errorsToday = this.localStorageService.getScansQttyByObjStatusDate(
-        this.storageObj,
-      );
-
-      setTimeout(() => {
-        if (this.lectorMode) this.scanManualSearch.setFocus();
-      }, 250);
-
-      // TODO: mostrar info del codigo que agregue offline (en amarillo?)
-      return;
-    }
-
-    try {
-      this.httpC
-        .get(Uris.URI_ESCANEOS, this.scannedResult)
-        .pipe(
-          finalize(() => {
-            this.codeText = '';
-            setTimeout(() => {
-              if (this.lectorMode) {
-                this.scanManualSearch.setFocus();
-              }
-              this.errorsToday =
-                this.localStorageService.getScansQttyByObjStatusDate(
-                  this.storageObj,
-                );
-              this.refreshModel();
-            }, 250);
-          }),
-        )
-        .subscribe(
-          (res) => {
-            this.debugService.ifDebugMode(
-              Mensajes.DEBUG_GET_EXITOSO + 'escaneos: ' + JSON.stringify(res),
-              'INFO',
-            );
-
-            this.resolvingScan = false;
-            if (res.pro_numero != '') {
-              this.codeInfo = res;
-              this.prodExiste = true;
-              // Genero datos para el post a colectada
-              this.scannedArtDenom = res.art_denom;
-              this.scannedArtCodigo = this.scannedResult; // Para mostrarlo en la tarjeta de resultado
-              // this.scannedArtResult = this.scannedResult; // Para mostrarlo en la tarjeta de resultado
-              this.scannedProKilos = res.pro_kilos;
-              this.scannedProNumber = res.pro_numero;
-              this.scannedProItem = res.pro_item;
-
-              let colectadaData = {
-                procesado: true,
-                resultado: '',
-                detalle: {
-                  producto: {
-                    numeroScanner: this.scannedResult,
-                  },
-                  cue_codigo: this.cliente,
-                  csuc_numero: this.sucursal,
-                  cole_camion: this.camion,
-                  cole_marca: this.marca,
-                  ped_fecha: this.scanDate.split('T')[0],
-                  pro_identif: res.pro_identif,
-                },
-                fri_codigo: this.friCodigo,
-              };
-
-              // this.colectadaSinPedidoService.addStorageData(this.actualProcessTag,this.actualProcessDateTime,colectadaData);
-              this.insertarColectada(colectadaData);
-            } else {
-              setTimeout(() => {
-                if (this.lectorMode) {
-                  this.scanManualSearch.setFocus();
-                }
-              }, 250);
-            }
-          },
-          (error: HttpErrorResponse) => {
-            this.debugService.ifDebugMode(
-              Mensajes.DEBUG_HTTP_ERROR + 'escaneos: ' + JSON.stringify(error),
-            );
-
-            this.resolvingScan = false;
-            this.scannedResult = this.codeText;
-            this.codeInfo.art_denom = 'El producto no fue encontrado';
-            this.scannedArtResult = '';
-
-            setTimeout(() => {
-              if (this.lectorMode) {
-                this.scanManualSearch.setFocus();
-              }
-            }, 250);
-          },
-        );
-    } catch (error) {
-      this.debugService.ifDebugMode(
-        Mensajes.DEBUG_API_ERROR + 'escaneos: ' + JSON.stringify(error),
-      );
+    if (isOffline) {
+      this.processOffline();
+    } else {
+      this.processOnline();
     }
   }
 
+  // --- Métodos de Soporte (Privados) ---
+
+  private prepareForScan() {
+    this.showManualInput = false;
+    this.codeInfo = { art_denom: 'S/D' };
+    this.prodExiste = false;
+    this.resolvingScan = true;
+    this.inputHidden.setFocus();
+
+    if (this.codeText !== '') {
+      this.vibration.vibrate([1001]);
+      this.scannedResult = this.codeText;
+    }
+  }
+
+  private handleInvalidFormat() {
+    this.resolvingScan = false;
+    this.codeInfo.art_denom = 'Formato inválido';
+    this.codeText = '';
+    this.finalizeScanEffect();
+  }
+
+  private finalizeScanEffect() {
+    this.codeText = '';
+    setTimeout(() => {
+      if (this.lectorMode) this.scanManualSearch.setFocus();
+      this.errorsToday = this.localStorageService.getScansQttyByObjStatusDate(
+        this.storageObj,
+      );
+      this.refreshModel();
+    }, 250);
+  }
+
+  private processOffline() {
+    const data = this.mapToColectadaData(false); // false porque no está validado por API
+    this.codeInfo.art_denom = 'Producto agregado al listado a sincronizar';
+    this.prodExiste = true;
+
+    this.colectadaSinPedidoService.addStorageData(
+      this.actualProcessTag,
+      this.actualProcessDateTime,
+      data,
+    );
+
+    this.finalizeScanEffect();
+  }
+
+  private processOnline() {
+    this.httpC
+      .get(Uris.URI_ESCANEOS, this.scannedResult)
+      .pipe(finalize(() => this.finalizeScanEffect()))
+      .subscribe({
+        next: (res) => {
+          this.resolvingScan = false;
+          if (res.pro_numero) {
+            this.handleOnlineSuccess(res);
+          }
+        },
+        error: (err) => this.handleOnlineError(err),
+      });
+  }
+
+  private handleOnlineSuccess(res: any) {
+    this.debugService.ifDebugMode(
+      Mensajes.DEBUG_GET_EXITOSO + 'escaneos: ' + JSON.stringify(res),
+      'INFO',
+    );
+    this.codeInfo = res;
+    this.prodExiste = true;
+    this.scannedArtDenom = res.art_denom;
+    this.scannedArtCodigo = this.scannedResult;
+    this.scannedProKilos = res.pro_kilos;
+    this.scannedProNumber = res.pro_numero;
+    this.scannedProItem = res.pro_item;
+
+    const data = this.mapToColectadaData(true, res.pro_identif);
+    this.insertarColectada(data);
+  }
+
+  private handleOnlineError(error: HttpErrorResponse) {
+    this.debugService.ifDebugMode(
+      `${Mensajes.DEBUG_HTTP_ERROR} escaneos: ${JSON.stringify(error)}`,
+    );
+    this.resolvingScan = false;
+    this.scannedResult = this.codeText;
+    this.codeInfo.art_denom = 'El producto no fue encontrado';
+    this.scannedArtResult = '';
+  }
+
+  // Factoría de datos: Centraliza la creación del objeto para evitar errores de dedo
+  private mapToColectadaData(procesado: boolean, proIdentif: any = null) {
+    return {
+      procesado,
+      resultado: '',
+      detalle: {
+        producto: { numeroScanner: this.scannedResult },
+        cue_codigo: this.cliente,
+        csuc_numero: this.sucursal,
+        cole_camion: this.camion,
+        cole_marca: this.marca,
+        ped_fecha: this.scanDate.split('T')[0],
+        ...(proIdentif && { pro_identif: proIdentif }), // Solo agrega pro_identif si existe
+      },
+      fri_codigo: this.friCodigo,
+    };
+  }
+
   insertarColectada(colectadaData: any) {
-    let postData = {
+    const postData = this.buildPostData();
+
+    this.httpC
+      .post(Uris.URI_COLECTADA_SIN_PEDIDO, postData)
+      .pipe(finalize(() => this.onFinalizeInsert()))
+      .subscribe({
+        next: (res) => this.handleSuccess(res, colectadaData),
+        error: (err) => this.handleError(err),
+      });
+  }
+
+  // 1. Separamos la construcción del objeto (más limpio de leer)
+  private buildPostData() {
+    return {
       tag: new Date(),
       detalles: [
         {
           procesado: false,
           resultado: '',
           detalle: {
-            producto: {
-              numeroScanner: this.scannedResult,
-            },
+            producto: { numeroScanner: this.scannedResult },
             cue_codigo: this.cliente,
             csuc_numero: this.sucursal,
             cole_camion: this.camion,
@@ -401,57 +385,42 @@ export class ColectadaSinPedidoPage implements OnInit {
         },
       ],
     };
+  }
 
-    try {
-      this.httpC
-        .post(Uris.URI_COLECTADA_SIN_PEDIDO, postData)
-        .pipe(finalize(() => {}))
-        .subscribe(
-          (res) => {
-            this.debugService.ifDebugMode(
-              Mensajes.DEBUG_POST_EXITOSO + 'colectada: ' + JSON.stringify(res),
-              'INFO',
-            );
+  // 2. Manejo de éxito
+  private handleSuccess(res: any, colectadaData: any) {
+    this.debugService.ifDebugMode(
+      `${Mensajes.DEBUG_POST_EXITOSO} colectada: ${JSON.stringify(res)}`,
+      'INFO',
+    );
 
-            // alert(JSON.stringify(res.detalles[0]));
-            this.scannedArtResult = '';
-            if (res.procesado === false) {
-              this.scannedArtResult = res.alertas[0];
-            }
+    const detalleRes = res.detalles?.[0]; // Optional chaining para evitar errores
+    this.scannedArtResult =
+      res.procesado === false ? res.alertas?.[0] : detalleRes?.resultado;
 
-            this.scannedArtResult = res.detalles[0].resultado;
-            this.resolvingScan = false;
-
-            // Valído que no tenga mensaje en la respuesta (si no tengo esta todo ok) e inserto en el objeto del local storage
-            if (this.scannedArtResult == '') {
-              this.codeInfoLastSuccess = res.detalles[0].detalle.producto;
-              this.colectadaSinPedidoService.addStorageData(
-                this.actualProcessTag,
-                this.actualProcessDateTime,
-                colectadaData,
-              );
-            }
-
-            // TODO:manejo de respuestas (ok, error), en producto duplicados en postman veo bien la respuesta, aca el post no devuelve nada
-          },
-          (error: HttpErrorResponse) => {
-            this.debugService.ifDebugMode(
-              Mensajes.DEBUG_HTTP_ERROR + 'colectada: ' + JSON.stringify(error),
-            );
-
-            this.resolvingScan = false;
-            this.scannedResult = this.codeText;
-            this.codeInfo.art_denom = 'Error al insertar el producto';
-            this.refreshModel();
-          },
-        );
-    } catch (error) {
-      this.debugService.ifDebugMode(
-        Mensajes.DEBUG_API_ERROR + 'colectada: ' + JSON.stringify(error),
+    // Si no hay error en el resultado, guardamos
+    if (!this.scannedArtResult.length) {
+      this.codeInfoLastSuccess = detalleRes?.detalle?.producto;
+      this.colectadaSinPedidoService.addStorageData(
+        this.actualProcessTag,
+        this.actualProcessDateTime,
+        colectadaData,
       );
     }
+  }
 
-    // Foco sobre el input para pode volver a escanear con el lector
+  // 3. Manejo de error
+  private handleError(error: HttpErrorResponse) {
+    this.debugService.ifDebugMode(
+      `${Mensajes.DEBUG_HTTP_ERROR} colectada: ${JSON.stringify(error)}`,
+    );
+    this.scannedResult = this.codeText;
+    this.codeInfo.art_denom = 'Error al insertar el producto';
+  }
+
+  // 4. Limpieza final (se ejecuta siempre)
+  private onFinalizeInsert() {
+    this.resolvingScan = false;
     if (this.lectorMode) this.scanManualSearch.setFocus();
     this.refreshModel();
   }
@@ -550,7 +519,6 @@ export class ColectadaSinPedidoPage implements OnInit {
     element.onDidDismiss().then(async (result: any) => {
       this.codeText = result.data.barcode.rawValue;
       this.getCodeData();
-      //this.codigos.push(result.data.barcode.rawValue);
     });
   }
 

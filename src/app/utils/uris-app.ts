@@ -24,4 +24,6 @@ export class Uris {
     public static readonly URI_COLECTADA_CON_PEDIDO: string  = "Colectora/con-pedido";
     public static readonly URI_COLECTADA_SIN_PEDIDO: string  = "Colectora/sin-pedido";
 
+    public static readonly URI_COLECTADA_ACTUALIZAR_ESTADO: string = "Colectora/actualizarEstadoColectora";
+
 }
