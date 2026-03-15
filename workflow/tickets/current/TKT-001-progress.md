@@ -1,11 +1,11 @@
 # Plan de Ejecución: TKT-001 - Tech Stack Upgrade
 
 ## Estado Actual
-- **Angular**: 15.0.0
-- **Capacitor**: 5.0.0 (Migración parcial iniciada)
+- **Angular**: 17.3.x
+- **Capacitor**: 6.0.0
 - **Ionic**: 7.0.0
-- **TypeScript**: 4.8.2
-- **Target Android SDK**: 33
+- **TypeScript**: 5.2.x
+- **Target Android SDK**: 34
 
 ## Objetivos Finales
 - **Angular**: 18.x
@@ -23,14 +23,14 @@
 ### Fase 1: Capacitor 6 & Android Base
 - [x] Actualizar dependencias de Capacitor a v6 (`@capacitor/core`, `@capacitor/cli`, `@capacitor/android`, etc.).
 - [x] Subir `targetSdkVersion` a 34 en `variables.gradle` (Vía cap migrate).
-- [N] Actualizar Gradle Wrapper a 8.2.1 en `gradle-wrapper.properties` (Vía cap migrate).
-- [ ] Validar configuración de `namespace` en `build.gradle` (Iniciado).
-- [ ] Ejecutar `npx cap migrate` (Capturar cambios estructurales en archivos).
+- [x] Actualizar Gradle Wrapper a 8.2.1 en `gradle-wrapper.properties` (Vía cap migrate).
+- [x] Validar configuración de `namespace` en `build.gradle` (Iniciado).
+- [x] Ejecutar `npx cap migrate` (Capturar cambios estructurales en archivos).
 
 ### Fase 2: Angular 15 -> 17 (Transición)
-- [ ] Actualizar `@angular/cli` y `@angular/core` a v16.
-- [ ] Ejecutar migraciones automáticas (si están disponibles vía `ng update`).
-- [ ] Actualizar a v17.
+- [x] Actualizar `@angular/cli` y `@angular/core` a v16.
+- [x] Ejecutar migraciones automáticas (si están disponibles vía `ng update`).
+- [x] Actualizar a v17.
 - [ ] Resolver conflictos de tipos y dependencias (RxJS, Zone.js).
 
 ### Fase 3: Angular 18 & TypeScript 5.4+
@@ -54,3 +54,11 @@
 ### Commit #0: Estado Inicial & Plan
 - [x] Creación de `workflow/tickets/current/TKT-001-progress.md`.
 - [x] Sincronización de visión del ticket con el usuario.
+
+### Commit #1: Capacitor 6 & Angular 16 Baseline
+- [x] Upgrade Capacitor a v6.
+- [x] Upgrade Gradle Wrapper a 8.2.1.
+- [x] Baseline Angular 16.
+
+### Hito Actual: Angular 17 (Iniciado por usuario)
+- [x] Upgrade a Angular 17.3.x vía CLI.
