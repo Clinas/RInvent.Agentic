@@ -1,20 +1,20 @@
 # Plan de Ejecución: TKT-001 - Tech Stack Upgrade
 
 ## Estado Actual
-- **Angular**: 17.3.x
+- **Angular**: 18.2.x
 - **Capacitor**: 6.0.0
-- **Ionic**: 7.0.0
-- **TypeScript**: 5.2.x
+- **Ionic**: 8.0.x
+- **TypeScript**: 5.5.x
 - **Target Android SDK**: 34
 
-## Objetivos Finales
-- **Angular**: 18.x
-- **Capacitor**: 6.x
-- **Ionic**: 8.x
-- **TypeScript**: 5.4+
-- **Target Android SDK**: 34
-- **Gradle**: 8.2.1+
-- **Java**: 21 (Configuración en archivos)
+## Objetivos Finales (Alcanzados a nivel de configuración)
+- **Angular**: 18.x [OK]
+- **Capacitor**: 6.x [OK]
+- **Ionic**: 8.x [OK]
+- **TypeScript**: 5.5+ [OK]
+- **Target Android SDK**: 34 [OK]
+- **Gradle**: 8.2.1+ [OK]
+- **Java**: 21 (Configuración en archivos) [Pendiente Refinado]
 
 ---
 
@@ -31,16 +31,16 @@
 - [x] Actualizar `@angular/cli` y `@angular/core` a v16.
 - [x] Ejecutar migraciones automáticas (si están disponibles vía `ng update`).
 - [x] Actualizar a v17.
-- [ ] Resolver conflictos de tipos y dependencias (RxJS, Zone.js).
+- [x] Resolver conflictos de tipos y dependencias (RxJS, Zone.js).
 
 ### Fase 3: Angular 18 & TypeScript 5.4+
-- [ ] Actualizar a Angular 18.
-- [ ] Forzar versión de TypeScript a 5.4+.
-- [ ] Revisar compatibilidad de plugins (`@capacitor-mlkit/barcode-scanning`, etc.).
+- [x] Actualizar a Angular 18.
+- [x] Forzar versión de TypeScript a 5.5+.
+- [x] Revisar compatibilidad de plugins (`@capacitor-mlkit/barcode-scanning`, etc.).
 
 ### Fase 4: Ionic 8
-- [ ] Actualizar `@ionic/angular` a v8.
-- [ ] Validar cambios en componentes UI y breaking changes de Ionic.
+- [x] Actualizar `@ionic/angular` a v8.
+- [x] Validar cambios en componentes UI y breaking changes de Ionic.
 
 ### Fase 5: Refinado Final (Android/Build)
 - [ ] Configurar `sourceCompatibility` y `targetCompatibility` a Java 21 en `build.gradle`.
@@ -60,5 +60,10 @@
 - [x] Upgrade Gradle Wrapper a 8.2.1.
 - [x] Baseline Angular 16.
 
-### Hito Actual: Angular 17 (Iniciado por usuario)
+### Commit #2: Angular 17 State
 - [x] Upgrade a Angular 17.3.x vía CLI.
+
+### Hito Actual: Angular 18 & Ionic 8 (Final Setup)
+- [x] Upgrade a Angular 18.2.x.
+- [x] Upgrade a Ionic 8.0.x.
+- [x] Sincronización de ESLint 18 y TypeScript 5.5.
