@@ -1,0 +1,92 @@
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { ColectadaService } from '@app/services/colectada.service';
+import { LocalStorageService } from '@app/services/local-storage.service';
+import { AlertController } from '@ionic/angular';
+import { Storage } from '@ionic/storage-angular';
+
+@Component({
+  selector: 'app-pedido-rechazados',
+  templateUrl: './order-rejected.page.html',
+  styleUrls: ['./order-rejected.page.scss'],
+})
+export class OrderRejectedPage implements OnInit {
+  pedido: string = '';
+  pedidoInProcess: any;
+  offlineMode: any;
+  lectorMode: any;
+  nroPedido: any;
+  clienteDenom: any;
+  storageObj: string = 'colectadaObj';
+  detallePedido: any;
+
+  constructor(
+    private router: Router,
+    private activatedRoute: ActivatedRoute,
+    private storage: Storage,
+    private localStorageService: LocalStorageService,
+    private alertController: AlertController,
+    private colectadaService: ColectadaService,
+    private cdRef: ChangeDetectorRef,
+  ) {}
+
+  async ngOnInit() {
+    await this.storage.create();
+  }
+
+  async ionViewWillEnter() {
+    this.pedido = this.activatedRoute.snapshot.paramMap.get('pedido') || '';
+    this.pedidoInProcess = this.localStorageService.getPedidoById(
+      this.storageObj,
+      this.pedido,
+    );
+    this.detallePedido = this.pedidoInProcess.detalleColectado;
+  }
+
+  async ionViewDidEnter() {
+    this.offlineMode = await this.storage.get('offlineMode');
+    this.lectorMode = (await this.storage.get('lectorMode')) ? true : false;
+    if (this.activatedRoute.snapshot.paramMap.get('pedido')) {
+      this.nroPedido = this.pedidoInProcess.ped_numero;
+      this.clienteDenom = this.pedidoInProcess.cue_denom;
+    }
+  }
+
+  goToPedido() {
+    this.router.navigate(['/orders/main/' + this.pedido]);
+  }
+
+  // POPUPS para alertas
+  async presentAlertDeleteRechazados() {
+    const alert = await this.alertController.create({
+      message:
+        'Desea eliminar de forma permanente el listado de rechazados para este pedido?',
+      cssClass: 'alertSuccess',
+      backdropDismiss: false,
+      buttons: [
+        {
+          text: 'Borrar',
+          cssClass: 'alertDanger',
+          handler: () => {
+            this.colectadaService.clearRechazadosFromPedido(
+              this.pedidoInProcess,
+            );
+            this.goToPedido();
+          },
+        },
+        {
+          text: 'Cancelar',
+          cssClass: 'alertSuccess',
+          handler: () => {
+            alert.dismiss();
+          },
+        },
+      ],
+    });
+    await alert.present();
+  }
+
+  refreshModel() {
+    this.cdRef.detectChanges();
+  }
+}

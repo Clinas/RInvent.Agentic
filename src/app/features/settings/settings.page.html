@@ -1,0 +1,68 @@
+<ion-content [fullscreen]="true" color="light">
+  <ion-item>
+    <ion-icon slot="start" name="link"></ion-icon>
+    <ion-input
+      placeholder="URL Recursos API"
+      [(ngModel)]="urlAPI"
+      value="{{urlAPI}}"
+      style="--placeholder-color: red"
+      [disabled]="operator.token !== false"
+    ></ion-input>
+  </ion-item>
+
+  <ion-item>
+    <ion-icon slot="start" name="add"> </ion-icon>
+    <ion-checkbox justify="start" [(ngModel)]="lectorMode"
+      >Habilitar gatillo</ion-checkbox
+    >
+  </ion-item>
+
+  <ion-item>
+    <ion-icon slot="start" name="key"> </ion-icon>
+    <ion-checkbox justify="start" [(ngModel)]="loginWithUsrPass"
+      >Ingreso con credenciales</ion-checkbox
+    >
+  </ion-item>
+
+  <ion-item>
+    <ion-icon name="shuffle-outline"></ion-icon>
+    <ion-checkbox justify="start" [(ngModel)]="showUltimoColectado"
+      >Ver último colectado</ion-checkbox
+    >
+  </ion-item>
+
+  <ion-item>
+    <ion-icon slot="start" name="cloud-offline-outline"></ion-icon>
+    <ion-checkbox justify="start" [(ngModel)]="offlineMode"
+      >Modo Offline</ion-checkbox
+    >
+  </ion-item>
+
+  <ion-item>
+    <ion-icon name="bug-outline"></ion-icon>
+    <ion-checkbox justify="start" [(ngModel)]="debugMode">Debug</ion-checkbox>
+  </ion-item>
+</ion-content>
+
+<ion-footer>
+  <ion-button
+    (click)="saveSettings()"
+    expand="block"
+    class="ion-margin"
+    color="primary"
+    id="go-home"
+  >
+    <ion-icon slot="start" name="save"> </ion-icon>
+    Guardar y salir
+  </ion-button>
+  <ion-button
+    (click)="operator.token === false ? goToLogin() : goToHome()"
+    expand="block"
+    class="ion-margin"
+    color="light"
+    id="backButton"
+  >
+    <ion-icon slot="start" name="backspace"> </ion-icon>
+    Volver
+  </ion-button>
+</ion-footer>
