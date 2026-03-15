@@ -1,5 +1,5 @@
 {
-  "name": "barcodeScannerAngular15",
+  "name": "ng.rinvent.app",
   "integrations": {
     "capacitor": {}
   },
