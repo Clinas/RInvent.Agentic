@@ -1,10 +1,5 @@
 import { Injectable } from '@angular/core';
-import {
-  HttpClient,
-  HttpErrorResponse,
-  HttpHeaders,
-  HttpParams,
-} from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Observable, of, throwError, TimeoutError } from 'rxjs';
 import { catchError, tap, timeout } from 'rxjs/operators';
 import { Versiones } from '@app/utils/versiones';
