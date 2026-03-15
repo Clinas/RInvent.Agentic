@@ -1,4 +1,4 @@
-package io.ionic.starter;
+package ng.rinvent.app;
 
 import com.getcapacitor.BridgeActivity;
 
